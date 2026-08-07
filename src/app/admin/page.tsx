@@ -109,17 +109,47 @@ const INITIAL_MEETING: Partial<ClubMeeting> = {
 
 type Tab = 'books' | 'orders' | 'gallery' | 'requests' | 'categories' | 'club' | 'analytics' | 'admins' | 'settings' | 'users'
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'books', label: 'Inventory' },
-  { key: 'orders', label: 'Orders' },
-  { key: 'requests', label: 'Requests' },
-  { key: 'categories', label: 'Categories' },
-  { key: 'club', label: 'Events' },
-  { key: 'gallery', label: 'Gallery' },
-  { key: 'analytics', label: 'Analytics' },
-  { key: 'users', label: 'Users' },
-  { key: 'admins', label: 'Admins' },
-  { key: 'settings', label: 'Settings' },
+const MENU_GROUPS: { title: string; items: { key: Tab; label: string }[] }[] = [
+  {
+    title: 'Main',
+    items: [
+      { key: 'analytics', label: 'Dashboard' },
+    ],
+  },
+  {
+    title: 'Inventory',
+    items: [
+      { key: 'books', label: 'Books' },
+      { key: 'categories', label: 'Categories' },
+    ],
+  },
+  {
+    title: 'Sales',
+    items: [
+      { key: 'orders', label: 'Orders' },
+      { key: 'requests', label: 'Requests' },
+    ],
+  },
+  {
+    title: 'Community',
+    items: [
+      { key: 'club', label: 'Events' },
+      { key: 'gallery', label: 'Gallery' },
+    ],
+  },
+  {
+    title: 'People',
+    items: [
+      { key: 'users', label: 'Users' },
+      { key: 'admins', label: 'Admins' },
+    ],
+  },
+  {
+    title: 'Site',
+    items: [
+      { key: 'settings', label: 'Settings' },
+    ],
+  },
 ]
 
 // ─── Admin Page ───────────────────────────────────────────────────────────────
@@ -148,7 +178,7 @@ export default function AdminPage() {
   const dismissConfirm = () => setConfirmState(prev => ({ ...prev, open: false }))
 
   // Tab
-  const [activeTab, setActiveTab] = useState<Tab>('books')
+  const [activeTab, setActiveTab] = useState<Tab>('analytics')
 
   // Data
   const [books, setBooks] = useState<Book[]>([])
@@ -768,48 +798,60 @@ export default function AdminPage() {
         </button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div className="border border-[#EBEBEB] p-5 bg-white">
-          <p className="text-xs text-charcoal/50 font-medium uppercase tracking-wide mb-1">Revenue</p>
-          <p className="text-2xl font-bold text-terracotta">₦{totalRevenue.toLocaleString()}</p>
-          <p className="text-xs text-charcoal/40 mt-1">{orders.length} orders</p>
-        </div>
-        <div className="border border-[#EBEBEB] p-5 bg-white">
-          <p className="text-xs text-charcoal/50 font-medium uppercase tracking-wide mb-1">Inventory Value</p>
-          <p className="text-2xl font-bold text-charcoal">₦{totalValue.toLocaleString()}</p>
-          <p className="text-xs text-charcoal/40 mt-1">{books.length} titles</p>
-        </div>
-        <div className="border border-[#EBEBEB] p-5 bg-white">
-          <p className="text-xs text-charcoal/50 font-medium uppercase tracking-wide mb-1">Books in Stock</p>
-          <p className="text-2xl font-bold text-charcoal">{totalStock}</p>
-          {lowStockCount > 0 && <p className="text-xs text-red-500 font-semibold mt-1">{lowStockCount} low stock</p>}
-        </div>
-        <div className="border border-[#EBEBEB] p-5 bg-white">
-          <p className="text-xs text-charcoal/50 font-medium uppercase tracking-wide mb-1">Pending Requests</p>
-          <p className="text-2xl font-bold text-terracotta">{pendingRequests}</p>
-          <p className="text-xs text-charcoal/40 mt-1">{requests.length} total</p>
-        </div>
-      </div>
+      <div className="grid gap-8 xl:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="space-y-6">
+          <div className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+            <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Navigation</p>
+            <div className="space-y-4">
+              {MENU_GROUPS.map(group => (
+                <div key={group.title}>
+                  <p className="text-[10px] uppercase tracking-[0.35em] text-charcoal/30 mb-2">{group.title}</p>
+                  <div className="space-y-1">
+                    {group.items.map(item => (
+                      <button
+                        key={item.key}
+                        onClick={() => setActiveTab(item.key)}
+                        className={`w-full text-left rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
+                          activeTab === item.key
+                            ? 'bg-terracotta text-white shadow-sm'
+                            : 'text-charcoal/70 hover:bg-terracotta/5'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 border-b border-beige mb-6 overflow-x-auto pb-0 scrollbar-hide">
-        {TABS.map(tab => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`px-4 py-2.5 text-sm font-medium shrink-0 transition-colors border-b-2 -mb-px ${
-              activeTab === tab.key
-                ? 'text-terracotta border-terracotta'
-                : 'text-charcoal/60 border-transparent hover:text-charcoal'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+          <div className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+            <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Quick Actions</p>
+            <div className="space-y-3">
+              <button
+                onClick={() => { setEditing(null); setFormData(INITIAL_BOOK); setIsFormOpen(true); }}
+                className="w-full rounded-2xl bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-terracotta/90"
+              >
+                + Add Book
+              </button>
+              <button
+                onClick={() => setActiveTab('orders')}
+                className="w-full rounded-2xl border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+              >
+                View Orders
+              </button>
+              <button
+                onClick={() => setActiveTab('settings')}
+                className="w-full rounded-2xl border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+              >
+                Site Settings
+              </button>
+            </div>
+          </div>
+        </aside>
 
-      {/* ── Books Tab ─────────────────────────────────────────────────────────── */}
+        <div className="space-y-8">
       {activeTab === 'books' && (
         <div>
           <div className="flex flex-col sm:flex-row justify-between gap-3 mb-6">
@@ -1267,131 +1309,215 @@ export default function AdminPage() {
       {/* ── Analytics Tab ─────────────────────────────────────────────────────── */}
       {activeTab === 'analytics' && (
         <div className="space-y-8">
-          <div className="flex justify-between items-center">
-            <h3 className="text-xl font-bold">Sales Performance</h3>
-            <div className="relative" ref={reportMenuRef}>
-              <button
-                onClick={() => setShowReportMenu(v => !v)}
-                className="bg-terracotta text-white px-5 py-2 font-bold text-xs uppercase tracking-wide hover:bg-terracotta/90 transition-colors flex items-center gap-2"
-              >
-                Download Reports
-                <svg className={`w-4 h-4 transition-transform ${showReportMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {showReportMenu && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-white shadow-lg border border-beige py-2 z-10">
-                  <p className="px-4 py-1.5 text-xs font-bold text-charcoal/40 uppercase tracking-wider">Inventory</p>
-                  <button onClick={() => { downloadInventoryCSV(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Inventory (CSV)</button>
-                  <button onClick={() => { downloadInventoryPDF(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Inventory (PDF)</button>
-                  <div className="border-t border-beige my-1" />
-                  <p className="px-4 py-1.5 text-xs font-bold text-charcoal/40 uppercase tracking-wider">Sales</p>
-                  <button onClick={() => { downloadPurchaseList(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Sales Report (CSV)</button>
-                  <button onClick={() => { downloadPurchaseListPDF(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Sales Report (PDF)</button>
-                  <div className="border-t border-beige my-1" />
-                  <p className="px-4 py-1.5 text-xs font-bold text-charcoal/40 uppercase tracking-wider">Requests</p>
-                  <button onClick={() => { downloadRequestsCSV(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Requests (CSV)</button>
-                  <button onClick={() => { downloadRequestsPDF(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Requests (PDF)</button>
+          <div className="grid gap-4 xl:grid-cols-[1fr,260px]">
+            <div className="space-y-4">
+              <div className="rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold">Dashboard</h3>
+                    <p className="text-sm text-charcoal/50 mt-1">Overview of sales, inventory, and customer activity.</p>
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('settings')}
+                    className="rounded-2xl bg-terracotta px-4 py-3 text-xs font-bold uppercase tracking-[0.2em] text-white hover:bg-terracotta/90 transition-colors"
+                  >
+                    Site Settings
+                  </button>
                 </div>
-              )}
-            </div>
-          </div>
 
-          <div className="card p-6 bg-white">
-            <h4 className="font-semibold mb-4 text-sm text-charcoal/70 uppercase tracking-wide">Daily Sales (Last 7 Days)</h4>
-            {orders.length === 0 ? (
-              <div className="h-64 flex items-center justify-center border border-dashed border-beige text-charcoal/40 text-sm">
-                No orders yet — charts appear once sales come in.
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                  <div className="rounded-3xl border border-[#EBEBEB] p-4 bg-white">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-2">Revenue</p>
+                    <p className="text-2xl font-bold text-terracotta">₦{totalRevenue.toLocaleString()}</p>
+                    <p className="text-xs text-charcoal/40 mt-2">{orders.length} orders</p>
+                  </div>
+                  <div className="rounded-3xl border border-[#EBEBEB] p-4 bg-white">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-2">Inventory Value</p>
+                    <p className="text-2xl font-bold text-charcoal">₦{totalValue.toLocaleString()}</p>
+                    <p className="text-xs text-charcoal/40 mt-2">{books.length} titles</p>
+                  </div>
+                  <div className="rounded-3xl border border-[#EBEBEB] p-4 bg-white">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-2">Stock</p>
+                    <p className="text-2xl font-bold text-charcoal">{totalStock}</p>
+                    {lowStockCount > 0 ? (
+                      <p className="text-xs text-red-500 mt-2">{lowStockCount} low stock</p>
+                    ) : (
+                      <p className="text-xs text-charcoal/40 mt-2">Healthy stock levels</p>
+                    )}
+                  </div>
+                  <div className="rounded-3xl border border-[#EBEBEB] p-4 bg-white">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-2">Requests</p>
+                    <p className="text-2xl font-bold text-terracotta">{pendingRequests}</p>
+                    <p className="text-xs text-charcoal/40 mt-2">{requests.length} total</p>
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className="h-64">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={(() => {
-                    const daily: Record<string, number> = {}
-                    orders.forEach(o => {
-                      const d = new Date(o.createdAt ?? '').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                      daily[d] = (daily[d] || 0) + o.total
-                    })
-                    return Object.entries(daily).map(([date, total]) => ({ date, total })).slice(-7)
-                  })()}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
-                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#666', fontSize: 12 }} dy={10} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#666', fontSize: 12 }} tickFormatter={v => `₦${v / 1000}k`} />
-                    <Tooltip
-                      cursor={{ fill: '#F5F5F0' }}
-                      contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}
-                      formatter={(v: any) => [`₦${Number(v).toLocaleString()}`, 'Sales']}
-                    />
-                    <Bar dataKey="total" fill="#F07A22" radius={[6, 6, 0, 0]} barSize={40} />
-                  </BarChart>
-                </ResponsiveContainer>
+
+              <div className="card p-6 bg-white">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+                  <div>
+                    <h4 className="font-semibold text-lg">Sales Performance</h4>
+                    <p className="text-sm text-charcoal/50">Last 7 days</p>
+                  </div>
+                  <div className="relative" ref={reportMenuRef}>
+                    <button
+                      onClick={() => setShowReportMenu(v => !v)}
+                      className="bg-terracotta text-white px-5 py-2 font-bold text-xs uppercase tracking-wide hover:bg-terracotta/90 transition-colors flex items-center gap-2"
+                    >
+                      Download Reports
+                      <svg className={`w-4 h-4 transition-transform ${showReportMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    {showReportMenu && (
+                      <div className="absolute right-0 top-full mt-2 w-56 bg-white shadow-lg border border-beige py-2 z-10">
+                        <p className="px-4 py-1.5 text-xs font-bold text-charcoal/40 uppercase tracking-wider">Inventory</p>
+                        <button onClick={() => { downloadInventoryCSV(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Inventory (CSV)</button>
+                        <button onClick={() => { downloadInventoryPDF(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Inventory (PDF)</button>
+                        <div className="border-t border-beige my-1" />
+                        <p className="px-4 py-1.5 text-xs font-bold text-charcoal/40 uppercase tracking-wider">Sales</p>
+                        <button onClick={() => { downloadPurchaseList(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Sales Report (CSV)</button>
+                        <button onClick={() => { downloadPurchaseListPDF(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Sales Report (PDF)</button>
+                        <div className="border-t border-beige my-1" />
+                        <p className="px-4 py-1.5 text-xs font-bold text-charcoal/40 uppercase tracking-wider">Requests</p>
+                        <button onClick={() => { downloadRequestsCSV(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Requests (CSV)</button>
+                        <button onClick={() => { downloadRequestsPDF(); setShowReportMenu(false) }} className="w-full text-left px-4 py-2 hover:bg-offwhite text-sm text-charcoal">Requests (PDF)</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="h-64">
+                  {orders.length === 0 ? (
+                    <div className="h-full flex items-center justify-center border border-dashed border-beige text-charcoal/40 text-sm">
+                      No orders yet — charts appear once sales come in.
+                    </div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={(() => {
+                        const daily: Record<string, number> = {}
+                        orders.forEach(o => {
+                          const d = new Date(o.createdAt ?? '').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                          daily[d] = (daily[d] || 0) + o.total
+                        })
+                        return Object.entries(daily).map(([date, total]) => ({ date, total })).slice(-7)
+                      })()}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E5E5" />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#666', fontSize: 12 }} dy={10} />
+                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#666', fontSize: 12 }} tickFormatter={v => `₦${v / 1000}k`} />
+                        <Tooltip
+                          cursor={{ fill: '#F5F5F0' }}
+                          contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}
+                          formatter={(v: any) => [`₦${Number(v).toLocaleString()}`, 'Sales']}
+                        />
+                        <Bar dataKey="total" fill="#F07A22" radius={[6, 6, 0, 0]} barSize={40} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="card p-6 bg-white">
-              <h4 className="font-semibold mb-4 text-sm text-charcoal/70 uppercase tracking-wide">Top Selling Books</h4>
-              {orders.length === 0 ? (
-                <p className="text-charcoal/40 text-sm">No sales data yet.</p>
-              ) : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-beige">
-                      <th className="pb-2 font-medium text-charcoal/50 text-left text-xs">Book</th>
-                      <th className="pb-2 font-medium text-charcoal/50 text-right text-xs">Sold</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(() => {
-                      const stats: Record<string, any> = {}
-                      orders.forEach(o => o.items.forEach(i => {
-                        if (!stats[i.book.id]) stats[i.book.id] = { ...i.book, sold: 0 }
-                        stats[i.book.id].sold += i.quantity
-                      }))
-                      return Object.values(stats).sort((a, b) => b.sold - a.sold).slice(0, 5).map((b: any) => (
-                        <tr key={b.id} className="border-b border-offwhite last:border-0">
-                          <td className="py-2.5 pr-4 text-charcoal">{b.title}</td>
-                          <td className="py-2.5 font-bold text-right">{b.sold}</td>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="card p-6 bg-white">
+                  <h4 className="font-semibold mb-4 text-sm text-charcoal/70 uppercase tracking-wide">Top Selling Books</h4>
+                  {orders.length === 0 ? (
+                    <p className="text-charcoal/40 text-sm">No sales data yet.</p>
+                  ) : (
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-beige">
+                          <th className="pb-2 font-medium text-charcoal/50 text-left text-xs">Book</th>
+                          <th className="pb-2 font-medium text-charcoal/50 text-right text-xs">Sold</th>
                         </tr>
-                      ))
-                    })()}
-                  </tbody>
-                </table>
-              )}
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const stats: Record<string, any> = {}
+                          orders.forEach(o => o.items.forEach(i => {
+                            if (!stats[i.book.id]) stats[i.book.id] = { ...i.book, sold: 0 }
+                            stats[i.book.id].sold += i.quantity
+                          }))
+                          return Object.values(stats).sort((a, b) => b.sold - a.sold).slice(0, 5).map((b: any) => (
+                            <tr key={b.id} className="border-b border-offwhite last:border-0">
+                              <td className="py-2.5 pr-4 text-charcoal">{b.title}</td>
+                              <td className="py-2.5 font-bold text-right">{b.sold}</td>
+                            </tr>
+                          ))
+                        })()}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+                <div className="card p-6 bg-white">
+                  <h4 className="font-semibold mb-4 text-sm text-charcoal/70 uppercase tracking-wide">Most Requested Books</h4>
+                  {requests.length === 0 ? (
+                    <p className="text-charcoal/40 text-sm">No requests yet.</p>
+                  ) : (
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-beige">
+                          <th className="pb-2 font-medium text-charcoal/50 text-left text-xs">Book</th>
+                          <th className="pb-2 font-medium text-charcoal/50 text-right text-xs">Requests</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const stats: Record<string, number> = {}
+                          requests.forEach(r => { const k = `${r.bookTitle} by ${r.author}`; stats[k] = (stats[k] || 0) + 1 })
+                          return Object.entries(stats).sort(([, a], [, b]) => b - a).slice(0, 5).map(([title, count]) => (
+                            <tr key={title} className="border-b border-offwhite last:border-0">
+                              <td className="py-2.5 pr-4 text-charcoal">{title}</td>
+                              <td className="py-2.5 font-bold text-right">{count}</td>
+                            </tr>
+                          ))
+                        })()}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="card p-6 bg-white">
-              <h4 className="font-semibold mb-4 text-sm text-charcoal/70 uppercase tracking-wide">Most Requested Books</h4>
-              {requests.length === 0 ? (
-                <p className="text-charcoal/40 text-sm">No requests yet.</p>
-              ) : (
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-beige">
-                      <th className="pb-2 font-medium text-charcoal/50 text-left text-xs">Book</th>
-                      <th className="pb-2 font-medium text-charcoal/50 text-right text-xs">Requests</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(() => {
-                      const stats: Record<string, number> = {}
-                      requests.forEach(r => { const k = `${r.bookTitle} by ${r.author}`; stats[k] = (stats[k] || 0) + 1 })
-                      return Object.entries(stats).sort(([, a], [, b]) => b - a).slice(0, 5).map(([title, count]) => (
-                        <tr key={title} className="border-b border-offwhite last:border-0">
-                          <td className="py-2.5 pr-4 text-charcoal">{title}</td>
-                          <td className="py-2.5 font-bold text-right">{count}</td>
-                        </tr>
-                      ))
-                    })()}
-                  </tbody>
-                </table>
-              )}
-            </div>
+            <aside className="space-y-4">
+              <div className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+                <h4 className="text-xs font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Quick Links</h4>
+                <div className="space-y-3">
+                  <button
+                    onClick={() => setActiveTab('books')}
+                    className="w-full rounded-2xl bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white hover:bg-terracotta/90 transition-colors"
+                  >
+                    Manage Books
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('orders')}
+                    className="w-full rounded-2xl border border-beige px-4 py-3 text-sm font-semibold text-charcoal hover:bg-offwhite transition-colors"
+                  >
+                    Review Orders
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('categories')}
+                    className="w-full rounded-2xl border border-beige px-4 py-3 text-sm font-semibold text-charcoal hover:bg-offwhite transition-colors"
+                  >
+                    Manage Categories
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
+                <h4 className="text-xs font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Alerts</h4>
+                <div className="space-y-3 text-sm text-charcoal/70">
+                  <p>{lowStockCount > 0 ? `${lowStockCount} titles are low on stock` : 'Stock levels are healthy'}</p>
+                  <p>{pendingRequests > 0 ? `${pendingRequests} pending requests` : 'No pending requests'}</p>
+                  <p>{orders.length > 0 ? `${orders.length} total orders` : 'No orders yet'}</p>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
       )}
 
+        </div>
+      </div>
       {/* ── Admins Tab ────────────────────────────────────────────────────────── */}
       {activeTab === 'admins' && (
         <div className="max-w-2xl">

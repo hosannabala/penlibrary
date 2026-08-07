@@ -114,6 +114,25 @@ create table if not exists gallery (
   title       text,
   created_at  timestamptz not null default now()
 );
+ 
+-- ─── Site Settings ─────────────────────────────────────────────────────────
+-- Key/value table used by the admin dashboard to store site-wide settings
+create table if not exists site_settings (
+  key   text primary key,
+  value text
+);
+
+-- Optional: seed some default keys so the dashboard shows current values
+insert into site_settings (key, value) values
+  ('email', 'penlibrary@email.com'),
+  ('phone', '2348000000000'),
+  ('address', 'Okuru-Ama, Port Harcourt, Rivers State, Nigeria'),
+  ('pickup_address', 'Pen Library Services, Port Harcourt, Rivers State'),
+  ('instagram_url', 'https://instagram.com/pen_library_services'),
+  ('whatsapp_community_url', ''),
+  ('whatsapp_group_url', ''),
+  ('announcement_bar', 'Free delivery on orders over ₦20,000 · Nationwide shipping across Nigeria')
+on conflict (key) do nothing;
 
 -- ─── Consultations ───────────────────────────────────────────────────────────
 create table if not exists consultations (
@@ -181,6 +200,8 @@ grant select, insert         on public.orders          to authenticated;
 grant select, insert         on public.book_requests   to authenticated;
 grant select, insert         on public.club_members    to authenticated;
 grant select, insert         on public.club_rsvps      to authenticated;
+
+grant select, insert, update on public.site_settings to service_role;
 
 -- ─── Row Level Security ───────────────────────────────────────────────────────
 alter table books         enable row level security;
