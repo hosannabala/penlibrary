@@ -55,8 +55,9 @@ export default function Hero() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65 }}
+            className="text-center md:text-left"
           >
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center justify-center md:justify-start gap-3 mb-6">
               <div className="w-8 h-0.5" style={{ backgroundColor: '#F07A22' }} />
               <p className="text-white/50 text-xs font-semibold tracking-[0.3em] uppercase">
                 Pen Library Services · Port Harcourt
@@ -73,7 +74,7 @@ export default function Hero() {
               Curated books for your growth — Christian, motivational, leadership &amp; more, delivered to your door.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
               <Link
                 href="/catalog"
                 className="inline-flex items-center gap-2 text-white font-bold text-sm uppercase tracking-widest px-6 sm:px-8 py-4 transition-opacity hover:opacity-90"
@@ -91,7 +92,7 @@ export default function Hero() {
             </div>
 
             {/* Trust row */}
-            <div className="flex items-center gap-4 sm:gap-8 mt-12 pt-8 border-t border-white/10">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-8 mt-12 pt-8 border-t border-white/10">
               {[
                 { value: '500+', label: 'Titles' },
                 { value: 'Fast', label: 'Delivery' },

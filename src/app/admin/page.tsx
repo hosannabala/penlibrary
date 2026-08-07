@@ -109,45 +109,45 @@ const INITIAL_MEETING: Partial<ClubMeeting> = {
 
 type Tab = 'books' | 'orders' | 'gallery' | 'requests' | 'categories' | 'club' | 'analytics' | 'admins' | 'settings' | 'users'
 
-const MENU_GROUPS: { title: string; items: { key: Tab; label: string }[] }[] = [
+const MENU_GROUPS: { title: string; items: { key: Tab; label: string; icon: string }[] }[] = [
   {
     title: 'Main',
     items: [
-      { key: 'analytics', label: 'Dashboard' },
+      { key: 'analytics', label: 'Dashboard', icon: '📊' },
     ],
   },
   {
     title: 'Inventory',
     items: [
-      { key: 'books', label: 'Books' },
-      { key: 'categories', label: 'Categories' },
+      { key: 'books', label: 'Books', icon: '📚' },
+      { key: 'categories', label: 'Categories', icon: '🗂️' },
     ],
   },
   {
     title: 'Sales',
     items: [
-      { key: 'orders', label: 'Orders' },
-      { key: 'requests', label: 'Requests' },
+      { key: 'orders', label: 'Orders', icon: '🧾' },
+      { key: 'requests', label: 'Requests', icon: '📩' },
     ],
   },
   {
     title: 'Community',
     items: [
-      { key: 'club', label: 'Events' },
-      { key: 'gallery', label: 'Gallery' },
+      { key: 'club', label: 'Events', icon: '📅' },
+      { key: 'gallery', label: 'Gallery', icon: '🖼️' },
     ],
   },
   {
     title: 'People',
     items: [
-      { key: 'users', label: 'Users' },
-      { key: 'admins', label: 'Admins' },
+      { key: 'users', label: 'Users', icon: '👥' },
+      { key: 'admins', label: 'Admins', icon: '🔐' },
     ],
   },
   {
     title: 'Site',
     items: [
-      { key: 'settings', label: 'Settings' },
+      { key: 'settings', label: 'Settings', icon: '⚙️' },
     ],
   },
 ]
@@ -799,53 +799,49 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)]">
-        <aside className={`space-y-6 transition-all duration-200 ${sidebarCollapsed ? 'xl:w-20' : 'xl:w-[260px]'}`}>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)]">
+        <aside className={`space-y-4 transition-all duration-200 ${sidebarCollapsed ? 'xl:w-20' : 'xl:w-[260px]'}`}>
           <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-4'} shadow-sm`}>
             <button
               type="button"
               onClick={() => setSidebarCollapsed(v => !v)}
-              className="w-full rounded-md border border-beige px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+              className="w-full rounded-md border border-beige px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite flex items-center justify-center gap-2"
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              {sidebarCollapsed ? 'Expand' : 'Collapse'}
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              {!sidebarCollapsed && 'Collapse'}
             </button>
           </div>
 
-          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-5'} shadow-sm`}>
+          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-4'} shadow-sm`}>
             {!sidebarCollapsed && (
-              <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Navigation</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-3">Navigation</p>
             )}
-            <div className="space-y-2">
-              {MENU_GROUPS.map(group => (
-                <div key={group.title}>
-                  {!sidebarCollapsed && (
-                    <p className="text-[10px] uppercase tracking-[0.35em] text-charcoal/30 mb-2">{group.title}</p>
-                  )}
-                  <div className="space-y-1">
-                    {group.items.map(item => (
-                      <button
-                        key={item.key}
-                        title={item.label}
-                        onClick={() => setActiveTab(item.key)}
-                        className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-start'} rounded-md px-3 py-2 text-sm font-medium transition-all ${
-                          activeTab === item.key
-                            ? 'bg-terracotta text-white shadow-sm'
-                            : 'text-charcoal/70 hover:bg-terracotta/5'
-                        }`}
-                      >
-                        {sidebarCollapsed ? item.label.charAt(0) : item.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            <div className={`grid gap-2 ${sidebarCollapsed ? 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-1' : 'grid-cols-1'}`}>
+              {MENU_GROUPS.flatMap(group => group.items).map(item => (
+                <button
+                  key={item.key}
+                  title={item.label}
+                  onClick={() => setActiveTab(item.key)}
+                  className={`flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
+                    activeTab === item.key
+                      ? 'bg-terracotta text-white shadow-sm'
+                      : 'text-charcoal/70 hover:bg-terracotta/5'
+                  } ${sidebarCollapsed ? 'justify-center min-h-[40px]' : 'justify-start'}`}
+                >
+                  <span className={`${sidebarCollapsed ? 'text-lg' : 'mr-3 text-base'} leading-none`}>{item.icon}</span>
+                  {!sidebarCollapsed && <span>{item.label}</span>}
+                </button>
               ))}
             </div>
           </div>
 
           {!sidebarCollapsed && (
-            <div className="border border-[#EBEBEB] bg-white rounded-xl p-5 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Quick Actions</p>
-              <div className="space-y-3">
+            <div className="border border-[#EBEBEB] bg-white rounded-xl p-4 shadow-sm">
+              <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-3">Quick Actions</p>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 <button
                   onClick={() => { setEditing(null); setFormData(INITIAL_BOOK); setIsFormOpen(true); }}
                   className="w-full rounded-md bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-terracotta/90"

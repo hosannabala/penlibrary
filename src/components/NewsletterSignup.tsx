@@ -23,7 +23,7 @@ export default function NewsletterSignup() {
 
   return (
     <section style={{ backgroundColor: '#1E3777' }} className="-mx-4 sm:-mx-6 lg:-mx-8 py-16 px-4">
-      <div className="max-w-2xl mx-auto text-center">
+      <div className="max-w-2xl mx-auto text-center px-2 sm:px-0">
         <p style={{ color: '#F07A22' }} className="text-xs font-bold uppercase tracking-widest mb-4">
           Stay in the loop
         </p>
@@ -36,7 +36,7 @@ export default function NewsletterSignup() {
             You&apos;re subscribed! Welcome to the community.
           </p>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-0 max-w-md mx-auto shadow-2xl">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-0 max-w-md mx-auto shadow-2xl overflow-hidden">
             <input
               type="email"
               value={email}

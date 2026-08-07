@@ -46,12 +46,12 @@ export default async function Page() {
       {/* Shop by Category */}
       {categories.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-          <div className="section-divider-heading">
+          <div className="section-divider-heading justify-center sm:justify-start">
             <span className="text-lg font-bold tracking-[0.15em] uppercase text-charcoal">
               Shop by Category
             </span>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center sm:justify-start gap-3">
             {categories.map(cat => (
               <Link
                 key={cat.id}
@@ -79,7 +79,7 @@ export default async function Page() {
       {/* Gallery */}
       {gallery.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-          <div className="section-divider-heading">
+          <div className="section-divider-heading justify-center sm:justify-start">
             <span className="text-lg font-bold tracking-[0.15em] uppercase text-charcoal">
               Gallery
             </span>
