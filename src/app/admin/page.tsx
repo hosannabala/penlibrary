@@ -801,11 +801,11 @@ export default function AdminPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)]">
         <aside className={`space-y-4 transition-all duration-200 ${sidebarCollapsed ? 'xl:w-20' : 'xl:w-[260px]'}`}>
-          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-4'} shadow-sm`}>
+          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'p-2' : 'p-4'} shadow-sm`}>
             <button
               type="button"
               onClick={() => setSidebarCollapsed(v => !v)}
-              className="w-full rounded-md border border-beige px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite flex items-center justify-center gap-2"
+              className="w-full rounded-none border border-beige px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite flex items-center justify-center gap-2"
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-4 w-4 fill-current">
@@ -815,7 +815,7 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-4'} shadow-sm`}>
+          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'p-2' : 'p-4'} shadow-sm`}>
             {!sidebarCollapsed && (
               <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-3">Navigation</p>
             )}
@@ -825,7 +825,7 @@ export default function AdminPage() {
                   key={item.key}
                   title={item.label}
                   onClick={() => setActiveTab(item.key)}
-                  className={`flex items-center rounded-md px-3 py-2 text-sm font-medium transition-all ${
+                  className={`flex items-center rounded-none px-3 py-2 text-sm font-medium transition-all ${
                     activeTab === item.key
                       ? 'bg-terracotta text-white shadow-sm'
                       : 'text-charcoal/70 hover:bg-terracotta/5'
@@ -839,24 +839,24 @@ export default function AdminPage() {
           </div>
 
           {!sidebarCollapsed && (
-            <div className="border border-[#EBEBEB] bg-white rounded-xl p-4 shadow-sm">
+            <div className="border border-[#EBEBEB] bg-white p-4 shadow-sm">
               <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-3">Quick Actions</p>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 <button
                   onClick={() => { setEditing(null); setFormData(INITIAL_BOOK); setIsFormOpen(true); }}
-                  className="w-full rounded-md bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-terracotta/90"
+                  className="w-full rounded-none bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-terracotta/90"
                 >
                   + Add Book
                 </button>
                 <button
                   onClick={() => setActiveTab('orders')}
-                  className="w-full rounded-md border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+                  className="w-full rounded-none border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
                 >
                   View Orders
                 </button>
                 <button
                   onClick={() => setActiveTab('settings')}
-                  className="w-full rounded-md border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+                  className="w-full rounded-none border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
                 >
                   Site Settings
                 </button>

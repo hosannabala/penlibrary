@@ -37,8 +37,11 @@
   .section-divider-heading {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.75rem;
     margin: 2.5rem 0 1.5rem;
+    width: 100%;
+    text-align: center;
   }
   .section-divider-heading::before {
     content: '';
