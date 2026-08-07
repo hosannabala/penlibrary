@@ -179,6 +179,7 @@ export default function AdminPage() {
 
   // Tab
   const [activeTab, setActiveTab] = useState<Tab>('analytics')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   // Data
   const [books, setBooks] = useState<Book[]>([])
@@ -784,10 +785,10 @@ export default function AdminPage() {
       <ConfirmDialog state={confirmState} dismiss={dismissConfirm} />
 
       {/* Header */}
-      <div className="flex justify-between items-center mb-8">
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-charcoal">Admin Dashboard</h1>
-          <p className="text-sm text-charcoal/50 mt-0.5">Signed in as {user.email}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-charcoal/70">Admin</p>
+          <p className="text-xs text-charcoal/50 mt-1">Signed in as {user.email}</p>
         </div>
         <button
           onClick={fetchData}
@@ -798,26 +799,41 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="space-y-6">
-          <div className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Navigation</p>
-            <div className="space-y-4">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,auto)_minmax(0,1fr)]">
+        <aside className={`space-y-6 transition-all duration-200 ${sidebarCollapsed ? 'xl:w-20' : 'xl:w-[260px]'}`}>
+          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-4'} shadow-sm`}>
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(v => !v)}
+              className="w-full rounded-md border border-beige px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+            >
+              {sidebarCollapsed ? 'Expand' : 'Collapse'}
+            </button>
+          </div>
+
+          <div className={`border border-[#EBEBEB] bg-white ${sidebarCollapsed ? 'rounded-xl p-2' : 'rounded-xl p-5'} shadow-sm`}>
+            {!sidebarCollapsed && (
+              <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Navigation</p>
+            )}
+            <div className="space-y-2">
               {MENU_GROUPS.map(group => (
                 <div key={group.title}>
-                  <p className="text-[10px] uppercase tracking-[0.35em] text-charcoal/30 mb-2">{group.title}</p>
+                  {!sidebarCollapsed && (
+                    <p className="text-[10px] uppercase tracking-[0.35em] text-charcoal/30 mb-2">{group.title}</p>
+                  )}
                   <div className="space-y-1">
                     {group.items.map(item => (
                       <button
                         key={item.key}
+                        title={item.label}
                         onClick={() => setActiveTab(item.key)}
-                        className={`w-full text-left rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
+                        className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-start'} rounded-md px-3 py-2 text-sm font-medium transition-all ${
                           activeTab === item.key
                             ? 'bg-terracotta text-white shadow-sm'
                             : 'text-charcoal/70 hover:bg-terracotta/5'
                         }`}
                       >
-                        {item.label}
+                        {sidebarCollapsed ? item.label.charAt(0) : item.label}
                       </button>
                     ))}
                   </div>
@@ -826,29 +842,31 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Quick Actions</p>
-            <div className="space-y-3">
-              <button
-                onClick={() => { setEditing(null); setFormData(INITIAL_BOOK); setIsFormOpen(true); }}
-                className="w-full rounded-2xl bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-terracotta/90"
-              >
-                + Add Book
-              </button>
-              <button
-                onClick={() => setActiveTab('orders')}
-                className="w-full rounded-2xl border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
-              >
-                View Orders
-              </button>
-              <button
-                onClick={() => setActiveTab('settings')}
-                className="w-full rounded-2xl border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
-              >
-                Site Settings
-              </button>
+          {!sidebarCollapsed && (
+            <div className="border border-[#EBEBEB] bg-white rounded-xl p-5 shadow-sm">
+              <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-charcoal/40 mb-4">Quick Actions</p>
+              <div className="space-y-3">
+                <button
+                  onClick={() => { setEditing(null); setFormData(INITIAL_BOOK); setIsFormOpen(true); }}
+                  className="w-full rounded-md bg-terracotta px-4 py-3 text-sm font-bold uppercase tracking-[0.22em] text-white transition-colors hover:bg-terracotta/90"
+                >
+                  + Add Book
+                </button>
+                <button
+                  onClick={() => setActiveTab('orders')}
+                  className="w-full rounded-md border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+                >
+                  View Orders
+                </button>
+                <button
+                  onClick={() => setActiveTab('settings')}
+                  className="w-full rounded-md border border-beige px-4 py-3 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite"
+                >
+                  Site Settings
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </aside>
 
         <div className="space-y-8">
