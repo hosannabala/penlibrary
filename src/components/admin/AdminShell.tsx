@@ -53,9 +53,11 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 function NavList({
   active,
   onNavigate,
+  counts,
 }: {
   active: AdminTab
   onNavigate: (tab: AdminTab) => void
+  counts?: Partial<Record<AdminTab, number>>
 }) {
   return (
     <nav aria-label="Admin sections" className="space-y-6 px-3 py-4">
@@ -91,7 +93,17 @@ function NavList({
                   >
                     <path d={item.icon} />
                   </svg>
-                  {item.label}
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  {(counts?.[item.key] ?? 0) > 0 && (
+                    <span
+                      aria-label={`${counts?.[item.key]} needing attention`}
+                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold leading-none ${
+                        isActive ? 'bg-white text-terracotta' : 'bg-terracotta text-white'
+                      }`}
+                    >
+                      {counts?.[item.key]}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -138,6 +150,8 @@ export default function AdminShell({
   email,
   loading,
   onRefresh,
+  counts,
+  lastUpdated,
   children,
 }: {
   active: AdminTab
@@ -145,6 +159,8 @@ export default function AdminShell({
   email: string
   loading: boolean
   onRefresh: () => void
+  counts?: Partial<Record<AdminTab, number>>
+  lastUpdated?: Date | null
   children: ReactNode
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -169,7 +185,7 @@ export default function AdminShell({
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-navy lg:flex">
         <BrandBlock email={email} />
         <div className="flex-1">
-          <NavList active={active} onNavigate={navigate} />
+          <NavList active={active} onNavigate={navigate} counts={counts} />
         </div>
         <div className="border-t border-white/10 px-6 py-4">
           <a
@@ -214,7 +230,7 @@ export default function AdminShell({
               </button>
             </div>
             <div className="flex-1">
-              <NavList active={active} onNavigate={navigate} />
+              <NavList active={active} onNavigate={navigate} counts={counts} />
             </div>
             <div className="border-t border-white/10 px-6 py-4">
               <a
@@ -264,6 +280,11 @@ export default function AdminShell({
               Admin
             </p>
             <span className="hidden flex-1 lg:block" />
+            {lastUpdated ? (
+              <span className="hidden shrink-0 text-xs text-charcoal/40 min-[420px]:block" aria-live="polite">
+                Updated {lastUpdated.toLocaleTimeString('en-GB')}
+              </span>
+            ) : null}
             <button
               type="button"
               onClick={onRefresh}

@@ -237,6 +237,9 @@ export default function AdminPage() {
   const [userSearch, setUserSearch] = useState('')
 
   const [showReportMenu, setShowReportMenu] = useState(false)
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const fetchingRef = useRef(false)
+  const knownOrderCountRef = useRef<number | null>(null)
   const reportMenuRef = useRef<HTMLDivElement>(null)
 
   // The Supabase session comes first: checkAdminStatus only answers for a
@@ -280,8 +283,10 @@ export default function AdminPage() {
     }
   }, [user, authLoading])
 
-  async function fetchData() {
-    setLoading(true)
+  async function fetchData(silent = false) {
+    if (fetchingRef.current) return
+    fetchingRef.current = true
+    if (!silent) setLoading(true)
     const [booksRes, galleryRes, requestsRes, categoriesRes, meetingsRes, ordersRes] =
       await Promise.allSettled([
         getAdminBooksAction(),
@@ -301,13 +306,25 @@ export default function AdminPage() {
     else console.error('Categories fetch failed:', categoriesRes.reason)
     if (meetingsRes.status === 'fulfilled') setMeetings(meetingsRes.value)
     else console.error('Meetings fetch failed:', meetingsRes.reason)
-    if (ordersRes.status === 'fulfilled') setOrders(ordersRes.value)
-    else console.error('Orders fetch failed:', ordersRes.reason)
+    if (ordersRes.status === 'fulfilled') {
+      const fresh = ordersRes.value
+      if (
+        silent &&
+        knownOrderCountRef.current !== null &&
+        fresh.length > knownOrderCountRef.current
+      ) {
+        addToast('success', 'New order received. Open Orders to see it.')
+      }
+      knownOrderCountRef.current = fresh.length
+      setOrders(fresh)
+    } else console.error('Orders fetch failed:', ordersRes.reason)
     const anyFailed = [booksRes, galleryRes, requestsRes, categoriesRes, meetingsRes, ordersRes].some(
       r => r.status === 'rejected'
     )
-    if (anyFailed) addToast('error', 'Some sections failed to load. Tap Refresh to try again.')
-    setLoading(false)
+    if (anyFailed && !silent) addToast('error', 'Some sections failed to load. Tap Refresh to try again.')
+    if (!anyFailed) setLastUpdated(new Date())
+    fetchingRef.current = false
+    if (!silent) setLoading(false)
   }
 
   async function refreshBooks() {
@@ -328,6 +345,23 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (isRealAdmin) fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRealAdmin])
+
+  // Auto-refresh every 30s while admin is open. Silent (no loading flash),
+  // paused when the tab is hidden, and skipped while any form/modal/confirm
+  // is open so in-progress edits are never disturbed. It only replaces the
+  // data lists/stats; settings, users and admin forms are untouched.
+  const modalOpenRef = useRef(false)
+  modalOpenRef.current =
+    isBookFormOpen || isBulkOpen || isMeetingFormOpen || confirmState.open
+  useEffect(() => {
+    if (!isRealAdmin) return
+    const id = setInterval(() => {
+      if (document.hidden || modalOpenRef.current) return
+      fetchData(true)
+    }, 30000)
+    return () => clearInterval(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRealAdmin])
 
@@ -813,7 +847,12 @@ export default function AdminPage() {
       onNavigate={setActiveTab}
       email={user.email ?? ''}
       loading={loading}
-      onRefresh={fetchData}
+      onRefresh={() => fetchData()}
+      counts={{
+        orders: orders.filter(o => o.status === 'pending' || o.status === 'processing').length,
+        requests: requests.filter(r => r.status === 'pending').length,
+      }}
+      lastUpdated={lastUpdated}
     >
       <ToastList toasts={toasts} dismiss={dismissToast} />
       <ConfirmDialog state={confirmState} dismiss={dismissConfirm} />
