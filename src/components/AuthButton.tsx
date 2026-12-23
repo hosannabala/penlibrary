@@ -7,7 +7,7 @@ export default function AuthButton() {
 
   if (loading) {
     return (
-      <button className="px-4 py-1.5 border border-beige text-xs text-charcoal/40 cursor-default">
+      <button className="rounded-none px-4 py-2 border border-[#EBEBEB] text-xs text-charcoal/40 cursor-default" aria-busy="true">
         Loading…
       </button>
     )
@@ -15,12 +15,21 @@ export default function AuthButton() {
 
   if (!user) {
     return (
-      <button
-        onClick={loginWithGoogle}
-        className="px-5 py-1.5 border border-charcoal text-xs font-bold uppercase tracking-wide text-charcoal hover:border-terracotta hover:text-terracotta transition-colors"
-      >
-        LOGIN
-      </button>
+      <div className="max-w-[240px] text-left">
+        <button
+          onClick={loginWithGoogle}
+          className="w-full rounded-none px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90 sm:w-auto"
+          style={{ backgroundColor: '#1E3777' }}
+        >
+          Sign in
+        </button>
+        <p className="mt-2 text-xs leading-relaxed text-charcoal/60">
+          Sign in to track orders and save wishlist.
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-charcoal/45">
+          You can also check out as a guest, no account needed.
+        </p>
+      </div>
     )
   }
 
@@ -31,7 +40,7 @@ export default function AuthButton() {
       )}
       <button
         onClick={logout}
-        className="px-4 py-1.5 border border-beige text-xs font-bold uppercase tracking-wide text-charcoal hover:border-terracotta hover:text-terracotta transition-colors"
+        className="rounded-none px-4 py-2 border border-[#EBEBEB] text-xs font-bold uppercase tracking-wide text-charcoal hover:border-[#F07A22] hover:text-[#F07A22] transition-colors"
       >
         Sign Out
       </button>

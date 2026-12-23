@@ -5,86 +5,147 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getGallery } from '../lib/gallery'
 import { getAllCategories } from '../lib/db'
+import { getSettings } from '../lib/settings'
+import { parseDeliveryConfig } from '../lib/pricing'
 import type { Category } from '../lib/types'
 import dynamic from 'next/dynamic'
 
 const HomeShowcase = dynamic(() => import('../components/HomeShowcase'), { ssr: false })
 const NewsletterSignup = dynamic(() => import('../components/NewsletterSignup'), { ssr: false })
 
-const testimonials = [
-  {
-    quote: "Pen Library is my go-to for Christian and motivational reads. Delivery was fast and the books were well-packaged.",
-    name: "Chioma A.",
-    location: "Port Harcourt",
-  },
-  {
-    quote: "I found titles here I couldn't find anywhere else in PH. The book club is a real bonus — great community of readers.",
-    name: "Emmanuel T.",
-    location: "Lagos",
-  },
-  {
-    quote: "Ordered three leadership books for my team and they arrived within days. Excellent selection and service.",
-    name: "Blessing O.",
-    location: "Abuja",
-  },
-]
+const naira = (n: number) => `₦${n.toLocaleString()}`
 
 export default async function Page() {
-  const [gallery, categories] = await Promise.all([
+  const [gallery, categories, settings] = await Promise.all([
     getGallery().catch(() => [] as Awaited<ReturnType<typeof getGallery>>),
     getAllCategories().catch(() => [] as Category[]),
+    getSettings(),
   ])
+  const delivery = parseDeliveryConfig(settings)
+  // The shipped default phone is a placeholder, not a real WhatsApp line.
+  const phoneDigits = (settings.phone ?? '').replace(/\D/g, '')
+  const whatsapp =
+    phoneDigits.length >= 10 && phoneDigits !== '2348000000000' ? phoneDigits : null
+  const whatsappHref = whatsapp
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello Pen Library, I need help finding a book.')}`
+    : null
 
   return (
     <>
       {/* Full-width hero — no container constraint */}
       <Hero />
 
-      {/* Book sections */}
+      {/* Book sections: new arrivals, deals, featured, pre-orders, best sellers */}
       <HomeShowcase />
 
       {/* Shop by Category */}
       {categories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14 sm:mb-16">
           <div className="section-divider-heading w-full justify-center">
-            <span className="text-lg font-bold tracking-[0.15em] uppercase text-charcoal">
+            <span className="text-base sm:text-lg font-bold tracking-[0.12em] sm:tracking-[0.15em] uppercase text-charcoal text-center break-words">
               Shop by Category
             </span>
           </div>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3">
             {categories.map(cat => (
               <Link
                 key={cat.id}
                 href={`/catalog?category=${encodeURIComponent(cat.name)}`}
-                className="group px-6 py-3 border border-beige bg-white hover:border-terracotta hover:bg-terracotta/5 transition-all duration-200 flex items-center gap-2"
+                className="group px-4 sm:px-6 py-3 min-h-[48px] border border-beige bg-white hover:border-terracotta hover:bg-terracotta/5 transition-all duration-200 flex items-center gap-2 max-w-full"
               >
-                <span className="text-sm font-semibold text-charcoal group-hover:text-terracotta transition-colors uppercase tracking-wide">
+                <span className="text-sm font-semibold text-charcoal group-hover:text-terracotta transition-colors uppercase tracking-wide break-words">
                   {cat.name}
                 </span>
-                <span className="text-terracotta/50 group-hover:text-terracotta transition-colors text-xs">→</span>
+                <span className="text-terracotta/50 group-hover:text-terracotta transition-colors text-xs shrink-0">→</span>
               </Link>
             ))}
-            <Link
-              href="/catalog"
-              className="group px-6 py-3 border border-dashed border-beige hover:border-terracotta transition-all duration-200 flex items-center gap-2"
-            >
-              <span className="text-sm font-medium text-charcoal/40 group-hover:text-terracotta transition-colors">
-                View all books
-              </span>
-            </Link>
           </div>
         </section>
       )}
 
+      {/* Book club, WhatsApp help and delivery — one clear action each */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14 sm:mb-16">
+        <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
+          <div className="p-6 sm:p-8 text-white flex flex-col" style={{ backgroundColor: '#1E3777' }}>
+            <p className="text-white/60 text-[11px] font-semibold tracking-[0.25em] uppercase mb-3">Read together</p>
+            <h2 className="text-2xl font-bold leading-tight mb-3">The Pen Library Book Club</h2>
+            <p className="text-white/75 text-sm leading-relaxed mb-7">
+              Meet other readers, discuss the books that are shaping you, and never read alone again.
+            </p>
+            <Link
+              href="/club"
+              className="mt-auto inline-flex items-center justify-center px-6 py-3 min-h-[48px] bg-terracotta text-white text-sm font-bold uppercase tracking-wide hover:opacity-90 text-center"
+            >
+              Join the Book Club
+            </Link>
+          </div>
+
+          <div className="p-6 sm:p-8 bg-white border border-beige flex flex-col">
+            <p className="text-terracotta text-[11px] font-semibold tracking-[0.25em] uppercase mb-3">Need a hand?</p>
+            <h2 className="text-2xl font-bold text-charcoal leading-tight mb-3">Ask us on WhatsApp</h2>
+            <p className="text-charcoal/60 text-sm leading-relaxed mb-7">
+              Looking for a title, unsure what to read next, or checking on an order? Message us and a real person will help.
+            </p>
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-auto inline-flex items-center justify-center px-6 py-3 min-h-[48px] text-white text-sm font-bold uppercase tracking-wide hover:opacity-90 text-center"
+                style={{ backgroundColor: '#1E3777' }}
+              >
+                Chat on WhatsApp
+              </a>
+            ) : (
+              <Link
+                href="/contact"
+                className="mt-auto inline-flex items-center justify-center px-6 py-3 min-h-[48px] text-white text-sm font-bold uppercase tracking-wide hover:opacity-90 text-center"
+                style={{ backgroundColor: '#1E3777' }}
+              >
+                Contact Pen Library
+              </Link>
+            )}
+          </div>
+
+          <div className="p-6 sm:p-8 bg-white border border-beige flex flex-col">
+            <p className="text-terracotta text-[11px] font-semibold tracking-[0.25em] uppercase mb-3">Getting your books</p>
+            <h2 className="text-2xl font-bold text-charcoal leading-tight mb-4">Delivery &amp; Pickup</h2>
+            <dl className="text-sm text-charcoal/65 space-y-2.5">
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>Within Port Harcourt</dt>
+                <dd className="font-semibold text-charcoal">{delivery.portHarcourtFee === 0 ? 'Free' : naira(delivery.portHarcourtFee)}</dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>Nationwide</dt>
+                <dd className="font-semibold text-charcoal">{delivery.nationwideFee === 0 ? 'Free' : naira(delivery.nationwideFee)}</dd>
+              </div>
+              {delivery.freeThreshold > 0 && (
+                <div className="flex flex-wrap justify-between gap-x-4">
+                  <dt>Orders of {naira(delivery.freeThreshold)}+</dt>
+                  <dd className="font-semibold text-green-700">Free delivery</dd>
+                </div>
+              )}
+              <div className="flex flex-wrap justify-between gap-x-4">
+                <dt>Pickup in Port Harcourt</dt>
+                <dd className="font-semibold text-green-700">Free</dd>
+              </div>
+            </dl>
+            <p className="text-xs text-charcoal/45 leading-relaxed mt-5">
+              Pay securely online with Paystack at checkout.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Gallery */}
       {gallery.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14 sm:mb-16">
           <div className="section-divider-heading w-full justify-center">
-            <span className="text-lg font-bold tracking-[0.15em] uppercase text-charcoal">
+            <span className="text-base sm:text-lg font-bold tracking-[0.12em] sm:tracking-[0.15em] uppercase text-charcoal">
               Gallery
             </span>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {gallery.map(item => (
               <div key={item.id} className="relative group overflow-hidden aspect-square">
                 <Image
@@ -96,7 +157,7 @@ export default async function Page() {
                 />
                 {item.title && (
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4 z-10">
-                    <span className="text-white text-sm font-medium">{item.title}</span>
+                    <span className="text-white text-sm font-medium break-words">{item.title}</span>
                   </div>
                 )}
               </div>
@@ -104,35 +165,6 @@ export default async function Page() {
           </div>
         </section>
       )}
-
-      {/* Testimonials */}
-      <section style={{ backgroundColor: '#F8FAFC', borderTop: '1px solid #EBEBEB', borderBottom: '1px solid #EBEBEB' }} className="py-14 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="section-divider-heading w-full justify-center">
-            <span className="text-xl font-bold tracking-[0.15em] uppercase text-charcoal">
-              What Our Readers Say
-            </span>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6 mt-4">
-            {testimonials.map((t, i) => (
-              <div key={i} className="bg-white rounded-none p-8 flex flex-col gap-4 shadow-soft border-l-4 text-center items-center" style={{ borderLeftColor: '#F07A22' }}>
-                <div className="flex gap-0.5 justify-center">
-                  {[...Array(5)].map((_, s) => (
-                    <svg key={s} width="14" height="14" viewBox="0 0 24 24" fill="#F07A22">
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                    </svg>
-                  ))}
-                </div>
-                <p className="text-charcoal/80 text-sm leading-relaxed italic text-center">&ldquo;{t.quote}&rdquo;</p>
-                <div className="mt-auto text-center">
-                  <p className="text-sm font-bold text-charcoal">{t.name}</p>
-                  <p className="text-xs text-charcoal/50">{t.location}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Newsletter */}
       <NewsletterSignup />
