@@ -108,7 +108,7 @@ function CallbackHandler() {
             View My Orders
           </Link>
         ) : (
-          <div className="px-5 py-4 bg-charcoal/5 rounded-xl text-xs text-charcoal/60 text-center max-w-xs mx-auto">
+          <div className="px-5 py-4 bg-charcoal/5 rounded-none text-xs text-charcoal/60 text-center max-w-xs mx-auto">
             Save your reference number to track your order.
           </div>
         )}

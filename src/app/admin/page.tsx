@@ -72,7 +72,7 @@ function ToastList({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: string)
         <div
           key={t.id}
           role="status"
-          className={`pointer-events-auto flex w-full items-start gap-3 rounded-md px-4 py-3 shadow-lg ${
+          className={`pointer-events-auto flex w-full items-start gap-3 rounded-none px-4 py-3 shadow-lg ${
             t.type === 'success' ? 'bg-green-700 text-white' : 'bg-red-700 text-white'
           }`}
         >
@@ -81,7 +81,7 @@ function ToastList({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: string)
             type="button"
             onClick={() => dismiss(t.id)}
             aria-label="Dismiss message"
-            className="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/70 transition-colors hover:text-white"
+            className="-mr-2 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-white/70 transition-colors hover:text-white"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -110,7 +110,7 @@ function ConfirmDialog({ state, dismiss }: { state: ConfirmState; dismiss: () =>
             state.onConfirm()
             dismiss()
           }}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-red-600 px-5 text-sm font-bold text-white transition-colors hover:bg-red-700"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-none bg-red-600 px-5 text-sm font-bold text-white transition-colors hover:bg-red-700"
         >
           Confirm
         </button>
@@ -884,7 +884,7 @@ export default function AdminPage() {
                   </svg>
                 </button>
                 {showReportMenu && (
-                  <div className="absolute left-0 top-full z-20 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-md border border-beige bg-white py-2 shadow-lg sm:left-auto sm:right-0">
+                  <div className="absolute left-0 top-full z-20 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-none border border-beige bg-white py-2 shadow-lg sm:left-auto sm:right-0">
                     {['Inventory', 'Sales', 'Requests'].map(group => (
                       <div key={group}>
                         <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-charcoal/40">
@@ -966,7 +966,7 @@ export default function AdminPage() {
             </p>
             <div className="mt-4 h-64">
               {salesByDay.length === 0 ? (
-                <div className="flex h-full items-center justify-center rounded-md border border-dashed border-charcoal/20 px-4 text-center text-sm text-charcoal/50">
+                <div className="flex h-full items-center justify-center rounded-none border border-dashed border-charcoal/20 px-4 text-center text-sm text-charcoal/50">
                   No paid orders yet. The chart appears once sales come in.
                 </div>
               ) : (
@@ -983,7 +983,7 @@ export default function AdminPage() {
                     />
                     <Tooltip
                       cursor={{ fill: '#FAFAFA' }}
-                      contentStyle={{ borderRadius: 6, border: '1px solid #EBEBEB' }}
+                      contentStyle={{ borderRadius: 0, border: '1px solid #EBEBEB' }}
                       formatter={(v: any) => [formatNaira(Number(v)), 'Paid sales']}
                     />
                     <Bar dataKey="total" fill="#F07A22" radius={[4, 4, 0, 0]} barSize={36} />
@@ -1086,13 +1086,13 @@ export default function AdminPage() {
                   </div>
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-md border border-beige bg-offwhite p-3 text-sm">
+                    <div className="rounded-none border border-beige bg-offwhite p-3 text-sm">
                       <p className="font-semibold text-charcoal">Customer</p>
                       <p className="mt-1 break-words">{order.customerName || 'Name not given'}</p>
                       <p className="break-words text-charcoal/60">{order.customerEmail || 'No email'}</p>
                       <p className="text-charcoal/60">{order.customerPhone || 'No phone'}</p>
                     </div>
-                    <div className="rounded-md border border-beige bg-offwhite p-3 text-sm">
+                    <div className="rounded-none border border-beige bg-offwhite p-3 text-sm">
                       <p className="font-semibold text-charcoal">
                         {order.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery'}
                       </p>
@@ -1107,7 +1107,7 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <ul className="mt-4 divide-y divide-beige rounded-md border border-beige">
+                  <ul className="mt-4 divide-y divide-beige rounded-none border border-beige">
                     {order.items.map((item, i) => (
                       <li key={i} className="flex items-center justify-between gap-4 px-3 py-2.5 text-sm">
                         <span className="min-w-0 text-charcoal">
@@ -1303,7 +1303,7 @@ export default function AdminPage() {
               {meetings.map(meeting => (
                 <li key={meeting.id} className={`${cardCls} p-4 sm:p-5`}>
                   <div className="flex gap-4">
-                    <div className="flex h-fit w-16 shrink-0 flex-col items-center rounded-md border border-beige bg-offwhite px-2 py-3 text-center">
+                    <div className="flex h-fit w-16 shrink-0 flex-col items-center rounded-none border border-beige bg-offwhite px-2 py-3 text-center">
                       <span className="text-xs font-bold uppercase text-terracotta">
                         {new Date(meeting.date).toLocaleDateString('en-US', { month: 'short' })}
                       </span>
@@ -1653,10 +1653,30 @@ export default function AdminPage() {
             </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
+              <h3 className="text-base font-bold text-charcoal">Manual delivery fees</h3>
+              <p className="text-sm text-charcoal/60">Customers pick a zone at checkout. Pickup is always free. Fees apply immediately after saving.</p>
+              <Field label="Within Port Harcourt fee (₦)">
+                <input type="number" min={0} inputMode="numeric" value={siteSettings.delivery_fee_port_harcourt}
+                  onChange={e => setSiteSettings(s => ({ ...s, delivery_fee_port_harcourt: e.target.value.replace(/\D/g, '') }))}
+                  placeholder="2500" className={inputCls} />
+              </Field>
+              <Field label="Nationwide fee (₦)" hint="Outside Port Harcourt.">
+                <input type="number" min={0} inputMode="numeric" value={siteSettings.delivery_fee_nationwide}
+                  onChange={e => setSiteSettings(s => ({ ...s, delivery_fee_nationwide: e.target.value.replace(/\D/g, '') }))}
+                  placeholder="2500" className={inputCls} />
+              </Field>
+              <Field label="Free delivery from (₦)" hint="Orders at or above this subtotal get free delivery. Set 0 to turn free delivery off.">
+                <input type="number" min={0} inputMode="numeric" value={siteSettings.free_delivery_threshold}
+                  onChange={e => setSiteSettings(s => ({ ...s, free_delivery_threshold: e.target.value.replace(/\D/g, '') }))}
+                  placeholder="20000" className={inputCls} />
+              </Field>
+            </section>
+
+            <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
               <h3 className="text-base font-bold text-charcoal">Announcement bar</h3>
               <Field
                 label="Top banner text"
-                hint="Shown at the top of every page. Clear it to hide the bar. Delivery is ₦2,500, and free on orders of ₦20,000 and above."
+                hint="Shown at the top of every page. Clear it to hide the bar. Keep it in step with the delivery fees above."
               >
                 <input
                   type="text"

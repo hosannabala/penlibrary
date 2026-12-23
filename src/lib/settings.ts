@@ -9,6 +9,9 @@ export type SiteSettings = {
   whatsapp_community_url: string
   whatsapp_group_url: string
   announcement_bar: string
+  delivery_fee_port_harcourt: string
+  delivery_fee_nationwide: string
+  free_delivery_threshold: string
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -20,6 +23,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   whatsapp_community_url: '',
   whatsapp_group_url: '',
   announcement_bar: 'Free delivery on orders over ₦20,000 · Nationwide shipping across Nigeria',
+  delivery_fee_port_harcourt: '2500',
+  delivery_fee_nationwide: '2500',
+  free_delivery_threshold: '20000',
 }
 
 export async function getSettings(): Promise<SiteSettings> {

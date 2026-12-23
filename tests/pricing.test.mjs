@@ -10,6 +10,7 @@ import {
   normalizeRequestedItems,
   priceOrderFromCatalog,
   computeTotals,
+  parseDeliveryConfig,
   FREE_DELIVERY_THRESHOLD,
   FLAT_DELIVERY_FEE,
 } from '../src/lib/pricing.ts'
@@ -120,4 +121,22 @@ test('computeTotals matches priceOrderFromCatalog maths', () => {
     'delivery',
   )
   assert.deepEqual(t, { subtotal: 22000, shippingFee: 0, total: 22000, freeDelivery: true })
+})
+
+test('manual delivery: zone fees + threshold from settings, defaults when missing', () => {
+  const cfg = parseDeliveryConfig({
+    delivery_fee_port_harcourt: '1500',
+    delivery_fee_nationwide: '4000',
+    free_delivery_threshold: '30000',
+  })
+  assert.equal(shippingFeeFor(10000, 'delivery', 'port_harcourt', cfg), 1500)
+  assert.equal(shippingFeeFor(10000, 'delivery', 'nationwide', cfg), 4000)
+  assert.equal(shippingFeeFor(30000, 'delivery', 'nationwide', cfg), 0)
+  assert.equal(shippingFeeFor(10000, 'pickup', 'nationwide', cfg), 0)
+  const dflt = parseDeliveryConfig(null)
+  assert.equal(shippingFeeFor(100, 'delivery', 'nationwide', dflt), FLAT_DELIVERY_FEE)
+  assert.equal(parseDeliveryConfig({ delivery_fee_nationwide: 'junk' }).nationwideFee, FLAT_DELIVERY_FEE)
+  const priced = priceOrderFromCatalog([{ bookId: 'b', quantity: 1 }], catalog, 'delivery', 'nationwide', cfg)
+  assert.equal(priced.shippingFee, 4000)
+  assert.equal(priced.total, 10000)
 })

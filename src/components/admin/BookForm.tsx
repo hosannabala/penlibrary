@@ -293,7 +293,7 @@ export default function BookForm({
       <div className="space-y-6">
         {/* Quick Add lookup (new books only) */}
         {!editing ? (
-          <section className="rounded-lg border border-beige bg-offwhite p-4">
+          <section className="rounded-none border border-beige bg-offwhite p-4">
             <h4 className="text-sm font-bold text-charcoal">Quick Add</h4>
             <p className="mt-1 text-sm text-charcoal/55">
               Type the book title or ISBN and pick the match. Title, author, description, cover
@@ -324,7 +324,7 @@ export default function BookForm({
             </div>
             {lookupMessage ? <p className="mt-3 text-sm text-charcoal/60">{lookupMessage}</p> : null}
             {lookupResults && lookupResults.length > 0 ? (
-              <ul className="mt-3 divide-y divide-beige rounded-md border border-beige bg-white">
+              <ul className="mt-3 divide-y divide-beige rounded-none border border-beige bg-white">
                 {lookupResults.map((result, i) => (
                   <li key={`${result.title}-${result.isbn ?? i}`}>
                     <button
@@ -363,7 +363,7 @@ export default function BookForm({
 
         {/* Duplicate warning */}
         {duplicate ? (
-          <section className="rounded-lg border border-amber-300 bg-amber-50 p-4" role="alert">
+          <section className="rounded-none border border-amber-300 bg-amber-50 p-4" role="alert">
             <h4 className="text-sm font-bold text-amber-900">This book is already in your store</h4>
             <p className="mt-1 text-sm leading-relaxed text-amber-900/80">
               “{duplicate.title}” by {duplicate.author} already exists with{' '}
@@ -493,7 +493,7 @@ export default function BookForm({
 
           {price > 0 && cost > 0 ? (
             <div
-              className={`space-y-1 rounded-md border p-3 ${
+              className={`space-y-1 rounded-none border p-3 ${
                 effective - cost < 0
                   ? 'border-red-200 bg-red-50'
                   : 'border-beige bg-offwhite'
@@ -506,7 +506,7 @@ export default function BookForm({
             </div>
           ) : null}
           {sale != null && price > 0 && !saleIsRealDiscount ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-none border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
               The sale price is not lower than the selling price, so customers will pay{' '}
               {formatNaira(price)}. Lower the sale price to run a deal.
             </p>
@@ -591,10 +591,10 @@ export default function BookForm({
               <img
                 src={form.coverUrl}
                 alt="Cover preview"
-                className="h-32 w-24 shrink-0 rounded-md border border-beige object-cover"
+                className="h-32 w-24 shrink-0 rounded-none border border-beige object-cover"
               />
             ) : (
-              <div className="flex h-32 w-24 shrink-0 items-center justify-center rounded-md border border-dashed border-charcoal/25 bg-offwhite px-2 text-center text-xs text-charcoal/45">
+              <div className="flex h-32 w-24 shrink-0 items-center justify-center rounded-none border border-dashed border-charcoal/25 bg-offwhite px-2 text-center text-xs text-charcoal/45">
                 No cover yet
               </div>
             )}
@@ -641,7 +641,7 @@ export default function BookForm({
         {/* Tags */}
         <section>
           <p className="text-sm font-semibold text-charcoal">Homepage tags</p>
-          <div className="mt-2 divide-y divide-beige rounded-md border border-beige">
+          <div className="mt-2 divide-y divide-beige rounded-none border border-beige">
             {(
               [
                 { key: 'featured', label: 'HOT', description: 'Shows in the Hot Picks section' },
@@ -685,7 +685,7 @@ export default function BookForm({
                   type="button"
                   onClick={() => set({ status: option.value })}
                   aria-pressed={selected}
-                  className={`min-h-[44px] rounded-md border px-3 py-2 text-left transition-colors ${
+                  className={`min-h-[44px] rounded-none border px-3 py-2 text-left transition-colors ${
                     selected
                       ? 'border-terracotta bg-terracotta/10 text-charcoal'
                       : 'border-charcoal/20 bg-white text-charcoal/60 hover:bg-offwhite'
@@ -703,7 +703,7 @@ export default function BookForm({
         </section>
 
         {formError ? (
-          <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700" role="alert">
+          <p className="rounded-none border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700" role="alert">
             {formError}
           </p>
         ) : null}

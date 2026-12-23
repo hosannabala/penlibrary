@@ -4,18 +4,20 @@ import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@/lib/supabase'
 import {
   normalizeRequestedItems,
+  parseDeliveryConfig,
   priceOrderFromCatalog,
+  DELIVERY_ZONE_LABELS,
   type DeliveryMethod,
+  type DeliveryZone,
   type PricedBook,
 } from '@/lib/pricing'
 
 // The browser sends only book ids + quantities and customer details.
 // Any total / item prices / shippingFee in the payload are IGNORED: the
 // order is recomputed here from the books table (see src/lib/pricing.ts).
-// Delivery fee is server-determined: pickup free, delivery free when the
-// books subtotal is >= ₦20,000, otherwise a flat ₦2,500. The Shipbubble
-// rate logic is not reusable outside its API route, so the client-chosen
-// courier name is stored as a fulfilment label only, never as a price.
+// Delivery fee is server-determined from admin manual-delivery settings
+// (site_settings): pickup free, free over the threshold, otherwise the
+// zone fee. The client only chooses the zone; never the price.
 
 type CreateOrderInput = {
   /** Legacy field, ignored: identity comes from accessToken, never the client. */
@@ -30,8 +32,9 @@ type CreateOrderInput = {
   customerEmail: string
   customerPhone: string
   deliveryMethod: DeliveryMethod
+  deliveryZone?: DeliveryZone
   shippingAddress: string
-  courierName: string | null
+  courierName?: string | null
 }
 
 export type CreateOrderResult = {
@@ -92,8 +95,9 @@ export async function createPendingOrderAction(
   const customerEmail = clean(input.customerEmail, 254).toLowerCase()
   const customerPhone = clean(input.customerPhone, 25)
   const shippingAddress = clean(input.shippingAddress, 500)
-  const courierName = clean(input.courierName, 120) || null
   const deliveryMethod = input.deliveryMethod
+  const deliveryZone: DeliveryZone = input.deliveryZone === 'nationwide' ? 'nationwide' : 'port_harcourt'
+  const courierName = deliveryMethod === 'delivery' ? `Manual delivery — ${DELIVERY_ZONE_LABELS[deliveryZone]}` : null
 
   if (customerName.length < 2) throw new Error('Please enter your full name.')
   if (!EMAIL_RE.test(customerEmail)) throw new Error('Please enter a valid email address.')
@@ -107,7 +111,16 @@ export async function createPendingOrderAction(
 
   const requested = normalizeRequestedItems(input.items)
   const catalog = await fetchBooks(requested.map(i => i.bookId))
-  const priced = priceOrderFromCatalog(requested, catalog, deliveryMethod)
+  // Manual delivery fees from admin settings; defaults if unreadable.
+  let deliveryConfig = parseDeliveryConfig(null)
+  try {
+    const { data } = await createServerClient()
+      .from('site_settings')
+      .select('key, value')
+      .in('key', ['delivery_fee_port_harcourt', 'delivery_fee_nationwide', 'free_delivery_threshold'])
+    if (data) deliveryConfig = parseDeliveryConfig(Object.fromEntries(data.map(r => [r.key, r.value])))
+  } catch { /* defaults */ }
+  const priced = priceOrderFromCatalog(requested, catalog, deliveryMethod, deliveryZone, deliveryConfig)
   const userId = await resolveUserId(input.accessToken)
 
   const reference = `PL_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`

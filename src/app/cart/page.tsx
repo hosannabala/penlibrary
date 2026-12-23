@@ -5,7 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Book } from '../../lib/types'
 
-import { FREE_DELIVERY_THRESHOLD } from '../../lib/pricing'
+import { parseDeliveryConfig } from '../../lib/pricing'
+import { useSiteSettings } from '../../context/SiteSettingsContext'
 
 function effectivePrice(book: Book) {
   return typeof book.salePrice === 'number' && book.salePrice > 0 && book.salePrice < book.price
@@ -14,6 +15,7 @@ function effectivePrice(book: Book) {
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, total } = useCart()
+  const FREE_DELIVERY_THRESHOLD = parseDeliveryConfig(useSiteSettings()).freeThreshold
   const router = useRouter()
 
   if (items.length === 0) {
@@ -23,7 +25,7 @@ export default function CartPage() {
         <p className="mt-2 text-charcoal/60">Looks like you haven&apos;t added any books yet.</p>
         <Link
           href="/catalog"
-          className="mt-6 inline-flex min-h-[44px] items-center rounded-md bg-terracotta px-6 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
+          className="mt-6 inline-flex min-h-[44px] items-center rounded-none bg-terracotta px-6 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
         >
           Browse books
         </Link>
@@ -31,9 +33,9 @@ export default function CartPage() {
     )
   }
 
-  const freeDelivery = total >= FREE_DELIVERY_THRESHOLD
+  const freeDelivery = FREE_DELIVERY_THRESHOLD > 0 && total >= FREE_DELIVERY_THRESHOLD
   const awayFromFree = FREE_DELIVERY_THRESHOLD - total
-  const progress = Math.min(100, Math.round((total / FREE_DELIVERY_THRESHOLD) * 100))
+  const progress = FREE_DELIVERY_THRESHOLD > 0 ? Math.min(100, Math.round((total / FREE_DELIVERY_THRESHOLD) * 100)) : 100
 
   return (
     <div className="mx-auto w-full max-w-5xl py-6 sm:py-8">
@@ -57,16 +59,16 @@ export default function CartPage() {
             const price = effectivePrice(item.book)
             const isSale = price < item.book.price
             return (
-              <article key={item.book.id} className="rounded-md border border-beige p-4">
+              <article key={item.book.id} className="rounded-none border border-beige p-4">
                 <div className="flex gap-4">
                   {item.book.coverUrl ? (
                     <Link href={`/catalog/${item.book.id}` as any} className="shrink-0" aria-label={item.book.title}>
-                      <div className="relative h-24 w-[68px] overflow-hidden rounded-md shadow-sm">
+                      <div className="relative h-24 w-[68px] overflow-hidden rounded-none shadow-sm">
                         <Image src={item.book.coverUrl} alt={item.book.title} fill className="object-cover" sizes="68px" />
                       </div>
                     </Link>
                   ) : (
-                    <div className="flex h-24 w-[68px] shrink-0 items-center justify-center rounded-md bg-beige text-2xl font-bold text-charcoal/30">
+                    <div className="flex h-24 w-[68px] shrink-0 items-center justify-center rounded-none bg-beige text-2xl font-bold text-charcoal/30">
                       {item.book.title[0]}
                     </div>
                   )}
@@ -94,7 +96,7 @@ export default function CartPage() {
 
                 {/* Quantity + line total + remove, one aligned row */}
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-beige pt-3">
-                  <div className="flex items-center overflow-hidden rounded-md border border-beige">
+                  <div className="flex items-center overflow-hidden rounded-none border border-beige">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.book.id, item.quantity - 1)}
@@ -124,7 +126,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => removeFromCart(item.book.id)}
-                    className="ml-auto inline-flex min-h-[44px] items-center rounded-md px-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+                    className="ml-auto inline-flex min-h-[44px] items-center rounded-none px-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
                     aria-label={`Remove ${item.book.title} from cart`}
                   >
                     Remove
@@ -143,10 +145,10 @@ export default function CartPage() {
         </div>
 
         {/* Totals, directly below the items on phones */}
-        <div className="rounded-md border border-beige p-5 lg:sticky lg:top-24">
+        <div className="rounded-none border border-beige p-5 lg:sticky lg:top-24">
           <h2 className="text-left text-base font-bold uppercase tracking-widest text-charcoal">Cart totals</h2>
 
-          <div className="mt-4 rounded-md bg-sage/60 p-3">
+          <div className="mt-4 rounded-none bg-sage/60 p-3">
             {freeDelivery ? (
               <p className="text-sm font-semibold text-navy">
                 You have free delivery (orders ₦{FREE_DELIVERY_THRESHOLD.toLocaleString()}+).
@@ -156,8 +158,8 @@ export default function CartPage() {
                 Add <span className="font-bold text-navy">₦{awayFromFree.toLocaleString()}</span> more for free delivery.
               </p>
             )}
-            <div className="mt-2 h-2 overflow-hidden rounded-md bg-white" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery">
-              <div className="h-full rounded-md bg-terracotta transition-all" style={{ width: `${progress}%` }} />
+            <div className="mt-2 h-2 overflow-hidden rounded-none bg-white" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery">
+              <div className="h-full rounded-none bg-terracotta transition-all" style={{ width: `${progress}%` }} />
             </div>
           </div>
 
@@ -185,7 +187,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={() => router.push('/checkout')}
-            className="mt-5 min-h-[48px] w-full rounded-md bg-navy text-sm font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+            className="mt-5 min-h-[48px] w-full rounded-none bg-navy text-sm font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
           >
             Proceed to checkout
           </button>

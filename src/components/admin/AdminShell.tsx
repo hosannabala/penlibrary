@@ -75,7 +75,7 @@ function NavList({
                   type="button"
                   onClick={() => onNavigate(item.key)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition-colors ${
+                  className={`flex min-h-[44px] w-full items-center gap-3 rounded-none px-3 text-left text-sm font-semibold transition-colors ${
                     isActive
                       ? 'bg-terracotta text-white'
                       : 'text-white/70 hover:bg-white/10 hover:text-white'
@@ -97,7 +97,7 @@ function NavList({
                   {(counts?.[item.key] ?? 0) > 0 && (
                     <span
                       aria-label={`${counts?.[item.key]} needing attention`}
-                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold leading-none ${
+                      className={`shrink-0 rounded-none px-1.5 py-0.5 text-[11px] font-bold leading-none ${
                         isActive ? 'bg-white text-terracotta' : 'bg-terracotta text-white'
                       }`}
                     >
@@ -119,7 +119,7 @@ function BrandBlock({ email }: { email: string }) {
     <div className="border-b border-white/10 px-6 py-5">
       {/* Real logo on a white tile: the artwork has a white background and
           navy text, so it must never sit directly on the navy sidebar. */}
-      <div className="inline-flex rounded-md bg-white px-2 py-1.5">
+      <div className="inline-flex rounded-none bg-white px-2 py-1.5">
         <Image
           src="/logo.png"
           alt="Pen Library Services"
@@ -215,7 +215,7 @@ export default function AdminShell({
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close menu"
-                className="m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                className="m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-white/60 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -252,7 +252,7 @@ export default function AdminShell({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-charcoal transition-colors hover:bg-offwhite lg:hidden"
+              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-none text-charcoal transition-colors hover:bg-offwhite lg:hidden"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -289,7 +289,7 @@ export default function AdminShell({
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-none px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:opacity-50"
             >
               <svg
                 aria-hidden="true"

@@ -22,7 +22,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={`inline-block shrink-0 rounded-md border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[status] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+    <span className={`inline-block shrink-0 rounded-none border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[status] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
       {status}
     </span>
   )
@@ -112,7 +112,7 @@ export default function DashboardPage() {
       <div className="flex items-center gap-3">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-navy text-lg font-bold uppercase text-white"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none bg-navy text-lg font-bold uppercase text-white"
         >
           {user.displayName?.[0] || user.email?.[0] || 'U'}
         </div>
@@ -125,7 +125,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Slim stats strip — each stat opens its tab */}
-      <div className="mt-5 grid grid-cols-3 divide-x divide-beige rounded-md border border-beige">
+      <div className="mt-5 grid grid-cols-3 divide-x divide-beige rounded-none border border-beige">
         {stats.map(stat => (
           <button
             key={stat.key}
@@ -169,11 +169,11 @@ export default function DashboardPage() {
             {loading ? (
               <p className="py-4 text-sm text-charcoal/50">Loading orders…</p>
             ) : orders.length === 0 ? (
-              <div className="mt-3 rounded-md border border-beige p-6 text-left">
+              <div className="mt-3 rounded-none border border-beige p-6 text-left">
                 <p className="text-sm text-charcoal/60">No orders yet.</p>
                 <Link
                   href="/catalog"
-                  className="mt-4 inline-flex min-h-[44px] items-center rounded-md bg-terracotta px-5 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-none bg-terracotta px-5 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
                 >
                   Browse books
                 </Link>
@@ -181,7 +181,7 @@ export default function DashboardPage() {
             ) : (
               <div className="mt-3 space-y-3">
                 {orders.map(order => (
-                  <article key={order.id} className="rounded-md border border-beige p-4">
+                  <article key={order.id} className="rounded-none border border-beige p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-charcoal">
@@ -226,19 +226,19 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setShowRequestForm(v => !v)}
                 aria-expanded={showRequestForm}
-                className="inline-flex min-h-[44px] items-center rounded-md bg-navy px-4 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+                className="inline-flex min-h-[44px] items-center rounded-none bg-navy px-4 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
               >
                 {showRequestForm ? 'Close' : 'Request a book'}
               </button>
             </div>
 
             {showRequestForm && (
-              <div className="mt-3 rounded-md border border-beige p-4">
+              <div className="mt-3 rounded-none border border-beige p-4">
                 <p className="text-sm text-charcoal/60">
                   Can&apos;t find what you&apos;re looking for? Tell us and we&apos;ll try to source it.
                 </p>
                 {reqStatus === 'success' ? (
-                  <div className="mt-4 rounded-md border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+                  <div className="mt-4 rounded-none border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
                     Request submitted! We&apos;ll be in touch.
                   </div>
                 ) : (
@@ -251,7 +251,7 @@ export default function DashboardPage() {
                         id="req-title"
                         value={reqTitle}
                         onChange={e => setReqTitle(e.target.value)}
-                        className="w-full rounded-md border border-beige px-3 py-2.5 text-sm focus:border-navy/50 focus:outline-none"
+                        className="w-full rounded-none border border-beige px-3 py-2.5 text-sm focus:border-navy/50 focus:outline-none"
                         placeholder="e.g. The Psychology of Money"
                         required
                       />
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                         id="req-author"
                         value={reqAuthor}
                         onChange={e => setReqAuthor(e.target.value)}
-                        className="w-full rounded-md border border-beige px-3 py-2.5 text-sm focus:border-navy/50 focus:outline-none"
+                        className="w-full rounded-none border border-beige px-3 py-2.5 text-sm focus:border-navy/50 focus:outline-none"
                         placeholder="e.g. Morgan Housel"
                         required
                       />
@@ -273,7 +273,7 @@ export default function DashboardPage() {
                     <button
                       type="submit"
                       disabled={reqStatus === 'loading'}
-                      className="min-h-[44px] w-full rounded-md bg-terracotta text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                      className="min-h-[44px] w-full rounded-none bg-terracotta text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       {reqStatus === 'loading' ? 'Submitting…' : 'Submit request'}
                     </button>
@@ -285,13 +285,13 @@ export default function DashboardPage() {
             {loading ? (
               <p className="py-4 text-sm text-charcoal/50">Loading requests…</p>
             ) : requests.length === 0 ? (
-              <p className="mt-3 rounded-md border border-beige p-4 text-sm text-charcoal/60">
+              <p className="mt-3 rounded-none border border-beige p-4 text-sm text-charcoal/60">
                 No requests yet. Tap “Request a book” if there is a title you want us to find.
               </p>
             ) : (
               <div className="mt-3 space-y-3">
                 {requests.map(req => (
-                  <article key={req.id} className="flex items-center justify-between gap-3 rounded-md border border-beige p-4">
+                  <article key={req.id} className="flex items-center justify-between gap-3 rounded-none border border-beige p-4">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-charcoal">{req.bookTitle}</p>
                       <p className="truncate text-xs text-charcoal/50">by {req.author}</p>
@@ -313,11 +313,11 @@ export default function DashboardPage() {
             {loading ? (
               <p className="py-4 text-sm text-charcoal/50">Loading wishlist…</p>
             ) : wishlist.length === 0 ? (
-              <div className="mt-3 rounded-md border border-beige p-6 text-left">
+              <div className="mt-3 rounded-none border border-beige p-6 text-left">
                 <p className="text-sm text-charcoal/60">No items saved yet.</p>
                 <Link
                   href="/catalog"
-                  className="mt-4 inline-flex min-h-[44px] items-center rounded-md bg-terracotta px-5 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-none bg-terracotta px-5 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
                 >
                   Browse books
                 </Link>
@@ -328,9 +328,9 @@ export default function DashboardPage() {
                   <Link
                     key={book.id}
                     href={`/catalog/${book.id}` as any}
-                    className="group flex gap-3 rounded-md border border-beige p-3 transition-colors hover:border-terracotta/50"
+                    className="group flex gap-3 rounded-none border border-beige p-3 transition-colors hover:border-terracotta/50"
                   >
-                    <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-md bg-beige">
+                    <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-none bg-beige">
                       {book.coverUrl ? (
                         <Image src={book.coverUrl} alt={book.title} fill className="object-cover" sizes="48px" />
                       ) : (

@@ -18,7 +18,7 @@ export default function Error({
       <h2 className="text-2xl font-bold mb-4">Something went wrong!</h2>
       <button
         onClick={() => reset()}
-        className="px-6 py-3 bg-terracotta text-white rounded-xl"
+        className="px-6 py-3 bg-terracotta text-white rounded-none"
       >
         Try again
       </button>

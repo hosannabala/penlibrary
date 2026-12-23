@@ -81,7 +81,7 @@ export default function ProductPage({ params }: Props) {
 
       <div className="grid md:grid-cols-2 gap-8 md:gap-16">
         {/* Cover */}
-        <div className="aspect-[2/3] bg-beige rounded-2xl overflow-hidden relative shadow-soft max-w-sm mx-auto w-full">
+        <div className="aspect-[2/3] bg-beige rounded-none overflow-hidden relative shadow-soft max-w-sm mx-auto w-full">
           {book.coverUrl ? (
             <Image src={book.coverUrl} alt={book.title} fill className="object-cover" priority sizes="(max-width: 768px) 100vw, 400px" />
           ) : (
@@ -90,18 +90,18 @@ export default function ProductPage({ params }: Props) {
             </div>
           )}
           {book.preOrder && (
-            <span className="absolute left-3 bottom-3 px-3 py-1 rounded-full bg-charcoal text-white text-xs font-semibold">
+            <span className="absolute left-3 bottom-3 px-3 py-1 rounded-none bg-charcoal text-white text-xs font-semibold">
               Pre‑order
             </span>
           )}
           {isSale && (
-            <span className="absolute right-3 top-3 px-3 py-1 rounded-full bg-terracotta text-white text-xs font-bold">
+            <span className="absolute right-3 top-3 px-3 py-1 rounded-none bg-terracotta text-white text-xs font-bold">
               -{discount}%
             </span>
           )}
           {book.stock === 0 && !book.preOrder && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-              <span className="px-4 py-2 bg-white text-charcoal text-sm font-semibold rounded-full">Out of Stock</span>
+              <span className="px-4 py-2 bg-white text-charcoal text-sm font-semibold rounded-none">Out of Stock</span>
             </div>
           )}
         </div>
@@ -130,7 +130,7 @@ export default function ProductPage({ params }: Props) {
           {/* Quantity + Add to cart */}
           {(book.stock > 0 || book.preOrder) && (
             <div className="flex gap-3 mb-4">
-              <div className="flex items-center border border-beige rounded-xl overflow-hidden">
+              <div className="flex items-center border border-beige rounded-none overflow-hidden">
                 <button onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   className="w-11 h-11 flex items-center justify-center text-charcoal/50 hover:text-terracotta hover:bg-beige transition-colors text-xl">
                   −
@@ -156,7 +156,7 @@ export default function ProductPage({ params }: Props) {
 
           {/* Cart feedback */}
           {cartMsg && (
-            <div className={`px-4 py-3 rounded-xl text-sm font-medium mb-4 ${
+            <div className={`px-4 py-3 rounded-none text-sm font-medium mb-4 ${
               cartMsg.type === 'success' ? 'bg-green-50 text-green-700 border border-green-100' : 'bg-red-50 text-red-600 border border-red-100'
             }`}>
               {cartMsg.text}

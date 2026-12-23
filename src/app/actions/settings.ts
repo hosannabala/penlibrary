@@ -21,7 +21,11 @@ export async function getSettingsAction(): Promise<SiteSettings> {
 export async function updateAllSettingsAction(settings: Partial<SiteSettings>) {
   await requireAdmin()
   const db = createServerClient()
-  const rows = Object.entries(settings).map(([key, value]) => ({ key, value: value ?? '' }))
+  const NUMERIC_KEYS = new Set(['delivery_fee_port_harcourt', 'delivery_fee_nationwide', 'free_delivery_threshold'])
+  const rows = Object.entries(settings).map(([key, value]) => ({
+    key,
+    value: NUMERIC_KEYS.has(key) ? String(value ?? '').replace(/[^0-9]/g, '') || '0' : value ?? '',
+  }))
   const { error } = await db
     .from('site_settings')
     .upsert(rows, { onConflict: 'key' })

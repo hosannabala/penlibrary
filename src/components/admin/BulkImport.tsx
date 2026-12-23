@@ -243,15 +243,15 @@ export default function BulkImport({
         <div className="space-y-4">
           <p className="text-sm font-semibold text-charcoal">Import complete</p>
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-md border border-green-200 bg-green-50 p-4 text-center">
+            <div className="rounded-none border border-green-200 bg-green-50 p-4 text-center">
               <p className="text-3xl font-bold text-green-700">{result.added}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-wide text-green-700">Added</p>
             </div>
-            <div className="rounded-md border border-blue-200 bg-blue-50 p-4 text-center">
+            <div className="rounded-none border border-blue-200 bg-blue-50 p-4 text-center">
               <p className="text-3xl font-bold text-blue-700">{result.updated}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-wide text-blue-700">Updated</p>
             </div>
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-center">
+            <div className="rounded-none border border-amber-200 bg-amber-50 p-4 text-center">
               <p className="text-3xl font-bold text-amber-700">{result.skipped}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-wide text-amber-700">Skipped</p>
             </div>
@@ -260,7 +260,7 @@ export default function BulkImport({
             Skipped rows were duplicates you chose to skip or rows the server could not import.
           </p>
           {result.warning ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900" role="alert">
+            <p className="rounded-none border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900" role="alert">
               {result.warning}
             </p>
           ) : null}
@@ -270,7 +270,7 @@ export default function BulkImport({
         </div>
       ) : (
         <div className="space-y-6">
-          <section className="rounded-lg border border-beige bg-offwhite p-4">
+          <section className="rounded-none border border-beige bg-offwhite p-4">
             <h4 className="text-sm font-bold text-charcoal">Start from the template</h4>
             <p className="mt-1 text-sm leading-relaxed text-charcoal/55">
               One book per row. Title, author, price and stock are required. ISBN and status
@@ -283,7 +283,7 @@ export default function BulkImport({
 
           <section>
             <div
-              className="grid grid-cols-2 gap-1 rounded-md border border-beige bg-white p-1"
+              className="grid grid-cols-2 gap-1 rounded-none border border-beige bg-white p-1"
               role="group"
               aria-label="Import source"
             >
@@ -298,7 +298,7 @@ export default function BulkImport({
                   type="button"
                   onClick={() => setSource(option.value)}
                   aria-pressed={source === option.value}
-                  className={`min-h-[44px] rounded-md px-3 text-sm font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-none px-3 text-sm font-semibold transition-colors ${
                     source === option.value
                       ? 'bg-charcoal text-white'
                       : 'text-charcoal/60 hover:bg-offwhite'
@@ -365,7 +365,7 @@ export default function BulkImport({
                 </p>
               </div>
 
-              <ul className="max-h-[46dvh] divide-y divide-beige overflow-y-auto rounded-md border border-beige">
+              <ul className="max-h-[46dvh] divide-y divide-beige overflow-y-auto rounded-none border border-beige">
                 {preview.map(row => (
                   <li
                     key={row.rowNum}
@@ -465,7 +465,7 @@ export default function BulkImport({
                   ).map(option => (
                     <label
                       key={option.value}
-                      className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
+                      className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-none border p-3 transition-colors ${
                         duplicateMode === option.value
                           ? 'border-terracotta bg-terracotta/5'
                           : 'border-beige bg-white hover:bg-offwhite'

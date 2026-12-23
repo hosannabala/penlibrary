@@ -5,13 +5,11 @@
 // passes them here, and anything the browser sent about prices, totals or
 // shipping fees is ignored (only book ids + quantities are read).
 //
-// Delivery fee policy: pickup is free; delivery is free when the books
-// subtotal is at least FREE_DELIVERY_THRESHOLD, otherwise a flat
-// FLAT_DELIVERY_FEE. The Shipbubble live-rate logic lives only inside
-// src/app/api/shipping/rates/route.ts and is not cleanly reusable from a
-// server action, so we do NOT trust a client-supplied courier fee; the
-// chosen courier name is stored as a fulfilment label only and the fee is
-// always the server-determined flat rate (or free over the threshold).
+// Delivery fee policy (manual, admin-set in site_settings): pickup is
+// free; delivery is free when the books subtotal reaches the configured
+// threshold, otherwise the configured zone fee (Port Harcourt / nationwide).
+// Defaults below apply when settings are missing. Client-supplied fees are
+// never trusted; the server reads the same settings checkout displays.
 
 export const FREE_DELIVERY_THRESHOLD = 20000
 export const FLAT_DELIVERY_FEE = 2500
@@ -20,6 +18,32 @@ export const MAX_DISTINCT_BOOKS = 50
 export const MAX_TOTAL_QUANTITY = 100
 
 export type DeliveryMethod = 'delivery' | 'pickup'
+export type DeliveryZone = 'port_harcourt' | 'nationwide'
+export type DeliveryConfig = { portHarcourtFee: number; nationwideFee: number; freeThreshold: number }
+export const DEFAULT_DELIVERY_CONFIG: DeliveryConfig = {
+  portHarcourtFee: FLAT_DELIVERY_FEE,
+  nationwideFee: FLAT_DELIVERY_FEE,
+  freeThreshold: FREE_DELIVERY_THRESHOLD,
+}
+export const DELIVERY_ZONE_LABELS: Record<DeliveryZone, string> = {
+  port_harcourt: 'Within Port Harcourt',
+  nationwide: 'Nationwide (outside Port Harcourt)',
+}
+function feeValue(v: unknown, fallback: number): number {
+  const cleaned = String(v ?? '').replace(/[^0-9.]/g, '')
+  if (!cleaned) return fallback
+  const n = Number(cleaned)
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback
+}
+/** Parse manual delivery settings (site_settings key/value) with safe defaults. */
+export function parseDeliveryConfig(settings?: Record<string, unknown> | null): DeliveryConfig {
+  if (!settings) return DEFAULT_DELIVERY_CONFIG
+  return {
+    portHarcourtFee: feeValue(settings.delivery_fee_port_harcourt, DEFAULT_DELIVERY_CONFIG.portHarcourtFee),
+    nationwideFee: feeValue(settings.delivery_fee_nationwide, DEFAULT_DELIVERY_CONFIG.nationwideFee),
+    freeThreshold: feeValue(settings.free_delivery_threshold, DEFAULT_DELIVERY_CONFIG.freeThreshold),
+  }
+}
 
 export type PricedBook = {
   id: string
@@ -86,10 +110,15 @@ export function effectivePrice(book: {
   return round2(price)
 }
 
-export function shippingFeeFor(subtotal: number, deliveryMethod: DeliveryMethod): number {
+export function shippingFeeFor(
+  subtotal: number,
+  deliveryMethod: DeliveryMethod,
+  zone: DeliveryZone = 'port_harcourt',
+  config: DeliveryConfig = DEFAULT_DELIVERY_CONFIG,
+): number {
   if (deliveryMethod === 'pickup') return 0
-  if (subtotal >= FREE_DELIVERY_THRESHOLD) return 0
-  return FLAT_DELIVERY_FEE
+  if (config.freeThreshold > 0 && subtotal >= config.freeThreshold) return 0
+  return zone === 'nationwide' ? config.nationwideFee : config.portHarcourtFee
 }
 
 /**
@@ -148,6 +177,8 @@ export function priceOrderFromCatalog(
   requested: RequestedItem[],
   catalog: PricedBook[],
   deliveryMethod: DeliveryMethod,
+  zone: DeliveryZone = 'port_harcourt',
+  config: DeliveryConfig = DEFAULT_DELIVERY_CONFIG,
 ): PricedOrder {
   const byId = new Map(catalog.map(b => [b.id, b]))
   const items: OrderLineSnapshot[] = []
@@ -196,7 +227,7 @@ export function priceOrderFromCatalog(
     })
   }
 
-  const shippingFee = shippingFeeFor(subtotal, deliveryMethod)
+  const shippingFee = shippingFeeFor(subtotal, deliveryMethod, zone, config)
   return {
     items,
     subtotal,
@@ -209,6 +240,8 @@ export function priceOrderFromCatalog(
 export function computeTotals(
   lines: { price: number | string; salePrice?: number | string | null; quantity: number }[],
   deliveryMethod: DeliveryMethod,
+  zone: DeliveryZone = 'port_harcourt',
+  config: DeliveryConfig = DEFAULT_DELIVERY_CONFIG,
 ): { subtotal: number; shippingFee: number; total: number; freeDelivery: boolean } {
   const subtotal = round2(
     lines.reduce((sum, l) => sum + effectivePrice(l) * l.quantity, 0),

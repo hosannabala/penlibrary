@@ -8,34 +8,22 @@ import { supabase } from '../lib/supabase'
 import { createPendingOrderAction } from '../app/actions/orders'
 import {
   effectivePrice,
+  parseDeliveryConfig,
   shippingFeeFor,
-  FREE_DELIVERY_THRESHOLD,
-  FLAT_DELIVERY_FEE,
+  DELIVERY_ZONE_LABELS,
+  type DeliveryZone,
 } from '../lib/pricing'
 
 
-type Courier = {
-  courierId: number
-  serviceCode: string
-  name: string
-  fee: number
-  deliveryEta: string
-}
-
-const FLAT_RATE_FALLBACK: Courier = {
-  courierId: 0,
-  serviceCode: 'flat-rate',
-  name: 'Standard Delivery',
-  fee: 2500,
-  deliveryEta: '3–5 business days',
-}
 
 type Stage = 'form' | 'verifying' | 'complete'
 
 export default function CheckoutForm() {
   const { items, total, clearCart } = useCart()
   const { user } = useAuth()
-  const { pickup_address: PICKUP_ADDRESS } = useSiteSettings()
+  const siteSettings = useSiteSettings()
+  const PICKUP_ADDRESS = siteSettings.pickup_address
+  const deliveryConfig = parseDeliveryConfig(siteSettings)
 
   const [stage, setStage] = useState<Stage>('form')
   const [orderRef, setOrderRef] = useState('')
@@ -48,12 +36,7 @@ export default function CheckoutForm() {
   const [city, setCity] = useState('')
   const [state, setState] = useState('')
 
-  // Shipbubble live rates
-  const [couriers, setCouriers] = useState<Courier[]>([])
-  const [selectedCourier, setSelectedCourier] = useState<Courier | null>(null)
-  const [requestToken, setRequestToken] = useState('')
-  const [ratesLoading, setRatesLoading] = useState(false)
-  const [ratesError, setRatesError] = useState('')
+  const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>('port_harcourt')
 
   const [createAccount, setCreateAccount] = useState(false)
   const [password, setPassword] = useState('')
@@ -64,13 +47,11 @@ export default function CheckoutForm() {
   const [error, setError] = useState('')
 
   const fullAddress = [street, city, state ? `${state} State` : '', 'Nigeria'].filter(Boolean).join(', ')
-  // Delivery fee is set by the server: free pickup, free delivery when the
-  // books subtotal is ₦20,000+, otherwise a flat ₦2,500. The courier choice
-  // is recorded for fulfilment; its quoted fee is not what is charged.
-  // These figures are a preview only — the amount actually charged is the
-  // server-recomputed total returned by createPendingOrderAction.
-  const freeDelivery = deliveryMethod === 'delivery' && total >= FREE_DELIVERY_THRESHOLD
-  const shippingFee = shippingFeeFor(total, deliveryMethod)
+  // Manual delivery fees set by admin in Settings; server reads the same
+  // settings and recomputes — these figures preview that total.
+  const FREE_DELIVERY_THRESHOLD = deliveryConfig.freeThreshold
+  const freeDelivery = deliveryMethod === 'delivery' && shippingFeeFor(total, deliveryMethod, deliveryZone, deliveryConfig) === 0
+  const shippingFee = shippingFeeFor(total, deliveryMethod, deliveryZone, deliveryConfig)
   const finalTotal = total + shippingFee
 
   // Load Paystack inline script once
@@ -88,48 +69,6 @@ export default function CheckoutForm() {
     if (user?.displayName) setName(user.displayName)
   }, [user])
 
-  async function fetchShippingRates() {
-    if (!street || !city || !state || !name || !phone) {
-      setRatesError('Please fill in your name, phone, street, city and state first.')
-      return
-    }
-    setRatesLoading(true)
-    setRatesError('')
-    setCouriers([])
-    setSelectedCourier(null)
-    try {
-      const res = await fetch('/api/shipping/rates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerAddress: fullAddress,
-          customerName: name,
-          customerPhone: phone,
-          customerEmail: email,
-          itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Could not fetch rates')
-      const liveCouriers: Courier[] = data.couriers ?? []
-      if (liveCouriers.length > 0) {
-        setCouriers(liveCouriers)
-        setRequestToken(data.requestToken ?? '')
-        setSelectedCourier(liveCouriers[0])
-      } else {
-        setCouriers([FLAT_RATE_FALLBACK])
-        setSelectedCourier(FLAT_RATE_FALLBACK)
-        setRatesError('No couriers available for this route — standard rate applied.')
-      }
-    } catch {
-      setCouriers([FLAT_RATE_FALLBACK])
-      setSelectedCourier(FLAT_RATE_FALLBACK)
-      setRatesError('Live rates unavailable — standard delivery rate of ₦2,500 applied.')
-    } finally {
-      setRatesLoading(false)
-    }
-  }
-
   const handlePay = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -140,10 +79,6 @@ export default function CheckoutForm() {
     }
     if (deliveryMethod === 'delivery' && (!street || !city || !state)) {
       setError('Please enter your full shipping address (street, city and state).')
-      return
-    }
-    if (deliveryMethod === 'delivery' && !selectedCourier) {
-      setError('Please get shipping rates and select a courier before paying.')
       return
     }
     if (!agreed) {
@@ -186,7 +121,7 @@ export default function CheckoutForm() {
         customerPhone: phone,
         deliveryMethod,
         shippingAddress,
-        courierName: selectedCourier?.name ?? null,
+        deliveryZone,
       })
 
       // Optional account creation — fire-and-forget
@@ -320,7 +255,7 @@ export default function CheckoutForm() {
                 <input
                   required type="email" value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                  className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                   placeholder="your@email.com"
                 />
               </div>
@@ -329,7 +264,7 @@ export default function CheckoutForm() {
                 <input
                   required type="tel" value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                  className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                   placeholder="+234 800 000 0000"
                 />
               </div>
@@ -339,7 +274,7 @@ export default function CheckoutForm() {
           {/* Delivery method */}
           <div>
             <h2 className="text-sm font-bold uppercase tracking-widest text-charcoal mb-4">Delivery Method</h2>
-            <div className="flex gap-1 p-1 bg-offwhite border border-beige rounded-xl">
+            <div className="flex gap-1 p-1 bg-offwhite border border-beige rounded-none">
               {(['delivery', 'pickup'] as const).map(method => (
                 <button
                   key={method} type="button"
@@ -365,8 +300,8 @@ export default function CheckoutForm() {
                   <label className="block text-xs font-semibold text-charcoal/60 uppercase tracking-wide mb-1.5">Full Name *</label>
                   <input
                     required type="text" value={name}
-                    onChange={e => { setName(e.target.value); setCouriers([]); setSelectedCourier(null) }}
-                    className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                    onChange={e => setName(e.target.value)}
+                    className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                     placeholder="John Doe"
                   />
                 </div>
@@ -374,8 +309,8 @@ export default function CheckoutForm() {
                   <label className="block text-xs font-semibold text-charcoal/60 uppercase tracking-wide mb-1.5">Street Address *</label>
                   <input
                     required type="text" value={street}
-                    onChange={e => { setStreet(e.target.value); setCouriers([]); setSelectedCourier(null) }}
-                    className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                    onChange={e => setStreet(e.target.value)}
+                    className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                     placeholder="e.g. 12 Aba Road, GRA Phase 2"
                   />
                 </div>
@@ -384,8 +319,8 @@ export default function CheckoutForm() {
                     <label className="block text-xs font-semibold text-charcoal/60 uppercase tracking-wide mb-1.5">City *</label>
                     <input
                       required type="text" value={city}
-                      onChange={e => { setCity(e.target.value); setCouriers([]); setSelectedCourier(null) }}
-                      className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                      onChange={e => setCity(e.target.value)}
+                      className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                       placeholder="e.g. Port Harcourt"
                     />
                   </div>
@@ -393,8 +328,8 @@ export default function CheckoutForm() {
                     <label className="block text-xs font-semibold text-charcoal/60 uppercase tracking-wide mb-1.5">State *</label>
                     <select
                       required value={state}
-                      onChange={e => { setState(e.target.value); setCouriers([]); setSelectedCourier(null) }}
-                      className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors bg-white"
+                      onChange={e => setState(e.target.value)}
+                      className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors bg-white"
                     >
                       <option value="">Select state</option>
                       {['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'].map(s => (
@@ -407,64 +342,29 @@ export default function CheckoutForm() {
                   <p className="text-xs text-charcoal/50 px-1">Shipping to: <span className="font-medium text-charcoal">{fullAddress}</span></p>
                 )}
 
-                <button
-                  type="button"
-                  onClick={fetchShippingRates}
-                  disabled={ratesLoading}
-                  className="w-full py-2.5 border-2 border-terracotta text-terracotta text-sm font-bold uppercase tracking-wide hover:bg-terracotta/5 transition-colors disabled:opacity-50"
-                >
-                  {ratesLoading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25" />
-                        <path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" className="opacity-75" />
-                      </svg>
-                      Getting rates...
-                    </span>
-                  ) : couriers.length > 0 ? 'Refresh Shipping Rates' : 'Get Shipping Rates'}
-                </button>
-
-                {ratesError && (
-                  <p className={`text-xs px-1 ${ratesError.includes('unavailable') || ratesError.includes('applied') ? 'text-amber-600' : 'text-red-500'}`}>
-                    {ratesError}
-                  </p>
-                )}
-
-                {couriers.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-charcoal/60 uppercase tracking-wide">Select Courier</p>
-                    {couriers.map(c => (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-charcoal/60 uppercase tracking-wide">Delivery zone</p>
+                  {(['port_harcourt', 'nationwide'] as const).map(zone => {
+                    const fee = shippingFeeFor(total, 'delivery', zone, deliveryConfig)
+                    return (
                       <label
-                        key={c.serviceCode}
-                        className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer transition-colors ${
-                          selectedCourier?.serviceCode === c.serviceCode
-                            ? 'border-terracotta bg-terracotta/5'
-                            : 'border-beige hover:border-terracotta/50'
+                        key={zone}
+                        className={`flex min-h-[44px] cursor-pointer items-center justify-between gap-3 border p-3 transition-colors ${
+                          deliveryZone === zone ? 'border-terracotta bg-terracotta/5' : 'border-beige hover:border-terracotta/50'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="radio" name="courier"
-                            checked={selectedCourier?.serviceCode === c.serviceCode}
-                            onChange={() => setSelectedCourier(c)}
-                            className="accent-terracotta"
-                          />
-                          <div>
-                            <p className="text-sm font-semibold text-charcoal">{c.name}</p>
-                            {c.deliveryEta && <p className="text-xs text-charcoal/50">{c.deliveryEta}</p>}
-                          </div>
-                        </div>
-                        <span className="text-sm font-bold text-terracotta">
-                          {freeDelivery ? 'Free' : `₦${FLAT_DELIVERY_FEE.toLocaleString()}`}
+                        <span className="flex items-center gap-3">
+                          <input type="radio" name="deliveryZone" checked={deliveryZone === zone} onChange={() => setDeliveryZone(zone)} className="accent-terracotta" />
+                          <span className="text-sm font-semibold text-charcoal">{DELIVERY_ZONE_LABELS[zone]}</span>
                         </span>
+                        <span className="text-sm font-bold text-terracotta">{fee === 0 ? 'Free' : `₦${fee.toLocaleString()}`}</span>
                       </label>
-                    ))}
-                    <p className="text-xs text-charcoal/50 px-1">
-                      Delivery is charged at our standard ₦{FLAT_DELIVERY_FEE.toLocaleString()} rate,
-                      free on orders of ₦{FREE_DELIVERY_THRESHOLD.toLocaleString()} or more.
-                    </p>
-                  </div>
-                )}
+                    )
+                  })}
+                  <p className="text-xs text-charcoal/50 px-1">
+                    {FREE_DELIVERY_THRESHOLD > 0 ? `Delivery is free on orders of ₦${FREE_DELIVERY_THRESHOLD.toLocaleString()} or more. ` : ''}We will confirm delivery timing on WhatsApp after payment.
+                  </p>
+                </div>
               </div>
             ) : (
               <div className="space-y-3">
@@ -473,11 +373,11 @@ export default function CheckoutForm() {
                   <input
                     required type="text" value={name}
                     onChange={e => setName(e.target.value)}
-                    className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                    className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                     placeholder="John Doe"
                   />
                 </div>
-                <div className="p-4 bg-beige/30 border border-beige rounded-xl text-sm">
+                <div className="p-4 bg-beige/30 border border-beige rounded-none text-sm">
                   <p className="font-semibold mb-1 text-charcoal">Pickup Location</p>
                   <p className="text-charcoal/70">{PICKUP_ADDRESS}</p>
                   <p className="mt-2 text-xs text-charcoal/50">Bring your order confirmation when picking up.</p>
@@ -488,7 +388,7 @@ export default function CheckoutForm() {
 
           {/* Optional account creation */}
           {!user && (
-            <div className="border border-beige rounded-xl p-4">
+            <div className="border border-beige rounded-none p-4">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox" checked={createAccount}
@@ -508,7 +408,7 @@ export default function CheckoutForm() {
                     <input
                       type="password" value={password} minLength={6}
                       onChange={e => setPassword(e.target.value)}
-                      className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                      className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                       placeholder="Minimum 6 characters"
                     />
                   </div>
@@ -517,7 +417,7 @@ export default function CheckoutForm() {
                     <input
                       type="password" value={confirmPassword}
                       onChange={e => setConfirmPassword(e.target.value)}
-                      className="w-full px-4 py-3 border border-beige rounded-xl text-sm focus:outline-none focus:border-terracotta transition-colors"
+                      className="w-full px-4 py-3 border border-beige rounded-none text-sm focus:outline-none focus:border-terracotta transition-colors"
                       placeholder="Repeat password"
                     />
                   </div>
@@ -542,7 +442,7 @@ export default function CheckoutForm() {
           </label>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-100 text-red-600 rounded-xl text-sm">
+            <div className="p-3 bg-red-50 border border-red-100 text-red-600 rounded-none text-sm">
               {error}
             </div>
           )}
@@ -571,7 +471,7 @@ export default function CheckoutForm() {
 
         {/* Right — Order Summary */}
         <div className="lg:col-span-2">
-          <div className="border border-beige rounded-2xl p-6 sticky top-24">
+          <div className="border border-beige rounded-none p-6 sticky top-24">
             <h2 className="text-sm font-bold uppercase tracking-widest text-charcoal mb-5">Order Summary</h2>
 
             <div className="space-y-3 mb-5">
@@ -606,7 +506,7 @@ export default function CheckoutForm() {
                       : `₦${shippingFee.toLocaleString()}`}
                 </span>
               </div>
-              {deliveryMethod === 'delivery' && !freeDelivery && total > 0 && (
+              {deliveryMethod === 'delivery' && !freeDelivery && FREE_DELIVERY_THRESHOLD > 0 && total > 0 && (
                 <p className="text-xs text-charcoal/50">
                   Add ₦{(FREE_DELIVERY_THRESHOLD - total).toLocaleString()} more for free delivery.
                 </p>

@@ -81,7 +81,7 @@ function CatalogContent() {
         <div className="flex gap-2 overflow-x-auto pb-3 mb-5 scrollbar-hide">
           <Link
             href="/catalog"
-            className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+            className={`shrink-0 px-4 py-1.5 rounded-none text-sm font-medium border transition-colors ${
               !category && !query
                 ? 'bg-terracotta text-white border-terracotta'
                 : 'border-charcoal/20 text-charcoal/60 hover:border-terracotta hover:text-terracotta'
@@ -93,7 +93,7 @@ function CatalogContent() {
             <Link
               key={cat.id}
               href={`/catalog?category=${encodeURIComponent(cat.name)}`}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+              className={`shrink-0 px-4 py-1.5 rounded-none text-sm font-medium border transition-colors ${
                 category === cat.name.toLowerCase()
                   ? 'bg-terracotta text-white border-terracotta'
                   : 'border-charcoal/20 text-charcoal/60 hover:border-terracotta hover:text-terracotta'
