@@ -36,7 +36,7 @@ function CatalogContent() {
     } else if (urlSort === 'bestseller') {
       list = list.filter(b => b.bestSeller)
     } else if (urlSort === 'deals') {
-      list = list.filter(b => typeof b.salePrice === 'number' && b.salePrice < b.price)
+      list = list.filter(b => typeof b.salePrice === 'number' && b.salePrice > 0 && b.salePrice < b.price)
     }
 
     // Search / category
@@ -52,8 +52,10 @@ function CatalogContent() {
     }
 
     // User sort (dropdown)
-    if (sort === 'price-asc') return list.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price))
-    if (sort === 'price-desc') return list.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price))
+    const eff = (b: Book) =>
+      typeof b.salePrice === 'number' && b.salePrice > 0 && b.salePrice < b.price ? b.salePrice : b.price
+    if (sort === 'price-asc') return list.sort((a, b) => eff(a) - eff(b))
+    if (sort === 'price-desc') return list.sort((a, b) => eff(b) - eff(a))
     // Default: newest first
     return list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
   }, [books, sort, query, category, urlSort, preorder])

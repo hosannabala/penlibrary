@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase'
 import crypto from 'crypto'
+import { confirmPaidOrder } from '@/lib/order-confirm'
+
+// Paystack webhook. On charge.success it confirms the EXISTING pending
+// order (created before checkout) through the same atomic path as
+// /api/orders/verify, so a payment whose browser callback never fired
+// still marks the order paid exactly once. It never creates orders from
+// client-supplied metadata.
 
 export async function POST(req: Request) {
   try {
@@ -9,52 +15,61 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Configuration error' }, { status: 500 })
     }
 
-    const arrayBuffer = await req.arrayBuffer()
-    const buffer = Buffer.from(arrayBuffer)
-    const bodyText = buffer.toString('utf-8')
-
+    const buffer = Buffer.from(await req.arrayBuffer())
     const signature = req.headers.get('x-paystack-signature')
     if (!signature) {
       return NextResponse.json({ error: 'Missing signature' }, { status: 401 })
     }
-    const hash = crypto.createHmac('sha512', secret).update(buffer).digest('hex')
-    if (hash !== signature) {
+    const expected = crypto.createHmac('sha512', secret).update(buffer).digest('hex')
+    const expectedBuf = Buffer.from(expected, 'utf8')
+    const signatureBuf = Buffer.from(signature, 'utf8')
+    if (
+      expectedBuf.length !== signatureBuf.length ||
+      !crypto.timingSafeEqual(expectedBuf, signatureBuf)
+    ) {
       return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
     }
 
-    const event = JSON.parse(bodyText)
-    if (event?.event === 'charge.success') {
-      const meta = event?.data?.metadata
-      if (meta?.uid && meta?.items) {
-        const supabase = createServerClient()
-
-        // Prevent duplicate orders
-        const { data: existing } = await supabase
-          .from('orders')
-          .select('id')
-          .eq('payment_reference', event.data.reference)
-          .limit(1)
-
-        if (existing?.length) {
-          return NextResponse.json({ message: 'Order already processed' }, { status: 200 })
-        }
-
-        await supabase.from('orders').insert({
-          user_id: meta.uid,
-          items: meta.items,
-          total: (event?.data?.amount || 0) / 100,
-          status: 'processing',
-          payment_status: 'paid',
-          payment_reference: event?.data?.reference,
-          delivery_method: meta?.delivery_method || 'delivery',
-          address: meta?.shipping_address || '',
-          customer_name: meta?.name || '',
-          customer_email: event?.data?.customer?.email || '',
-        })
-      }
+    let event: any
+    try {
+      event = JSON.parse(buffer.toString('utf-8'))
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
     }
 
-    return NextResponse.json({ status: 'ok' })
+    if (event?.event !== 'charge.success') {
+      return NextResponse.json({ status: 'ignored' })
+    }
+
+    const reference = event?.data?.reference
+    if (!reference || typeof reference !== 'string') {
+      return NextResponse.json({ error: 'Missing payment reference' }, { status: 400 })
+    }
+
+    const amountPaid = Number(event.data.amount) / 100 // kobo → naira
+    const result = await confirmPaidOrder({
+      reference,
+      amountPaid,
+      currency: event.data.currency ?? null,
+    })
+
+    switch (result.outcome) {
+      case 'confirmed':
+      case 'already_paid':
+        return NextResponse.json({ status: 'ok' })
+      case 'not_found':
+        // Orphan payment. Error (not success) so it is visible and retried;
+        // pending orders are created before payment, so this means the
+        // order row is genuinely missing and needs manual follow-up.
+        console.error(`[paystack-webhook] Orphan payment, no order for reference ${reference}`)
+        return NextResponse.json({ error: 'No matching order for payment' }, { status: 404 })
+      case 'amount_mismatch':
+      case 'currency_mismatch':
+        console.error(`[paystack-webhook] ${result.outcome} for reference ${reference}`)
+        return NextResponse.json({ error: 'Payment does not match order' }, { status: 400 })
+      default:
+        return NextResponse.json({ error: 'Order could not be confirmed' }, { status: 409 })
+    }
   } catch (error: any) {
     console.error('Webhook error:', error)
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 })

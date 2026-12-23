@@ -1,12 +1,26 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase'
+import { requireAdmin } from '@/lib/server-auth'
+import { timingSafeEqual } from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
-  const secret = process.env.DIAGNOSTICS_SECRET
-  const provided = req.headers.get('x-diagnostics-secret') ?? new URL(req.url).searchParams.get('secret')
-  if (!secret || provided !== secret) {
+  // Admin cookie session, or a constant-time diagnostics secret header.
+  // The secret is never accepted in the URL query string.
+  let allowed = false
+  try {
+    await requireAdmin()
+    allowed = true
+  } catch {}
+  if (!allowed) {
+    const secret = process.env.DIAGNOSTICS_SECRET
+    const provided = req.headers.get('x-diagnostics-secret')
+    if (secret && provided && provided.length === secret.length) {
+      allowed = timingSafeEqual(Buffer.from(provided), Buffer.from(secret))
+    }
+  }
+  if (!allowed) {
     return new Response('Forbidden', { status: 403 })
   }
   const results: any = {

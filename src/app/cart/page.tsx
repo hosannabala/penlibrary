@@ -6,7 +6,7 @@ import Image from 'next/image'
 import type { Book } from '../../lib/types'
 
 function effectivePrice(book: Book) {
-  return typeof book.salePrice === 'number' && book.salePrice < book.price
+  return typeof book.salePrice === 'number' && book.salePrice > 0 && book.salePrice < book.price
     ? book.salePrice : book.price
 }
 

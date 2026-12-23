@@ -10,10 +10,10 @@ function NGN(n: number) {
 
 export default function ProductCard({ book, isNew }: { book: Book; isNew?: boolean }) {
   const { addToCart } = useCart()
-  const isSale = typeof book.salePrice === 'number' && book.salePrice < book.price
+  const isSale = typeof book.salePrice === 'number' && book.salePrice > 0 && book.salePrice < book.price
   const displayPrice = isSale ? book.salePrice! : book.price
   const pct = isSale ? Math.round(((book.price - book.salePrice!) / book.price) * 100) : 0
-  const isOutOfStock = book.stock === 0
+  const isOutOfStock = book.stock === 0 && !book.preOrder
 
   function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault()

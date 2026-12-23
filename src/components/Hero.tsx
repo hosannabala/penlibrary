@@ -12,17 +12,30 @@ export default function Hero() {
   useEffect(() => {
     async function load() {
       try {
-        const { data } = await supabase
+        let { data, error } = await supabase
           .from('books')
           .select('id, title, cover_url')
           .not('cover_url', 'is', null)
           .eq('featured', true)
+          .eq('status', 'published')
           .limit(3)
+        if (error) {
+          // Pre-migration database without status column: all books are live.
+          ;({ data } = await supabase
+            .from('books')
+            .select('id, title, cover_url')
+            .not('cover_url', 'is', null)
+            .eq('featured', true)
+            .limit(3))
+        }
         const mapped = (data ?? []).map((r: any) => ({ id: r.id, title: r.title, coverUrl: r.cover_url } as Book))
         if (mapped.length > 0) {
           setBooks(mapped)
         } else {
-          const { data: d2 } = await supabase.from('books').select('id, title, cover_url').not('cover_url', 'is', null).limit(3)
+          let { data: d2, error: e2 } = await supabase.from('books').select('id, title, cover_url').not('cover_url', 'is', null).eq('status', 'published').limit(3)
+          if (e2) {
+            ;({ data: d2 } = await supabase.from('books').select('id, title, cover_url').not('cover_url', 'is', null).limit(3))
+          }
           setBooks((d2 ?? []).map((r: any) => ({ id: r.id, title: r.title, coverUrl: r.cover_url } as Book)))
         }
       } catch {}

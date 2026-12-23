@@ -124,7 +124,7 @@ export default function HomeShowcase() {
   }, [books])
 
   const deals = useMemo(
-    () => books.filter(b => typeof b.salePrice === 'number' && b.salePrice < b.price).slice(0, 12),
+    () => books.filter(b => typeof b.salePrice === 'number' && b.salePrice > 0 && b.salePrice < b.price).slice(0, 12),
     [books]
   )
   const hot = useMemo(() => books.filter(b => b.featured).slice(0, 12), [books])
