@@ -4,9 +4,10 @@ import ProductCard from './ProductCard'
 import { getAllBooks } from '@/lib/db'
 import type { Book } from '@/lib/types'
 import Link from 'next/link'
+import type { Route } from 'next'
 import Image from 'next/image'
 
-function SectionHeading({ title, href }: { title: string; href?: string }) {
+function SectionHeading({ title, href }: { title: string; href?: Route }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mt-10 mb-6">
       <div className="flex items-center gap-3 min-w-0">
