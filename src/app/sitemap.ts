@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next'
 import { getAllBooks } from '@/lib/db'
-import { createServerClient } from '@/lib/supabase'
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://penlibrary.vercel.app'
 
@@ -19,14 +18,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let bookPages: MetadataRoute.Sitemap = []
   try {
-    const db = createServerClient()
-    const { data } = await db
-      .from('books')
-      .select('id, created_at')
-      .order('created_at', { ascending: false })
-    bookPages = (data ?? []).map(b => ({
+    // getAllBooks returns published books only, so drafts stay out of the sitemap.
+    const books = await getAllBooks()
+    bookPages = books.map(b => ({
       url: `${BASE}/catalog/${b.id}`,
-      lastModified: new Date(b.created_at),
+      lastModified: b.createdAt ? new Date(b.createdAt) : new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     }))

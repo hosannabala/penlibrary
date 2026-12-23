@@ -3,6 +3,19 @@ import type { Book, Category, ClubMeeting, ClubMember, ClubRSVP } from './types'
 
 // ─── Mapping helpers ──────────────────────────────────────────────────────────
 
+// Public book reads select explicit columns and NEVER cost_price, and only
+// published books. If the isbn/status migration has not run on a database
+// yet, queries mentioning those columns fail and we retry without them
+// (every book is then treated as published).
+const PUBLIC_BOOK_COLUMNS =
+  'id, title, author, price, sale_price, category, cover_url, description, featured, stock, pre_order, best_seller, created_at, isbn, status'
+const PUBLIC_BOOK_COLUMNS_LEGACY =
+  'id, title, author, price, sale_price, category, cover_url, description, featured, stock, pre_order, best_seller, created_at'
+
+function isMissingColumnError(error: { message?: string } | null): boolean {
+  return !!error && /isbn|status/i.test(error.message ?? '')
+}
+
 function mapBook(r: any): Book {
   return {
     id: r.id,
@@ -10,7 +23,7 @@ function mapBook(r: any): Book {
     author: r.author,
     price: Number(r.price),
     salePrice: r.sale_price != null ? Number(r.sale_price) : undefined,
-    costPrice: r.cost_price != null ? Number(r.cost_price) : undefined,
+    // costPrice intentionally omitted: public reads must not expose margins.
     category: r.category ?? '',
     coverUrl: r.cover_url ?? undefined,
     description: r.description ?? undefined,
@@ -19,7 +32,9 @@ function mapBook(r: any): Book {
     preOrder: r.pre_order ?? false,
     bestSeller: r.best_seller ?? false,
     createdAt: r.created_at ?? undefined,
-  }
+    ...(r.isbn != null ? { isbn: r.isbn } : {}),
+    ...(r.status != null ? { status: r.status } : {}),
+  } as Book
 }
 
 function mapCategory(r: any): Category {
@@ -44,22 +59,37 @@ function mapMeeting(r: any): ClubMeeting {
 // ─── Books ────────────────────────────────────────────────────────────────────
 
 export async function getAllBooks(): Promise<Book[]> {
-  const { data, error } = await supabase
+  const first = await supabase
     .from('books')
-    .select('*')
+    .select(PUBLIC_BOOK_COLUMNS)
+    .eq('status', 'published')
     .order('created_at', { ascending: false })
-  if (error) throw error
-  return (data ?? []).map(mapBook)
+  if (!first.error) return (first.data ?? []).map(mapBook)
+  if (!isMissingColumnError(first.error)) throw first.error
+  const retry = await supabase
+    .from('books')
+    .select(PUBLIC_BOOK_COLUMNS_LEGACY)
+    .order('created_at', { ascending: false })
+  if (retry.error) throw retry.error
+  return (retry.data ?? []).map(mapBook)
 }
 
 export async function getBook(id: string): Promise<Book | null> {
-  const { data, error } = await supabase
+  const first = await supabase
     .from('books')
-    .select('*')
+    .select(PUBLIC_BOOK_COLUMNS)
     .eq('id', id)
-    .single()
-  if (error) return null
-  return mapBook(data)
+    .eq('status', 'published')
+    .maybeSingle()
+  if (!first.error) return first.data ? mapBook(first.data) : null
+  if (!isMissingColumnError(first.error)) return null
+  const retry = await supabase
+    .from('books')
+    .select(PUBLIC_BOOK_COLUMNS_LEGACY)
+    .eq('id', id)
+    .maybeSingle()
+  if (retry.error || !retry.data) return null
+  return mapBook(retry.data)
 }
 
 export async function addBook(book: Omit<Book, 'id'>) {
@@ -225,7 +255,17 @@ export async function toggleWishlist(uid: string, bookId: string): Promise<strin
 
 export async function getBooksByIds(ids: string[]): Promise<Book[]> {
   if (!ids.length) return []
-  const { data, error } = await supabase.from('books').select('*').in('id', ids)
-  if (error) throw error
-  return (data ?? []).map(mapBook)
+  const first = await supabase
+    .from('books')
+    .select(PUBLIC_BOOK_COLUMNS)
+    .eq('status', 'published')
+    .in('id', ids)
+  if (!first.error) return (first.data ?? []).map(mapBook)
+  if (!isMissingColumnError(first.error)) throw first.error
+  const retry = await supabase
+    .from('books')
+    .select(PUBLIC_BOOK_COLUMNS_LEGACY)
+    .in('id', ids)
+  if (retry.error) throw retry.error
+  return (retry.data ?? []).map(mapBook)
 }

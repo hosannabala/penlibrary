@@ -1,0 +1,371 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import type { Book } from '@/lib/types'
+import {
+  Badge,
+  EmptyState,
+  SectionHeader,
+  btnDangerQuiet,
+  btnPrimary,
+  btnQuiet,
+  btnSecondary,
+  cardCls,
+  effectivePrice,
+  formatNaira,
+  inputCls,
+} from './ui'
+
+type StatusFilter = 'all' | 'published' | 'draft'
+type TagField = 'featured' | 'preOrder' | 'bestSeller'
+
+const TAGS: { field: TagField; label: string }[] = [
+  { field: 'featured', label: 'HOT' },
+  { field: 'preOrder', label: 'Pre-order' },
+  { field: 'bestSeller', label: 'Best seller' },
+]
+
+function bookStatus(book: Book): 'draft' | 'published' {
+  return book.status === 'draft' ? 'draft' : 'published'
+}
+
+function PriceCell({ book }: { book: Book }) {
+  const effective = effectivePrice(book)
+  return (
+    <span>
+      <span className="font-semibold text-charcoal">{formatNaira(effective)}</span>
+      {effective < book.price ? (
+        <span className="ml-2 text-sm text-charcoal/40 line-through">
+          {formatNaira(book.price)}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+function TagToggles({
+  book,
+  onToggleTag,
+}: {
+  book: Book
+  onToggleTag: (book: Book, field: TagField) => void
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {TAGS.map(({ field, label }) => {
+        const active = !!book[field]
+        return (
+          <button
+            key={field}
+            type="button"
+            onClick={() => onToggleTag(book, field)}
+            aria-pressed={active}
+            title={`${active ? 'Remove' : 'Add'} ${label} tag`}
+            className={`inline-flex min-h-[44px] items-center rounded-md border px-3 text-xs font-bold uppercase tracking-wide transition-colors ${
+              active
+                ? 'border-terracotta bg-terracotta/10 text-terracotta'
+                : 'border-beige bg-white text-charcoal/40 hover:border-terracotta/50 hover:text-terracotta'
+            }`}
+          >
+            {label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export default function BooksSection({
+  books,
+  loading,
+  actionId,
+  onAdd,
+  onBulkImport,
+  onEdit,
+  onDelete,
+  onToggleTag,
+  onDownloadCsv,
+  onDownloadPdf,
+}: {
+  books: Book[]
+  loading: boolean
+  actionId: string | null
+  onAdd: () => void
+  onBulkImport: () => void
+  onEdit: (book: Book) => void
+  onDelete: (book: Book) => void
+  onToggleTag: (book: Book, field: TagField) => void
+  onDownloadCsv: () => void
+  onDownloadPdf: () => void
+}) {
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+
+  const counts = useMemo(
+    () => ({
+      all: books.length,
+      published: books.filter(b => bookStatus(b) === 'published').length,
+      draft: books.filter(b => bookStatus(b) === 'draft').length,
+    }),
+    [books]
+  )
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return books.filter(book => {
+      if (statusFilter !== 'all' && bookStatus(book) !== statusFilter) return false
+      if (!q) return true
+      return (
+        book.title.toLowerCase().includes(q) ||
+        book.author.toLowerCase().includes(q) ||
+        (book.isbn ?? '').toLowerCase().includes(q) ||
+        (book.category ?? '').toLowerCase().includes(q)
+      )
+    })
+  }, [books, search, statusFilter])
+
+  return (
+    <div className="space-y-4">
+      <SectionHeader
+        title="Books"
+        subtitle={`${counts.published} published · ${counts.draft} draft${counts.draft === 1 ? '' : 's'}`}
+        action={
+          <>
+            <button type="button" onClick={onBulkImport} className={btnSecondary}>
+              Bulk import
+            </button>
+            <button type="button" onClick={onAdd} className={btnPrimary}>
+              Add book
+            </button>
+          </>
+        }
+      />
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <input
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search title, author, ISBN or category"
+          aria-label="Search books"
+          className={`${inputCls} md:max-w-sm`}
+        />
+        <div
+          className="grid grid-cols-3 gap-1 rounded-md border border-beige bg-white p-1 md:w-auto"
+          role="group"
+          aria-label="Filter by status"
+        >
+          {(
+            [
+              { value: 'all', label: `All (${counts.all})` },
+              { value: 'published', label: `Published (${counts.published})` },
+              { value: 'draft', label: `Drafts (${counts.draft})` },
+            ] as { value: StatusFilter; label: string }[]
+          ).map(option => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setStatusFilter(option.value)}
+              aria-pressed={statusFilter === option.value}
+              className={`min-h-[44px] whitespace-nowrap rounded-md px-1 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
+                statusFilter === option.value
+                  ? 'bg-charcoal text-white'
+                  : 'text-charcoal/60 hover:bg-offwhite'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center md:ml-auto">
+          <button type="button" onClick={onDownloadCsv} className={btnQuiet}>
+            Inventory CSV
+          </button>
+          <button type="button" onClick={onDownloadPdf} className={btnQuiet}>
+            PDF
+          </button>
+        </div>
+      </div>
+
+      {loading ? (
+        <EmptyState>Loading books...</EmptyState>
+      ) : visible.length === 0 ? (
+        <EmptyState>
+          {books.length === 0
+            ? 'No books yet. Add your first book, or bulk import a list.'
+            : 'No books match this search and filter.'}
+        </EmptyState>
+      ) : (
+        <>
+          {/* Phone: one card per book, nothing clipped, actions in reach */}
+          <ul className="space-y-3 md:hidden">
+            {visible.map(book => (
+              <li key={book.id} className={`${cardCls} p-4`}>
+                <div className="flex gap-3">
+                  {book.coverUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={book.coverUrl}
+                      alt=""
+                      className="h-20 w-14 shrink-0 rounded-md border border-beige object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-md bg-beige text-xs text-charcoal/40">
+                      No cover
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold leading-snug text-charcoal">{book.title}</p>
+                    <p className="mt-0.5 text-sm text-charcoal/55">{book.author}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Badge tone={bookStatus(book) === 'draft' ? 'amber' : 'green'}>
+                        {bookStatus(book) === 'draft' ? 'Draft' : 'Published'}
+                      </Badge>
+                      {book.stock < 3 ? <Badge tone="red">Low stock</Badge> : null}
+                    </div>
+                  </div>
+                </div>
+                <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                      Price
+                    </dt>
+                    <dd className="mt-0.5">
+                      <PriceCell book={book} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                      Stock
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-semibold ${book.stock < 3 ? 'text-red-600' : 'text-charcoal'}`}
+                    >
+                      {book.stock}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                      Category
+                    </dt>
+                    <dd className="mt-0.5 truncate text-charcoal/70">{book.category || 'None'}</dd>
+                  </div>
+                </dl>
+                <div className="mt-3">
+                  <TagToggles book={book} onToggleTag={onToggleTag} />
+                </div>
+                <div className="mt-3 flex gap-2 border-t border-beige pt-3">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(book)}
+                    className={`${btnSecondary} flex-1`}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(book)}
+                    disabled={actionId === book.id}
+                    className={`${btnDangerQuiet} flex-1`}
+                  >
+                    {actionId === book.id ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop table */}
+          <div className={`${cardCls} hidden overflow-hidden md:block`}>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-beige bg-offwhite text-left">
+                  <th className="px-4 py-3 font-semibold text-charcoal/55">Book</th>
+                  <th className="px-4 py-3 font-semibold text-charcoal/55">Status</th>
+                  <th className="px-4 py-3 font-semibold text-charcoal/55">Price</th>
+                  <th className="px-4 py-3 font-semibold text-charcoal/55">Stock</th>
+                  <th className="px-4 py-3 font-semibold text-charcoal/55">Category</th>
+                  <th className="px-4 py-3 font-semibold text-charcoal/55">Tags</th>
+                  <th className="px-4 py-3 text-right font-semibold text-charcoal/55">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-beige">
+                {visible.map(book => (
+                  <tr key={book.id} className="align-middle hover:bg-offwhite/60">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {book.coverUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={book.coverUrl}
+                            alt=""
+                            className="h-14 w-10 shrink-0 rounded-sm border border-beige object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-xs text-charcoal/40">
+                            No cover
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-semibold text-charcoal">{book.title}</p>
+                          <p className="text-charcoal/55">{book.author}</p>
+                          {book.isbn ? (
+                            <p className="text-xs text-charcoal/40">ISBN {book.isbn}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge tone={bookStatus(book) === 'draft' ? 'amber' : 'green'}>
+                        {bookStatus(book) === 'draft' ? 'Draft' : 'Published'}
+                      </Badge>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <PriceCell book={book} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`font-semibold ${book.stock < 3 ? 'text-red-600' : 'text-charcoal'}`}
+                      >
+                        {book.stock}
+                      </span>
+                      {book.stock < 3 ? (
+                        <span className="block text-xs text-red-500">Low stock</span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3 text-charcoal/70">{book.category || 'None'}</td>
+                    <td className="px-4 py-3">
+                      <TagToggles book={book} onToggleTag={onToggleTag} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onEdit(book)}
+                          className={btnQuiet}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(book)}
+                          disabled={actionId === book.id}
+                          className={btnDangerQuiet}
+                        >
+                          {actionId === book.id ? 'Deleting...' : 'Delete'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="text-sm text-charcoal/45">
+            Showing {visible.length} of {books.length} books
+          </p>
+        </>
+      )}
+    </div>
+  )
+}

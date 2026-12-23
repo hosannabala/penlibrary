@@ -19,6 +19,8 @@ function mapOrder(r: any): Order {
     customerEmail: r.customer_email,
     customerPhone: r.customer_phone,
     deliveryMethod: r.delivery_method,
+    stockDecrementFailed: r.stock_decrement_failed ?? false,
+    stockDecrementNote: r.stock_decrement_note ?? undefined,
     address: r.address,
     createdAt: r.created_at,
   }

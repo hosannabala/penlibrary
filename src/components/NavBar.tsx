@@ -79,7 +79,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
   const cartTotal = items.reduce((sum, i) => {
-    const price = typeof i.book.salePrice === 'number' && i.book.salePrice < i.book.price
+    const price = typeof i.book.salePrice === 'number' && i.book.salePrice > 0 && i.book.salePrice < i.book.price
       ? i.book.salePrice : i.book.price
     return sum + price * i.quantity
   }, 0)

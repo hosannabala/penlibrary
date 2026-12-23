@@ -1,14 +1,50 @@
 'use server'
 
+import { createClient } from '@supabase/supabase-js'
 import { createServerClient } from '@/lib/supabase'
 import { requireAdmin } from '@/lib/server-auth'
 
-export async function checkAdminStatus(email: string | null | undefined): Promise<boolean> {
+/**
+ * Is this caller an admin?
+ *
+ * Security: this must not be an enumeration oracle. The email argument on
+ * its own proves nothing, so without proof of identity we return false:
+ *  - with a Supabase access token, the token is verified and its email must
+ *    match the queried email before the admins table is consulted;
+ *  - with a valid signed admin-session cookie for that email, true.
+ * Callers (admin page) should pass the session access token:
+ *   checkAdminStatus(user.email, session.access_token)
+ * then call loginAdminAction(session.access_token) as before.
+ */
+export async function checkAdminStatus(
+  email: string | null | undefined,
+  accessToken?: string | null,
+): Promise<boolean> {
   if (!email) return false
+  const normalized = email.trim().toLowerCase()
+
   try {
-    const supabase = createServerClient()
-    const { data } = await supabase.from('admins').select('uid').eq('email', email).limit(1)
-    return (data?.length ?? 0) > 0
+    if (accessToken) {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+      const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      if (!url || !anon) return false
+      const client = createClient(url, anon, { auth: { persistSession: false } })
+      const { data: { user }, error } = await client.auth.getUser(accessToken)
+      if (error || !user?.email) return false
+      if (user.email.trim().toLowerCase() !== normalized) return false
+
+      const supabase = createServerClient()
+      const { data } = await supabase
+        .from('admins')
+        .select('uid')
+        .ilike('email', normalized)
+        .limit(1)
+      return (data?.length ?? 0) > 0
+    }
+
+    // No token: only an existing signed admin session for this email counts.
+    const sessionEmail = await requireAdmin().catch(() => null)
+    return sessionEmail != null && sessionEmail.trim().toLowerCase() === normalized
   } catch {
     return false
   }

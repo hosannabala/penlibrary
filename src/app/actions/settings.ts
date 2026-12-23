@@ -7,8 +7,15 @@ import type { SiteSettings } from '@/lib/settings'
 
 export async function getSettingsAction(): Promise<SiteSettings> {
   await requireAdmin()
-  const { getSettings } = await import('@/lib/settings')
-  return getSettings()
+  // Strict read for the admin form: never hand back placeholder defaults on
+  // a database error, or saving the form would overwrite live store details.
+  const { DEFAULT_SETTINGS } = await import('@/lib/settings')
+  const db = createServerClient()
+  const { data, error } = await db.from('site_settings').select('key, value')
+  if (error) throw new Error('Could not load store settings. Nothing was changed.')
+  const map: Record<string, string> = {}
+  for (const row of data ?? []) map[row.key] = row.value
+  return { ...DEFAULT_SETTINGS, ...map }
 }
 
 export async function updateAllSettingsAction(settings: Partial<SiteSettings>) {

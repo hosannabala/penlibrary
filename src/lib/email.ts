@@ -11,6 +11,15 @@ type OrderEmailData = {
   shippingAddress?: string
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function formatNGN(n: number) {
   return `₦${n.toLocaleString('en-NG')}`
 }
@@ -18,7 +27,7 @@ function formatNGN(n: number) {
 function buildOrderEmailHtml(data: OrderEmailData): string {
   const itemRows = data.items
     .map(i => `<tr>
-      <td style="padding:8px 0;border-bottom:1px solid #f0f0f0">${i.title}</td>
+      <td style="padding:8px 0;border-bottom:1px solid #f0f0f0">${escapeHtml(i.title)}</td>
       <td style="padding:8px 0;border-bottom:1px solid #f0f0f0;text-align:center">×${i.quantity}</td>
       <td style="padding:8px 0;border-bottom:1px solid #f0f0f0;text-align:right;font-weight:600">${formatNGN(i.price * i.quantity)}</td>
     </tr>`)
@@ -34,14 +43,14 @@ function buildOrderEmailHtml(data: OrderEmailData): string {
       <p style="margin:6px 0 0;color:rgba(255,255,255,0.6);font-size:12px;letter-spacing:0.1em;text-transform:uppercase">Order Confirmed</p>
     </div>
     <div style="padding:32px 40px">
-      <p style="margin:0 0 24px;color:#2E2E2E;font-size:15px">Hi ${data.customerName},</p>
+      <p style="margin:0 0 24px;color:#2E2E2E;font-size:15px">Hi ${escapeHtml(data.customerName)},</p>
       <p style="margin:0 0 24px;color:#555;font-size:14px;line-height:1.6">
         Thank you for your order! We've received your payment and are processing your books.
       </p>
 
       <div style="background:#f9f9f9;border-left:3px solid #F07A22;padding:14px 18px;margin-bottom:24px">
         <p style="margin:0;font-size:11px;color:#999;text-transform:uppercase;letter-spacing:0.1em">Order Reference</p>
-        <p style="margin:4px 0 0;font-size:16px;font-weight:700;color:#2E2E2E;font-family:monospace">${data.orderRef}</p>
+        <p style="margin:4px 0 0;font-size:16px;font-weight:700;color:#2E2E2E;font-family:monospace">${escapeHtml(data.orderRef)}</p>
       </div>
 
       <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:14px;color:#2E2E2E">
@@ -99,7 +108,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData): Promise<
     body: JSON.stringify({
       from: 'Pen Library Services <orders@penlibrary.ng>',
       to: [data.to],
-      subject: `Order Confirmed — ${data.orderRef}`,
+      subject: `Order Confirmed — ${escapeHtml(data.orderRef)}`,
       html: buildOrderEmailHtml(data),
     }),
   })

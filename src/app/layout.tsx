@@ -1,8 +1,7 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
-import NavBar from '../components/NavBar'
-import Footer from '../components/Footer'
+import SiteChrome from '../components/SiteChrome'
 import { AuthProvider } from '../context/AuthContext'
 import { CartProvider } from '../context/CartContext'
 import { SiteSettingsProvider } from '../context/SiteSettingsContext'
@@ -66,9 +65,7 @@ export default async function RootLayout({
         <AuthProvider>
           <CartProvider>
             <SiteSettingsProvider settings={settings}>
-              <NavBar settings={settings} />
-              <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 w-full flex-1">{children}</main>
-              <Footer settings={settings} />
+              <SiteChrome settings={settings}>{children}</SiteChrome>
             </SiteSettingsProvider>
           </CartProvider>
         </AuthProvider>

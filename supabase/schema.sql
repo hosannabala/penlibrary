@@ -19,8 +19,13 @@ create table if not exists books (
   stock        integer not null default 0,
   pre_order    boolean not null default false,
   best_seller  boolean not null default false,
+  isbn         text,
+  status       text not null default 'published' check (status in ('draft', 'published')),
   created_at   timestamptz not null default now()
 );
+
+create unique index if not exists books_title_author_unique
+  on books (lower(btrim(title)), lower(btrim(author)));
 
 -- ─── Categories ──────────────────────────────────────────────────────────────
 create table if not exists categories (
@@ -46,6 +51,8 @@ create table if not exists orders (
   address            text,
   shipping_fee       numeric(12,2) default 0,
   courier_name       text,
+  stock_decrement_failed boolean not null default false,
+  stock_decrement_note   text,
   created_at         timestamptz not null default now()
 );
 
@@ -159,6 +166,9 @@ returns boolean language plpgsql as $$
 declare
   current_stock integer;
 begin
+  if qty is null or qty <= 0 then
+    return false;
+  end if;
   select stock into current_stock from books where id = book_id for update;
   if current_stock is null or current_stock < qty then
     return false;
@@ -167,6 +177,11 @@ begin
   return true;
 end;
 $$;
+
+-- Only the service role may decrement stock. Postgres grants EXECUTE to
+-- PUBLIC by default and Supabase exposes it via RPC, so revoke explicitly.
+revoke all on function decrement_stock(uuid, integer) from public, anon, authenticated;
+grant execute on function decrement_stock(uuid, integer) to service_role;
 
 -- ─── Indexes ──────────────────────────────────────────────────────────────────
 create index if not exists idx_orders_payment_reference  on orders (payment_reference);
@@ -190,7 +205,12 @@ grant all on all tables    in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 grant execute on all functions in schema public to service_role;
 
-grant select on public.books         to anon;
+-- Column-level grant: cost_price is never publicly readable. New books
+-- columns are not public until added here (see migration-2026-12-23).
+grant select (
+  id, title, author, price, sale_price, category, cover_url, description,
+  featured, stock, pre_order, best_seller, created_at, isbn, status
+) on public.books to anon, authenticated;
 grant select on public.categories    to anon;
 grant select on public.club_meetings to anon;
 grant select on public.gallery       to anon;
@@ -198,10 +218,13 @@ grant select on public.gallery       to anon;
 grant select, insert, update on public.user_profiles  to authenticated;
 grant select, insert         on public.orders          to authenticated;
 grant select, insert         on public.book_requests   to authenticated;
-grant select, insert         on public.club_members    to authenticated;
-grant select, insert         on public.club_rsvps      to authenticated;
+grant insert                 on public.club_members    to anon, authenticated;
+grant select                 on public.club_members    to authenticated;
+grant select, insert, update on public.club_rsvps      to authenticated;
+grant insert                 on public.consultations     to anon, authenticated;
+grant select                 on public.site_settings     to anon, authenticated;
 
-grant select, insert, update on public.site_settings to service_role;
+grant all on public.site_settings to service_role;
 
 -- ─── Row Level Security ───────────────────────────────────────────────────────
 alter table books         enable row level security;
@@ -215,9 +238,12 @@ alter table book_requests enable row level security;
 alter table gallery       enable row level security;
 alter table consultations enable row level security;
 alter table admins        enable row level security;
+alter table site_settings enable row level security;
 
--- Public read on books, categories, club_meetings, gallery
-create policy "public read books"         on books         for select using (true);
+-- Public read on published books only (drafts are admin/service-role only),
+-- categories, club_meetings, gallery
+create policy "public read published books" on books
+  for select to anon, authenticated using (status = 'published');
 create policy "public read categories"    on categories    for select using (true);
 create policy "public read club_meetings" on club_meetings for select using (true);
 create policy "public read gallery"       on gallery       for select using (true);
@@ -233,6 +259,37 @@ create policy "users own profile" on user_profiles
 create policy "users own orders" on orders
   for select using (auth.uid()::text = user_id);
 
--- Users can read their own requests
-create policy "users own requests" on book_requests
-  for select using (auth.uid()::text = user_id);
+-- Book requests: insert + read your own
+create policy "user can read own requests" on book_requests
+  for select to authenticated using (user_id = auth.uid()::text);
+create policy "user can create own requests" on book_requests
+  for insert to authenticated with check (user_id = auth.uid()::text);
+
+-- Site settings: public read of display keys only, no public writes
+create policy "public read site settings" on site_settings
+  for select to anon, authenticated
+  using (key in (
+    'email', 'phone', 'address', 'pickup_address', 'instagram_url',
+    'whatsapp_community_url', 'whatsapp_group_url', 'announcement_bar'
+  ));
+
+-- Consultations: anyone can request one, nobody can read them back
+create policy "anyone can request consultation" on consultations
+  for insert to anon, authenticated with check (status = 'requested');
+
+-- Club members: join as guest or user, read only your own membership
+create policy "guest can join club" on club_members
+  for insert to anon with check (uid is null);
+create policy "user can join club" on club_members
+  for insert to authenticated with check (uid is null or uid = auth.uid()::text);
+create policy "user can read own club membership" on club_members
+  for select to authenticated using (uid = auth.uid()::text);
+
+-- Club RSVPs: insert/read/update only your own (update enables upsert)
+create policy "user can rsvp" on club_rsvps
+  for insert to authenticated with check (uid = auth.uid()::text);
+create policy "user can read own rsvps" on club_rsvps
+  for select to authenticated using (uid = auth.uid()::text);
+create policy "user can update own rsvps" on club_rsvps
+  for update to authenticated
+  using (uid = auth.uid()::text) with check (uid = auth.uid()::text);

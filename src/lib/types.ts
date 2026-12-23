@@ -24,6 +24,8 @@ export type Book = {
   stock: number
   preOrder?: boolean
   bestSeller?: boolean
+  isbn?: string
+  status?: 'draft' | 'published'
   createdAt?: string
 }
 
@@ -67,6 +69,8 @@ export type Order = {
   shippingAddress?: string
   address?: string
   deliveryMethod?: 'delivery' | 'pickup'
+  stockDecrementFailed?: boolean
+  stockDecrementNote?: string
 }
 
 export type Category = {

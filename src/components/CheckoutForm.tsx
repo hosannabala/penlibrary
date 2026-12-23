@@ -6,12 +6,12 @@ import { useAuth } from '../context/AuthContext'
 import { useSiteSettings } from '../context/SiteSettingsContext'
 import { supabase } from '../lib/supabase'
 import { createPendingOrderAction } from '../app/actions/orders'
-import type { Book } from '../lib/types'
-
-function effectivePrice(book: Book) {
-  return typeof book.salePrice === 'number' && book.salePrice < book.price
-    ? book.salePrice : book.price
-}
+import {
+  effectivePrice,
+  shippingFeeFor,
+  FREE_DELIVERY_THRESHOLD,
+  FLAT_DELIVERY_FEE,
+} from '../lib/pricing'
 
 
 type Courier = {
@@ -64,7 +64,13 @@ export default function CheckoutForm() {
   const [error, setError] = useState('')
 
   const fullAddress = [street, city, state ? `${state} State` : '', 'Nigeria'].filter(Boolean).join(', ')
-  const shippingFee = deliveryMethod === 'delivery' ? (selectedCourier?.fee ?? 0) : 0
+  // Delivery fee is set by the server: free pickup, free delivery when the
+  // books subtotal is ₦20,000+, otherwise a flat ₦2,500. The courier choice
+  // is recorded for fulfilment; its quoted fee is not what is charged.
+  // These figures are a preview only — the amount actually charged is the
+  // server-recomputed total returned by createPendingOrderAction.
+  const freeDelivery = deliveryMethod === 'delivery' && total >= FREE_DELIVERY_THRESHOLD
+  const shippingFee = shippingFeeFor(total, deliveryMethod)
   const finalTotal = total + shippingFee
 
   // Load Paystack inline script once
@@ -163,17 +169,23 @@ export default function CheckoutForm() {
     try {
       const shippingAddress = deliveryMethod === 'delivery' ? fullAddress : PICKUP_ADDRESS
 
-      // Create pending order in DB first
-      const reference = await createPendingOrderAction({
-        userId: user?.uid ?? null,
-        items,
-        total: finalTotal,
+      // Create pending order in DB first. Only book ids + quantities are
+      // sent; the server recomputes prices, shipping and total from the
+      // catalogue and returns the amount to charge.
+      let accessToken: string | null = null
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        accessToken = session?.access_token ?? null
+      } catch { /* guest checkout */ }
+
+      const { reference, total: serverTotal } = await createPendingOrderAction({
+        accessToken,
+        items: items.map(i => ({ bookId: i.book.id, quantity: i.quantity })),
         customerName: name,
         customerEmail: email,
         customerPhone: phone,
         deliveryMethod,
         shippingAddress,
-        shippingFee,
         courierName: selectedCourier?.name ?? null,
       })
 
@@ -186,7 +198,7 @@ export default function CheckoutForm() {
       const handler = (window as any).PaystackPop.setup({
         key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY,
         email,
-        amount: finalTotal * 100, // kobo
+        amount: Math.round(serverTotal * 100), // kobo, server-recomputed total
         ref: reference,
         currency: 'NGN',
         metadata: {
@@ -442,9 +454,15 @@ export default function CheckoutForm() {
                             {c.deliveryEta && <p className="text-xs text-charcoal/50">{c.deliveryEta}</p>}
                           </div>
                         </div>
-                        <span className="text-sm font-bold text-terracotta">₦{c.fee.toLocaleString()}</span>
+                        <span className="text-sm font-bold text-terracotta">
+                          {freeDelivery ? 'Free' : `₦${FLAT_DELIVERY_FEE.toLocaleString()}`}
+                        </span>
                       </label>
                     ))}
+                    <p className="text-xs text-charcoal/50 px-1">
+                      Delivery is charged at our standard ₦{FLAT_DELIVERY_FEE.toLocaleString()} rate,
+                      free on orders of ₦{FREE_DELIVERY_THRESHOLD.toLocaleString()} or more.
+                    </p>
                   </div>
                 )}
               </div>
@@ -583,11 +601,16 @@ export default function CheckoutForm() {
                 <span>
                   {deliveryMethod === 'pickup'
                     ? 'Free (Pickup)'
-                    : selectedCourier
-                      ? `₦${shippingFee.toLocaleString()}`
-                      : <span className="italic text-xs">Select courier above</span>}
+                    : freeDelivery
+                      ? `Free (orders ₦${FREE_DELIVERY_THRESHOLD.toLocaleString()}+)`
+                      : `₦${shippingFee.toLocaleString()}`}
                 </span>
               </div>
+              {deliveryMethod === 'delivery' && !freeDelivery && total > 0 && (
+                <p className="text-xs text-charcoal/50">
+                  Add ₦{(FREE_DELIVERY_THRESHOLD - total).toLocaleString()} more for free delivery.
+                </p>
+              )}
             </div>
 
             <div className="border-t border-beige mt-3 pt-4 flex justify-between font-bold text-base">

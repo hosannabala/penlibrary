@@ -69,7 +69,7 @@ export default function ProductPage({ params }: Props) {
     </div>
   )
 
-  const price = typeof book.salePrice === 'number' && book.salePrice < book.price ? book.salePrice : book.price
+  const price = typeof book.salePrice === 'number' && book.salePrice > 0 && book.salePrice < book.price ? book.salePrice : book.price
   const isSale = price < book.price
   const discount = isSale ? Math.round(((book.price - price) / book.price) * 100) : 0
 
@@ -99,7 +99,7 @@ export default function ProductPage({ params }: Props) {
               -{discount}%
             </span>
           )}
-          {book.stock === 0 && (
+          {book.stock === 0 && !book.preOrder && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
               <span className="px-4 py-2 bg-white text-charcoal text-sm font-semibold rounded-full">Out of Stock</span>
             </div>
@@ -128,7 +128,7 @@ export default function ProductPage({ params }: Props) {
           )}
 
           {/* Quantity + Add to cart */}
-          {book.stock > 0 && (
+          {(book.stock > 0 || book.preOrder) && (
             <div className="flex gap-3 mb-4">
               <div className="flex items-center border border-beige rounded-xl overflow-hidden">
                 <button onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -136,7 +136,7 @@ export default function ProductPage({ params }: Props) {
                   −
                 </button>
                 <span className="w-10 text-center font-bold text-charcoal">{quantity}</span>
-                <button onClick={() => setQuantity(Math.min(book.stock, quantity + 1))}
+                <button onClick={() => setQuantity(Math.min(book.stock > 0 ? book.stock : 10, quantity + 1))}
                   className="w-11 h-11 flex items-center justify-center text-charcoal/50 hover:text-terracotta hover:bg-beige transition-colors text-xl">
                   +
                 </button>
