@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useState, type ReactNode } from 'react'
 
 export type AdminTab =
@@ -52,15 +53,17 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 function NavList({
   active,
   onNavigate,
+  counts,
 }: {
   active: AdminTab
   onNavigate: (tab: AdminTab) => void
+  counts?: Partial<Record<AdminTab, number>>
 }) {
   return (
     <nav aria-label="Admin sections" className="space-y-6 px-3 py-4">
       {NAV_GROUPS.map(group => (
         <div key={group.title}>
-          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-widest text-white/40">
+          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-widest text-white/55">
             {group.title}
           </p>
           <div className="space-y-1">
@@ -72,7 +75,7 @@ function NavList({
                   type="button"
                   onClick={() => onNavigate(item.key)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition-colors ${
+                  className={`flex min-h-[44px] w-full items-center gap-3 rounded-none px-3 text-left text-sm font-semibold transition-colors ${
                     isActive
                       ? 'bg-terracotta text-white'
                       : 'text-white/70 hover:bg-white/10 hover:text-white'
@@ -90,7 +93,17 @@ function NavList({
                   >
                     <path d={item.icon} />
                   </svg>
-                  {item.label}
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  {(counts?.[item.key] ?? 0) > 0 && (
+                    <span
+                      aria-label={`${counts?.[item.key]} needing attention`}
+                      className={`shrink-0 rounded-none px-1.5 py-0.5 text-[11px] font-bold leading-none ${
+                        isActive ? 'bg-white text-terracotta' : 'bg-terracotta text-white'
+                      }`}
+                    >
+                      {counts?.[item.key]}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -104,10 +117,21 @@ function NavList({
 function BrandBlock({ email }: { email: string }) {
   return (
     <div className="border-b border-white/10 px-6 py-5">
-      <p className="text-base font-bold leading-tight text-white">Pen Library</p>
-      <p className="text-sm text-white/50">Admin</p>
+      {/* Real logo on a white tile: the artwork has a white background and
+          navy text, so it must never sit directly on the navy sidebar. */}
+      <div className="inline-flex rounded-none bg-white px-2 py-1.5">
+        <Image
+          src="/logo.png"
+          alt="Pen Library Services"
+          width={120}
+          height={46}
+          className="h-11 w-auto object-contain"
+          priority
+        />
+      </div>
+      <p className="mt-3 text-sm font-semibold text-white">Admin</p>
       {email ? (
-        <p className="mt-3 truncate text-xs text-white/40" title={email}>
+        <p className="mt-1 truncate text-xs text-white/60" title={email}>
           {email}
         </p>
       ) : null}
@@ -126,6 +150,8 @@ export default function AdminShell({
   email,
   loading,
   onRefresh,
+  counts,
+  lastUpdated,
   children,
 }: {
   active: AdminTab
@@ -133,6 +159,8 @@ export default function AdminShell({
   email: string
   loading: boolean
   onRefresh: () => void
+  counts?: Partial<Record<AdminTab, number>>
+  lastUpdated?: Date | null
   children: ReactNode
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -154,10 +182,10 @@ export default function AdminShell({
   return (
     <div className="pl-admin-shell flex min-h-screen bg-offwhite text-charcoal">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-charcoal lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-navy lg:flex">
         <BrandBlock email={email} />
         <div className="flex-1">
-          <NavList active={active} onNavigate={navigate} />
+          <NavList active={active} onNavigate={navigate} counts={counts} />
         </div>
         <div className="border-t border-white/10 px-6 py-4">
           <a
@@ -176,9 +204,9 @@ export default function AdminShell({
             type="button"
             aria-label="Close menu"
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 h-full w-full bg-charcoal/50"
+            className="absolute inset-0 h-full w-full bg-navy/60"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-charcoal shadow-xl">
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-navy shadow-xl">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <BrandBlock email={email} />
@@ -187,7 +215,7 @@ export default function AdminShell({
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close menu"
-                className="m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                className="m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-white/60 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -202,7 +230,7 @@ export default function AdminShell({
               </button>
             </div>
             <div className="flex-1">
-              <NavList active={active} onNavigate={navigate} />
+              <NavList active={active} onNavigate={navigate} counts={counts} />
             </div>
             <div className="border-t border-white/10 px-6 py-4">
               <a
@@ -224,7 +252,7 @@ export default function AdminShell({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-charcoal transition-colors hover:bg-offwhite lg:hidden"
+              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-none text-charcoal transition-colors hover:bg-offwhite lg:hidden"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -238,16 +266,30 @@ export default function AdminShell({
               </svg>
             </button>
             {/* Brand only on phones; each section carries its own heading,
-                so the bar never repeats the section title. */}
-            <p className="min-w-0 flex-1 truncate text-base font-bold text-charcoal lg:hidden">
-              Pen Library admin
+                so the bar never repeats the section title. The logo's white
+                background blends with the white bar, no tile needed here. */}
+            <Image
+              src="/logo.png"
+              alt="Pen Library Services"
+              width={120}
+              height={46}
+              className="h-8 w-auto shrink-0 object-contain lg:hidden"
+              priority
+            />
+            <p className="min-w-0 flex-1 truncate text-base font-bold text-navy lg:hidden">
+              Admin
             </p>
             <span className="hidden flex-1 lg:block" />
+            {lastUpdated ? (
+              <span className="hidden shrink-0 text-xs text-charcoal/40 min-[420px]:block" aria-live="polite">
+                Updated {lastUpdated.toLocaleTimeString('en-GB')}
+              </span>
+            ) : null}
             <button
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-none px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:opacity-50"
             >
               <svg
                 aria-hidden="true"

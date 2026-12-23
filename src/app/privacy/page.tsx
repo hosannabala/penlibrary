@@ -78,7 +78,7 @@ export default function PrivacyPage() {
           <li>Paystack — payment processing</li>
           <li>Google OAuth — optional sign-in</li>
           <li>Supabase — database and authentication</li>
-          <li>Shipbubble — delivery rate calculation</li>
+          <li>Delivery partners — to deliver your order</li>
         </ul>
       </Section>
 

@@ -32,10 +32,12 @@ function bookStatus(book: Book): 'draft' | 'published' {
 function PriceCell({ book }: { book: Book }) {
   const effective = effectivePrice(book)
   return (
-    <span>
-      <span className="font-semibold text-charcoal">{formatNaira(effective)}</span>
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <span className="whitespace-nowrap font-semibold text-charcoal">
+        {formatNaira(effective)}
+      </span>
       {effective < book.price ? (
-        <span className="ml-2 text-sm text-charcoal/40 line-through">
+        <span className="whitespace-nowrap text-sm text-charcoal/40 line-through">
           {formatNaira(book.price)}
         </span>
       ) : null}
@@ -61,7 +63,7 @@ function TagToggles({
             onClick={() => onToggleTag(book, field)}
             aria-pressed={active}
             title={`${active ? 'Remove' : 'Add'} ${label} tag`}
-            className={`inline-flex min-h-[44px] items-center rounded-md border px-3 text-xs font-bold uppercase tracking-wide transition-colors ${
+            className={`inline-flex min-h-[44px] items-center rounded-none border px-3 text-xs font-bold uppercase tracking-wide transition-colors ${
               active
                 ? 'border-terracotta bg-terracotta/10 text-terracotta'
                 : 'border-beige bg-white text-charcoal/40 hover:border-terracotta/50 hover:text-terracotta'
@@ -150,7 +152,7 @@ export default function BooksSection({
           className={`${inputCls} md:max-w-sm`}
         />
         <div
-          className="grid grid-cols-3 gap-1 rounded-md border border-beige bg-white p-1 md:w-auto"
+          className="grid grid-cols-3 gap-1 rounded-none border border-beige bg-white p-1 md:w-auto"
           role="group"
           aria-label="Filter by status"
         >
@@ -166,7 +168,7 @@ export default function BooksSection({
               type="button"
               onClick={() => setStatusFilter(option.value)}
               aria-pressed={statusFilter === option.value}
-              className={`min-h-[44px] whitespace-nowrap rounded-md px-1 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
+              className={`min-h-[44px] whitespace-nowrap rounded-none px-1 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
                 statusFilter === option.value
                   ? 'bg-charcoal text-white'
                   : 'text-charcoal/60 hover:bg-offwhite'
@@ -206,10 +208,10 @@ export default function BooksSection({
                     <img
                       src={book.coverUrl}
                       alt=""
-                      className="h-20 w-14 shrink-0 rounded-md border border-beige object-cover"
+                      className="h-20 w-14 shrink-0 rounded-none border border-beige object-cover"
                     />
                   ) : (
-                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-md bg-beige text-xs text-charcoal/40">
+                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-none bg-beige text-xs text-charcoal/40">
                       No cover
                     </div>
                   )}
@@ -225,15 +227,15 @@ export default function BooksSection({
                   </div>
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
                       Price
                     </dt>
-                    <dd className="mt-0.5">
+                    <dd className="mt-0.5 min-w-0">
                       <PriceCell book={book} />
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
                       Stock
                     </dt>

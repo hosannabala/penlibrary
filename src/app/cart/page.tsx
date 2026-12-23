@@ -5,6 +5,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Book } from '../../lib/types'
 
+import { parseDeliveryConfig } from '../../lib/pricing'
+import { useSiteSettings } from '../../context/SiteSettingsContext'
+
 function effectivePrice(book: Book) {
   return typeof book.salePrice === 'number' && book.salePrice > 0 && book.salePrice < book.price
     ? book.salePrice : book.price
@@ -12,176 +15,183 @@ function effectivePrice(book: Book) {
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, total } = useCart()
+  const FREE_DELIVERY_THRESHOLD = parseDeliveryConfig(useSiteSettings()).freeThreshold
   const router = useRouter()
 
   if (items.length === 0) {
     return (
-      <div className="py-24 text-center">
-        <div className="text-6xl mb-6">🛒</div>
-        <h2 className="text-2xl font-bold mb-3 text-charcoal">Your cart is empty</h2>
-        <p className="text-charcoal/60 mb-8">Looks like you haven&apos;t added any books yet.</p>
+      <div className="mx-auto w-full max-w-3xl py-16 text-center sm:px-6">
+        <h2 className="text-2xl font-bold text-charcoal">Your cart is empty</h2>
+        <p className="mt-2 text-charcoal/60">Looks like you haven&apos;t added any books yet.</p>
         <Link
           href="/catalog"
-          className="px-8 py-3 bg-terracotta text-white font-bold uppercase tracking-wide hover:bg-terracotta/90 transition-colors"
+          className="mt-6 inline-flex min-h-[44px] items-center rounded-none bg-terracotta px-6 text-sm font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90"
         >
-          Browse Books
+          Browse books
         </Link>
       </div>
     )
   }
 
+  const freeDelivery = FREE_DELIVERY_THRESHOLD > 0 && total >= FREE_DELIVERY_THRESHOLD
+  const awayFromFree = FREE_DELIVERY_THRESHOLD - total
+  const progress = FREE_DELIVERY_THRESHOLD > 0 ? Math.min(100, Math.round((total / FREE_DELIVERY_THRESHOLD) * 100)) : 100
+
   return (
-    <div className="py-10 max-w-6xl mx-auto">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider mb-8 overflow-x-auto whitespace-nowrap pb-1">
-        <span className="text-terracotta shrink-0">Cart</span>
-        <span className="text-charcoal/30 shrink-0">›</span>
-        <span className="text-charcoal/40 shrink-0">Checkout</span>
-        <span className="text-charcoal/30 shrink-0">›</span>
-        <span className="text-charcoal/40 shrink-0">Complete</span>
-      </div>
+    <div className="mx-auto w-full max-w-5xl py-6 sm:py-8">
+      {/* Steps */}
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wider" aria-label="Checkout steps">
+        <li className="text-terracotta" aria-current="step">Cart</li>
+        <li aria-hidden="true" className="text-charcoal/30">›</li>
+        <li className="text-charcoal/40">Checkout</li>
+        <li aria-hidden="true" className="text-charcoal/30">›</li>
+        <li className="text-charcoal/40">Complete</li>
+      </ol>
 
-      <div className="grid lg:grid-cols-3 gap-10">
-        {/* Cart Table */}
-        <div className="lg:col-span-2">
-          {/* Table header — desktop only */}
-          <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 border-b border-beige pb-3 mb-2 text-xs font-bold uppercase tracking-widest text-charcoal/50">
-            <span>Product</span>
-            <span className="text-center">Price</span>
-            <span className="text-center">Quantity</span>
-            <span className="text-right">Subtotal</span>
-            <span />
-          </div>
+      <h1 className="mt-3 text-left text-xl font-bold text-charcoal">
+        Your cart <span className="text-sm font-semibold text-charcoal/50">({items.reduce((n, i) => n + i.quantity, 0)} {items.reduce((n, i) => n + i.quantity, 0) === 1 ? 'book' : 'books'})</span>
+      </h1>
 
-          <div className="divide-y divide-beige">
-            {items.map(item => {
-              const price = effectivePrice(item.book)
-              const isSale = price < item.book.price
-              return (
-                <div key={item.book.id} className="py-5 grid md:grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center">
-                  {/* Product */}
-                  <div className="flex items-center gap-4">
-                    {item.book.coverUrl ? (
-                      <Link href={`/catalog/${item.book.id}` as any} className="shrink-0">
-                        <div className="relative w-14 h-20 rounded overflow-hidden shadow-sm">
-                          <Image
-                            src={item.book.coverUrl}
-                            alt={item.book.title}
-                            fill
-                            className="object-cover"
-                            sizes="56px"
-                          />
-                        </div>
-                      </Link>
-                    ) : (
-                      <div className="w-14 h-20 bg-beige rounded flex items-center justify-center text-charcoal/20 font-bold text-2xl shrink-0">
-                        {item.book.title[0]}
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_340px]">
+        {/* One card per book */}
+        <div className="space-y-3">
+          {items.map(item => {
+            const price = effectivePrice(item.book)
+            const isSale = price < item.book.price
+            return (
+              <article key={item.book.id} className="rounded-none border border-beige p-4">
+                <div className="flex gap-4">
+                  {item.book.coverUrl ? (
+                    <Link href={`/catalog/${item.book.id}` as any} className="shrink-0" aria-label={item.book.title}>
+                      <div className="relative h-24 w-[68px] overflow-hidden rounded-none shadow-sm">
+                        <Image src={item.book.coverUrl} alt={item.book.title} fill className="object-cover" sizes="68px" />
                       </div>
-                    )}
-                    <div className="min-w-0">
-                      <Link href={`/catalog/${item.book.id}` as any} className="font-semibold text-charcoal hover:text-terracotta transition-colors line-clamp-2 text-sm leading-snug">
-                        {item.book.title}
-                      </Link>
-                      <p className="text-xs text-charcoal/50 mt-1">{item.book.author}</p>
+                    </Link>
+                  ) : (
+                    <div className="flex h-24 w-[68px] shrink-0 items-center justify-center rounded-none bg-beige text-2xl font-bold text-charcoal/30">
+                      {item.book.title[0]}
                     </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/catalog/${item.book.id}` as any}
+                      className="line-clamp-2 text-sm font-semibold leading-snug text-charcoal transition-colors hover:text-terracotta"
+                    >
+                      {item.book.title}
+                    </Link>
+                    <p className="mt-1 truncate text-xs text-charcoal/50">{item.book.author}</p>
+                    <p className="mt-2 text-sm">
+                      <span className={`font-bold ${isSale ? 'text-terracotta' : 'text-charcoal'}`}>
+                        ₦{price.toLocaleString()}
+                      </span>
+                      {isSale && (
+                        <span className="ml-2 text-xs text-charcoal/40 line-through">
+                          ₦{item.book.price.toLocaleString()}
+                        </span>
+                      )}
+                      <span className="ml-1 text-xs text-charcoal/40">each</span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Quantity + line total + remove, one aligned row */}
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-beige pt-3">
+                  <div className="flex items-center overflow-hidden rounded-none border border-beige">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.book.id, item.quantity - 1)}
+                      className="flex h-11 w-11 items-center justify-center text-lg text-charcoal/60 transition-colors hover:bg-beige hover:text-terracotta"
+                      aria-label={`Decrease quantity of ${item.book.title}`}
+                    >
+                      −
+                    </button>
+                    <span className="w-9 text-center text-sm font-semibold text-charcoal" aria-label={`Quantity ${item.quantity}`}>
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.book.id, Math.min(item.book.stock, item.quantity + 1))}
+                      className="flex h-11 w-11 items-center justify-center text-lg text-charcoal/60 transition-colors hover:bg-beige hover:text-terracotta"
+                      aria-label={`Increase quantity of ${item.book.title}`}
+                    >
+                      +
+                    </button>
                   </div>
 
-                  {/* Unit price */}
-                  <div className="text-center">
-                    <span className="md:hidden text-xs text-charcoal/50 mr-1">Price:</span>
-                    {isSale ? (
-                      <span className="text-sm font-semibold text-terracotta">₦{price.toLocaleString()}</span>
-                    ) : (
-                      <span className="text-sm font-semibold text-charcoal">₦{price.toLocaleString()}</span>
-                    )}
-                    {isSale && (
-                      <span className="block text-xs text-charcoal/40 line-through">₦{item.book.price.toLocaleString()}</span>
-                    )}
-                  </div>
+                  <p className="text-sm text-charcoal/60">
+                    Line total{' '}
+                    <span className="font-bold text-charcoal">₦{(price * item.quantity).toLocaleString()}</span>
+                  </p>
 
-                  {/* Quantity stepper */}
-                  <div className="flex justify-center">
-                    <div className="flex items-center border border-beige overflow-hidden">
-                      <button
-                        onClick={() => updateQuantity(item.book.id, item.quantity - 1)}
-                        className="w-11 h-11 flex items-center justify-center text-charcoal/50 hover:bg-beige hover:text-terracotta transition-colors text-lg"
-                        aria-label="Decrease quantity"
-                      >
-                        −
-                      </button>
-                      <span className="w-9 text-center text-sm font-semibold text-charcoal">{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.book.id, Math.min(item.book.stock, item.quantity + 1))}
-                        className="w-11 h-11 flex items-center justify-center text-charcoal/50 hover:bg-beige hover:text-terracotta transition-colors text-lg"
-                        aria-label="Increase quantity"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Line total */}
-                  <div className="text-right">
-                    <span className="md:hidden text-xs text-charcoal/50 mr-1">Subtotal:</span>
-                    <span className="text-sm font-bold text-charcoal">₦{(price * item.quantity).toLocaleString()}</span>
-                  </div>
-
-                  {/* Remove */}
                   <button
+                    type="button"
                     onClick={() => removeFromCart(item.book.id)}
-                    className="text-charcoal/25 hover:text-red-400 transition-colors p-3 justify-self-end md:justify-self-auto -mr-2"
-                    title="Remove item"
-                    aria-label={`Remove ${item.book.title}`}
+                    className="ml-auto inline-flex min-h-[44px] items-center rounded-none px-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+                    aria-label={`Remove ${item.book.title} from cart`}
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
+                    Remove
                   </button>
                 </div>
-              )
-            })}
-          </div>
+              </article>
+            )
+          })}
 
-          {/* Continue shopping */}
-          <div className="mt-6">
-            <Link href="/catalog" className="inline-flex items-center gap-2 text-sm text-charcoal/50 hover:text-terracotta transition-colors font-medium">
-              ← Continue Shopping
-            </Link>
-          </div>
+          <Link
+            href="/catalog"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-charcoal/50 transition-colors hover:text-terracotta"
+          >
+            ← Continue shopping
+          </Link>
         </div>
 
-        {/* Cart Totals */}
-        <div>
-          <div className="border border-beige p-6 lg:sticky lg:top-24">
-            <h3 className="text-base font-bold uppercase tracking-widest text-charcoal mb-6">Cart Totals</h3>
+        {/* Totals, directly below the items on phones */}
+        <div className="rounded-none border border-beige p-5 lg:sticky lg:top-24">
+          <h2 className="text-left text-base font-bold uppercase tracking-widest text-charcoal">Cart totals</h2>
 
-            <div className="space-y-3 mb-4">
-              <div className="flex justify-between text-sm text-charcoal/70">
-                <span>Subtotal</span>
-                <span className="font-semibold text-charcoal">₦{total.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between text-sm text-charcoal/70">
-                <span>Shipping</span>
-                <span className="text-charcoal/50 italic text-xs">Calculated at checkout</span>
-              </div>
+          <div className="mt-4 rounded-none bg-sage/60 p-3">
+            {freeDelivery ? (
+              <p className="text-sm font-semibold text-navy">
+                You have free delivery (orders ₦{FREE_DELIVERY_THRESHOLD.toLocaleString()}+).
+              </p>
+            ) : (
+              <p className="text-sm text-charcoal/70">
+                Add <span className="font-bold text-navy">₦{awayFromFree.toLocaleString()}</span> more for free delivery.
+              </p>
+            )}
+            <div className="mt-2 h-2 overflow-hidden rounded-none bg-white" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery">
+              <div className="h-full rounded-none bg-terracotta transition-all" style={{ width: `${progress}%` }} />
             </div>
-
-            <div className="border-t border-beige pt-4 flex justify-between font-bold text-lg text-charcoal mb-6">
-              <span>Total</span>
-              <span className="text-terracotta">₦{total.toLocaleString()}</span>
-            </div>
-
-            <button
-              onClick={() => router.push('/checkout')}
-              className="w-full py-3.5 bg-terracotta text-white font-bold uppercase tracking-widest text-sm hover:bg-terracotta/90 transition-colors shadow-soft"
-            >
-              Proceed to Checkout
-            </button>
-
-            <p className="text-center text-xs text-charcoal/40 mt-4">
-              Secured by Paystack · Encrypted checkout
-            </p>
           </div>
+
+          <dl className="mt-4 space-y-2 text-sm">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-charcoal/70">Subtotal</dt>
+              <dd className="font-semibold text-charcoal">₦{total.toLocaleString()}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-charcoal/70">Shipping</dt>
+              <dd className="text-right text-xs italic text-charcoal/50">
+                {freeDelivery ? 'Free' : 'Calculated at checkout'}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-beige pt-4">
+            <span className="font-bold text-charcoal">Total</span>
+            <span className="text-lg font-bold text-navy">₦{total.toLocaleString()}</span>
+          </div>
+          <p className="mt-1 text-left text-xs text-charcoal/40">
+            {freeDelivery ? 'Delivery is free on this order.' : 'Delivery fee is added at checkout.'}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => router.push('/checkout')}
+            className="mt-5 min-h-[48px] w-full rounded-none bg-navy text-sm font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+          >
+            Proceed to checkout
+          </button>
+          <p className="mt-3 text-center text-xs text-charcoal/40">Secured by Paystack · Encrypted checkout</p>
         </div>
       </div>
     </div>

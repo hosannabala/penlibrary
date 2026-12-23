@@ -1,5 +1,6 @@
 import { createServerClient } from './supabase'
 import { sendOrderConfirmationEmail } from './email'
+import { sendTelegramOrderAlert } from './telegram'
 
 // Shared, atomic, idempotent payment-confirmation path used by BOTH
 // POST /api/orders/verify (browser callback) and the Paystack webhook.
@@ -170,6 +171,24 @@ export async function confirmPaidOrder(input: {
       console.error('[order-confirm] XP award error:', err)
     }
   }
+
+  // Admin Telegram alert: claim-winner only, so exactly once per paid order.
+  // No-op unless TELEGRAM_BOT_TOKEN + TELEGRAM_ADMIN_CHAT_ID are set, and it
+  // never throws into the payment flow.
+  sendTelegramOrderAlert({
+    orderRef: reference,
+    items: items.map(i => ({
+      title: i.book?.title ?? 'Book',
+      quantity: Number(i.quantity ?? 1),
+      price: Number(i.unitPrice ?? i.book?.price ?? 0),
+    })),
+    total: orderTotal,
+    customerName: claimed.customer_name ?? null,
+    customerPhone: claimed.customer_phone ?? null,
+    customerEmail: claimed.customer_email ?? null,
+    deliveryMethod: claimed.delivery_method === 'pickup' ? 'pickup' : 'delivery',
+    address: claimed.address ?? null,
+  }).catch(err => console.error('[telegram] order alert failed:', err))
 
   if (claimed.customer_email) {
     const emailItems = items.map(i => ({

@@ -208,7 +208,9 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
                 ) : (
                   <button
                     onClick={loginWithGoogle}
-                    className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-white px-5 py-2.5 transition-opacity hover:opacity-90"
+                    title="Sign in to track orders and save wishlist. Guest checkout is also available."
+                    aria-label="Sign in to track orders and save wishlist. Guest checkout is also available."
+                    className="flex items-center gap-2 rounded-none text-[11px] font-bold uppercase tracking-[0.12em] text-white px-5 py-2.5 transition-opacity hover:opacity-90"
                     style={{ backgroundColor: '#1E3777' }}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -377,13 +379,21 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
                   </div>
                 </div>
               ) : (
-                <button
-                  onClick={loginWithGoogle}
-                  className="w-full py-3 text-white text-[11px] font-bold uppercase tracking-widest"
-                  style={{ backgroundColor: '#1E3777' }}
-                >
-                  Sign In with Google
-                </button>
+                <>
+                  <button
+                    onClick={loginWithGoogle}
+                    className="w-full rounded-none py-3 text-white text-[11px] font-bold uppercase tracking-widest"
+                    style={{ backgroundColor: '#1E3777' }}
+                  >
+                    Sign In with Google
+                  </button>
+                  <p className="mt-2 text-left text-xs leading-relaxed text-charcoal/60">
+                    Sign in to track orders and save wishlist.
+                  </p>
+                  <p className="mt-1 text-left text-xs leading-relaxed text-charcoal/45">
+                    You can also check out as a guest, no account needed.
+                  </p>
+                </>
               )}
             </div>
           </div>

@@ -1,6 +1,6 @@
 'use client'
 import { getUserOrders } from '../../lib/orders'
-import { getUserRequests } from '../../lib/requests'
+import { getUserRequests, createRequest } from '../../lib/requests'
 import { getWishlist, getBooksByIds } from '../../lib/db'
 import type { Order, Book } from '../../lib/types'
 import type { BookRequest } from '../../lib/requests'
@@ -9,11 +9,11 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-import { createRequest } from '../../lib/requests'
 
 const STATUS_STYLES: Record<string, string> = {
   delivered: 'bg-green-50 text-green-700 border-green-200',
   paid: 'bg-blue-50 text-blue-700 border-blue-200',
+  processing: 'bg-blue-50 text-blue-700 border-blue-200',
   shipped: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   cancelled: 'bg-red-50 text-red-600 border-red-200',
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -22,19 +22,13 @@ const STATUS_STYLES: Record<string, string> = {
 
 function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={`inline-block px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide border ${STATUS_STYLES[status] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+    <span className={`inline-block shrink-0 rounded-none border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[status] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
       {status}
     </span>
   )
 }
 
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="section-divider-heading">
-      <span className="text-base font-bold tracking-[0.12em] uppercase text-charcoal">{children}</span>
-    </div>
-  )
-}
+type Tab = 'orders' | 'requests' | 'wishlist'
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth()
@@ -43,6 +37,8 @@ export default function DashboardPage() {
   const [requests, setRequests] = useState<BookRequest[]>([])
   const [wishlist, setWishlist] = useState<Book[]>([])
   const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState<Tab>('orders')
+  const [showRequestForm, setShowRequestForm] = useState(false)
 
   const [reqTitle, setReqTitle] = useState('')
   const [reqAuthor, setReqAuthor] = useState('')
@@ -69,8 +65,8 @@ export default function DashboardPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <svg className="animate-spin h-6 w-6" style={{ color: '#F07A22' }} viewBox="0 0 24 24" fill="none">
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <svg className="h-6 w-6 animate-spin text-terracotta" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25" />
           <path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" className="opacity-75" />
         </svg>
@@ -97,200 +93,265 @@ export default function DashboardPage() {
       setReqStatus('success')
       const updated = await getUserRequests(user.uid)
       setRequests(updated)
-      setTimeout(() => setReqStatus('idle'), 4000)
+      setTimeout(() => { setReqStatus('idle'); setShowRequestForm(false) }, 4000)
     } catch {
       setReqStatus('error')
       setReqError('Failed to submit request. Please try again.')
     }
   }
 
-  return (
-    <div className="py-8 max-w-6xl mx-auto">
+  const stats: { key: Tab; label: string; value: number }[] = [
+    { key: 'orders', label: 'Orders', value: orders.length },
+    { key: 'requests', label: 'Requests', value: requests.length },
+    { key: 'wishlist', label: 'Wishlist', value: wishlist.length },
+  ]
 
-      {/* Profile header */}
-      <div className="flex items-center gap-5 mb-10 pb-8 border-b border-[#EBEBEB]">
-        {user.photoURL ? (
-          <Image
-            src={user.photoURL}
-            alt={user.displayName ?? 'Avatar'}
-            width={64}
-            height={64}
-            className="rounded-full border-2 border-[#EBEBEB]"
-          />
-        ) : (
-          <div
-            className="w-16 h-16 flex items-center justify-center text-2xl font-bold text-white uppercase"
-            style={{ backgroundColor: '#1E3777' }}
-          >
-            {user.displayName?.[0] || user.email?.[0] || 'U'}
-          </div>
-        )}
-        <div>
-          <h1 className="text-2xl font-bold text-charcoal">{user.displayName || 'My Account'}</h1>
-          <p className="text-sm text-charcoal/50 mt-0.5">{user.email}</p>
+  return (
+    <div className="mx-auto w-full max-w-3xl py-6 sm:py-8">
+      {/* Compact profile header: navy initial avatar, name + email one block */}
+      <div className="flex items-center gap-3">
+        <div
+          aria-hidden="true"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-none bg-navy text-lg font-bold uppercase text-white"
+        >
+          {user.displayName?.[0] || user.email?.[0] || 'U'}
+        </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-lg font-bold leading-tight text-charcoal">
+            {user.displayName || 'My Account'}
+          </h1>
+          <p className="truncate text-sm text-charcoal/50">{user.email}</p>
         </div>
       </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-4 mb-10">
-        {[
-          { label: 'Total Orders', value: orders.length },
-          { label: 'Requests', value: requests.length },
-          { label: 'Wishlist', value: wishlist.length },
-        ].map(stat => (
-          <div key={stat.label} className="border border-[#EBEBEB] p-3 sm:p-5">
-            <p className="text-2xl font-bold text-charcoal">{stat.value}</p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-charcoal/40 mt-1">{stat.label}</p>
-          </div>
+      {/* Slim stats strip — each stat opens its tab */}
+      <div className="mt-5 grid grid-cols-3 divide-x divide-beige rounded-none border border-beige">
+        {stats.map(stat => (
+          <button
+            key={stat.key}
+            type="button"
+            onClick={() => setTab(stat.key)}
+            aria-pressed={tab === stat.key}
+            className={`min-h-[52px] px-2 py-2 text-center transition-colors ${tab === stat.key ? 'bg-sage/60' : 'hover:bg-offwhite'}`}
+          >
+            <span className="block text-base font-bold leading-tight text-navy">{stat.value}</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-charcoal/50">
+              {stat.label}
+            </span>
+          </button>
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-10">
-        <div className="lg:col-span-2 space-y-2">
+      {/* Tabs: one section at a time */}
+      <div className="mt-6 flex gap-1 border-b border-beige" role="tablist" aria-label="Account sections">
+        {stats.map(stat => (
+          <button
+            key={stat.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === stat.key}
+            onClick={() => setTab(stat.key)}
+            className={`-mb-px min-h-[44px] border-b-2 px-3 text-sm font-semibold transition-colors sm:px-4 ${
+              tab === stat.key
+                ? 'border-terracotta text-navy'
+                : 'border-transparent text-charcoal/50 hover:text-charcoal'
+            }`}
+          >
+            {stat.label}
+          </button>
+        ))}
+      </div>
 
-          {/* Order History */}
-          <SectionHeading>Order History</SectionHeading>
-          {loading ? (
-            <p className="text-sm text-charcoal/50 py-4">Loading orders...</p>
-          ) : orders.length === 0 ? (
-            <div className="border border-[#EBEBEB] p-8 text-center">
-              <p className="text-charcoal/50 text-sm mb-4">No orders yet.</p>
-              <Link
-                href="/catalog"
-                className="inline-block px-6 py-2.5 text-white text-[11px] font-bold uppercase tracking-widest transition-opacity hover:opacity-90"
-                style={{ backgroundColor: '#F07A22' }}
-              >
-                Browse Books
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {orders.map(order => (
-                <div key={order.id} className="border border-[#EBEBEB] p-5">
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <p className="text-sm font-bold text-charcoal">Order #{order.id.slice(0, 8).toUpperCase()}</p>
-                      <p className="text-xs text-charcoal/40 mt-0.5">
-                        {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
-                      </p>
-                    </div>
-                    <StatusBadge status={order.status} />
-                  </div>
-                  <div className="space-y-1.5 mb-3">
-                    {order.items.map((item, i) => (
-                      <div key={i} className="flex justify-between text-sm">
-                        <span className="text-charcoal/70 line-clamp-1">{item.book.title} <span className="text-charcoal/40">×{item.quantity}</span></span>
-                        <span className="text-charcoal font-medium shrink-0 ml-4">₦{(item.book.price * item.quantity).toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="border-t border-[#EBEBEB] pt-3 flex justify-between items-center">
-                    <span className="text-xs text-charcoal/40 uppercase tracking-wide font-semibold">Total</span>
-                    <span className="font-bold text-charcoal">₦{order.total.toLocaleString()}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Book Requests */}
-          <SectionHeading>My Book Requests</SectionHeading>
-          {requests.length === 0 ? (
-            <p className="text-sm text-charcoal/50 py-2">No requests yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {requests.map(req => (
-                <div key={req.id} className="border border-[#EBEBEB] p-4 flex justify-between items-center">
-                  <div>
-                    <p className="text-sm font-semibold text-charcoal">{req.bookTitle}</p>
-                    <p className="text-xs text-charcoal/50">by {req.author}</p>
-                    <p className="text-xs text-charcoal/30 mt-0.5">{new Date(req.createdAt).toLocaleDateString()}</p>
-                  </div>
-                  <StatusBadge status={req.status} />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Wishlist */}
-          <SectionHeading>My Wishlist</SectionHeading>
-          {wishlist.length === 0 ? (
-            <p className="text-sm text-charcoal/50 py-2">No items saved.</p>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {wishlist.map(book => (
+      <div className="mt-5">
+        {tab === 'orders' && (
+          <section aria-label="Order history">
+            <h2 className="text-left text-base font-bold text-charcoal">Order history</h2>
+            {loading ? (
+              <p className="py-4 text-sm text-charcoal/50">Loading orders…</p>
+            ) : orders.length === 0 ? (
+              <div className="mt-3 rounded-none border border-beige p-6 text-left">
+                <p className="text-sm text-charcoal/60">No orders yet.</p>
                 <Link
-                  key={book.id}
-                  href={`/catalog/${book.id}` as any}
-                  className="group border border-[#EBEBEB] hover:border-[#F07A22]/40 transition-colors p-3 flex gap-3"
+                  href="/catalog"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-none bg-terracotta px-5 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
                 >
-                  <div className="relative w-12 h-16 shrink-0 bg-[#F0EDE8] overflow-hidden">
-                    {book.coverUrl ? (
-                      <Image src={book.coverUrl} alt={book.title} fill className="object-cover" sizes="48px" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-charcoal/20 font-bold text-lg">
-                        {book.title[0]}
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-charcoal line-clamp-2 group-hover:text-[#F07A22] transition-colors leading-snug">{book.title}</p>
-                    <p className="text-[11px] text-charcoal/40 mt-0.5 truncate">{book.author}</p>
-                    <p className="text-xs font-bold mt-1.5" style={{ color: '#F07A22' }}>₦{book.price.toLocaleString()}</p>
-                  </div>
+                  Browse books
                 </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Sidebar — Request a Book */}
-        <div>
-          <div className="border border-[#EBEBEB] p-6 sticky top-24">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-charcoal mb-1">Request a Book</h3>
-            <p className="text-xs text-charcoal/50 mb-5">Can&apos;t find what you&apos;re looking for? Let us know.</p>
-
-            {reqStatus === 'success' ? (
-              <div className="p-4 bg-green-50 border border-green-200 text-green-700 text-sm font-medium">
-                Request submitted! We&apos;ll be in touch.
               </div>
             ) : (
-              <form onSubmit={handleRequestSubmit} className="space-y-3">
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-charcoal/50 mb-1.5">Book Title *</label>
-                  <input
-                    value={reqTitle}
-                    onChange={e => setReqTitle(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#EBEBEB] text-sm focus:outline-none focus:border-charcoal/40 transition-colors"
-                    placeholder="e.g. The Psychology of Money"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-widest text-charcoal/50 mb-1.5">Author *</label>
-                  <input
-                    value={reqAuthor}
-                    onChange={e => setReqAuthor(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#EBEBEB] text-sm focus:outline-none focus:border-charcoal/40 transition-colors"
-                    placeholder="e.g. Morgan Housel"
-                    required
-                  />
-                </div>
-                {reqStatus === 'error' && (
-                  <p className="text-xs text-red-600">{reqError}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={reqStatus === 'loading'}
-                  className="w-full py-3 text-white text-[11px] font-bold uppercase tracking-widest transition-opacity hover:opacity-90 disabled:opacity-50"
-                  style={{ backgroundColor: '#1E3777' }}
-                >
-                  {reqStatus === 'loading' ? 'Submitting…' : 'Submit Request'}
-                </button>
-              </form>
+              <div className="mt-3 space-y-3">
+                {orders.map(order => (
+                  <article key={order.id} className="rounded-none border border-beige p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-charcoal">
+                          Order #{order.id.slice(0, 8).toUpperCase()}
+                        </p>
+                        <p className="mt-0.5 text-xs text-charcoal/40">
+                          {order.createdAt
+                            ? new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                            : '—'}
+                        </p>
+                      </div>
+                      <StatusBadge status={order.status} />
+                    </div>
+                    <div className="mt-3 space-y-1.5">
+                      {order.items.map((item, i) => (
+                        <div key={i} className="flex items-baseline justify-between gap-3 text-sm">
+                          <span className="min-w-0 truncate text-charcoal/70">
+                            {item.book.title} <span className="text-charcoal/40">×{item.quantity}</span>
+                          </span>
+                          <span className="shrink-0 font-medium text-charcoal">
+                            ₦{(item.book.price * item.quantity).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-beige pt-3">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-charcoal/40">Total</span>
+                      <span className="font-bold text-navy">₦{order.total.toLocaleString()}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
-          </div>
-        </div>
+          </section>
+        )}
+
+        {tab === 'requests' && (
+          <section aria-label="Book requests">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-left text-base font-bold text-charcoal">My book requests</h2>
+              <button
+                type="button"
+                onClick={() => setShowRequestForm(v => !v)}
+                aria-expanded={showRequestForm}
+                className="inline-flex min-h-[44px] items-center rounded-none bg-navy px-4 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+              >
+                {showRequestForm ? 'Close' : 'Request a book'}
+              </button>
+            </div>
+
+            {showRequestForm && (
+              <div className="mt-3 rounded-none border border-beige p-4">
+                <p className="text-sm text-charcoal/60">
+                  Can&apos;t find what you&apos;re looking for? Tell us and we&apos;ll try to source it.
+                </p>
+                {reqStatus === 'success' ? (
+                  <div className="mt-4 rounded-none border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+                    Request submitted! We&apos;ll be in touch.
+                  </div>
+                ) : (
+                  <form onSubmit={handleRequestSubmit} className="mt-4 space-y-3">
+                    <div>
+                      <label htmlFor="req-title" className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-charcoal/50">
+                        Book title *
+                      </label>
+                      <input
+                        id="req-title"
+                        value={reqTitle}
+                        onChange={e => setReqTitle(e.target.value)}
+                        className="w-full rounded-none border border-beige px-3 py-2.5 text-sm focus:border-navy/50 focus:outline-none"
+                        placeholder="e.g. The Psychology of Money"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="req-author" className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-charcoal/50">
+                        Author *
+                      </label>
+                      <input
+                        id="req-author"
+                        value={reqAuthor}
+                        onChange={e => setReqAuthor(e.target.value)}
+                        className="w-full rounded-none border border-beige px-3 py-2.5 text-sm focus:border-navy/50 focus:outline-none"
+                        placeholder="e.g. Morgan Housel"
+                        required
+                      />
+                    </div>
+                    {reqStatus === 'error' && <p className="text-xs text-red-600">{reqError}</p>}
+                    <button
+                      type="submit"
+                      disabled={reqStatus === 'loading'}
+                      className="min-h-[44px] w-full rounded-none bg-terracotta text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                    >
+                      {reqStatus === 'loading' ? 'Submitting…' : 'Submit request'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+
+            {loading ? (
+              <p className="py-4 text-sm text-charcoal/50">Loading requests…</p>
+            ) : requests.length === 0 ? (
+              <p className="mt-3 rounded-none border border-beige p-4 text-sm text-charcoal/60">
+                No requests yet. Tap “Request a book” if there is a title you want us to find.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-3">
+                {requests.map(req => (
+                  <article key={req.id} className="flex items-center justify-between gap-3 rounded-none border border-beige p-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-charcoal">{req.bookTitle}</p>
+                      <p className="truncate text-xs text-charcoal/50">by {req.author}</p>
+                      <p className="mt-0.5 text-xs text-charcoal/40">
+                        {new Date(req.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </p>
+                    </div>
+                    <StatusBadge status={req.status} />
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'wishlist' && (
+          <section aria-label="Wishlist">
+            <h2 className="text-left text-base font-bold text-charcoal">My wishlist</h2>
+            {loading ? (
+              <p className="py-4 text-sm text-charcoal/50">Loading wishlist…</p>
+            ) : wishlist.length === 0 ? (
+              <div className="mt-3 rounded-none border border-beige p-6 text-left">
+                <p className="text-sm text-charcoal/60">No items saved yet.</p>
+                <Link
+                  href="/catalog"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-none bg-terracotta px-5 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+                >
+                  Browse books
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {wishlist.map(book => (
+                  <Link
+                    key={book.id}
+                    href={`/catalog/${book.id}` as any}
+                    className="group flex gap-3 rounded-none border border-beige p-3 transition-colors hover:border-terracotta/50"
+                  >
+                    <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-none bg-beige">
+                      {book.coverUrl ? (
+                        <Image src={book.coverUrl} alt={book.title} fill className="object-cover" sizes="48px" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-lg font-bold text-charcoal/30">
+                          {book.title[0]}
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="line-clamp-2 text-sm font-semibold leading-snug text-charcoal group-hover:text-terracotta">
+                        {book.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-charcoal/50">{book.author}</p>
+                      <p className="mt-1.5 text-sm font-bold text-terracotta">₦{book.price.toLocaleString()}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </div>
   )

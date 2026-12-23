@@ -14,6 +14,7 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
   const displayPrice = isSale ? book.salePrice! : book.price
   const pct = isSale ? Math.round(((book.price - book.salePrice!) / book.price) * 100) : 0
   const isOutOfStock = book.stock === 0 && !book.preOrder
+  const isLowStock = !book.preOrder && book.stock > 0 && book.stock <= 5
 
   function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault()
@@ -58,6 +59,12 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
           </span>
         ) : null}
 
+        {isLowStock && (
+          <span className="absolute top-2 right-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
+            Only {book.stock} left
+          </span>
+        )}
+
         {book.preOrder && (
           <span className="absolute bottom-0 left-0 right-0 z-20 text-center text-white text-[10px] font-bold py-1 uppercase tracking-wide" style={{ backgroundColor: 'rgba(30,55,119,0.88)' }}>
             Pre-order
@@ -77,10 +84,10 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
       {/* Text info */}
       <div className="flex flex-col gap-0.5 mt-0.5">
         <p className="text-xs text-[#2E2E2E]/40 truncate uppercase tracking-wide">{book.author}</p>
-        <p className="text-sm font-semibold text-[#2E2E2E] line-clamp-2 leading-snug group-hover:text-[#F07A22] transition-colors">
+        <p className="text-sm font-semibold text-[#2E2E2E] line-clamp-2 leading-snug break-words group-hover:text-[#F07A22] transition-colors">
           {book.title}
         </p>
-        <div className="mt-1.5 flex items-baseline gap-2">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="font-bold text-sm" style={{ color: '#F07A22' }}>{NGN(displayPrice)}</span>
           {isSale && (
             <span className="text-xs line-through text-[#2E2E2E]/30">{NGN(book.price)}</span>
@@ -92,7 +99,8 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
       <button
         onClick={handleAddToCart}
         disabled={isOutOfStock}
-        className="mt-3 w-full py-3 text-[11px] font-bold uppercase tracking-widest transition-opacity hover:opacity-90 disabled:cursor-not-allowed"
+        aria-label={isOutOfStock ? `${book.title} is out of stock` : `Add ${book.title} to cart`}
+        className="mt-3 w-full min-h-[44px] py-3 px-2 text-[11px] font-bold uppercase tracking-widest transition-opacity hover:opacity-90 disabled:cursor-not-allowed"
         style={{
           backgroundColor: isOutOfStock ? '#EBEBEB' : '#1E3777',
           color: isOutOfStock ? '#2E2E2E99' : 'white',

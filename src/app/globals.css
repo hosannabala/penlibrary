@@ -8,6 +8,11 @@
     --fg: #2E2E2E;
   }
 
+  /* Uniform sharp rectangular controls, matching the landing page. */
+  button, input, select, textarea {
+    border-radius: 0 !important;
+  }
+
   html, body {
     height: 100%;
     background: var(--bg);
@@ -18,7 +23,7 @@
 
 @layer components {
   .card {
-    border-radius: 1rem;
+    border-radius: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     background-color: #FFFFFF;
     border: 1px solid rgba(0,0,0,0.03);

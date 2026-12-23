@@ -60,7 +60,7 @@ export default function Hero() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 md:py-24 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 md:py-24 relative z-10">
         <div className="grid md:grid-cols-2 gap-12 items-center">
 
           {/* Left — Text */}
@@ -72,53 +72,36 @@ export default function Hero() {
           >
             <div className="flex items-center justify-center md:justify-start gap-3 mb-6">
               <div className="w-8 h-0.5" style={{ backgroundColor: '#F07A22' }} />
-              <p className="text-white/50 text-xs font-semibold tracking-[0.3em] uppercase">
+              <p className="text-white/50 text-[11px] sm:text-xs font-semibold tracking-[0.18em] sm:tracking-[0.3em] uppercase break-words">
                 Pen Library Services · Port Harcourt
               </p>
             </div>
 
-            <h1 className="text-4xl md:text-6xl lg:text-[4.5rem] font-bold text-white leading-[1.05] mb-6 tracking-tight">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-bold text-white leading-[1.05] mb-6 tracking-tight">
               Knowledge<br />
               <span style={{ color: '#F07A22' }}>Covers</span><br />
               the Earth
             </h1>
 
-            <p className="text-white/55 text-base md:text-lg mb-10 max-w-sm leading-relaxed">
+            <p className="text-white/55 text-base md:text-lg mb-10 max-w-sm mx-auto md:mx-0 leading-relaxed">
               Curated books for your growth — Christian, motivational, leadership &amp; more, delivered to your door.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center md:justify-start gap-3 sm:gap-4">
               <Link
                 href="/catalog"
-                className="inline-flex items-center gap-2 text-white font-bold text-sm uppercase tracking-widest px-6 sm:px-8 py-4 transition-opacity hover:opacity-90"
+                className="inline-flex items-center justify-center gap-2 text-white font-bold text-sm uppercase tracking-widest px-6 sm:px-8 py-4 min-h-[52px] transition-opacity hover:opacity-90"
                 style={{ backgroundColor: '#F07A22' }}
               >
                 Browse Books
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </Link>
               <Link
-                href="/club"
-                className="inline-flex items-center gap-2 border border-white/25 text-white font-bold text-sm uppercase tracking-widest px-6 sm:px-8 py-4 hover:border-white/60 transition-colors"
+                href="/catalog?sort=bestseller"
+                className="inline-flex items-center justify-center gap-2 border border-white/25 text-white font-bold text-sm uppercase tracking-widest px-6 sm:px-8 py-4 min-h-[52px] hover:border-white/60 transition-colors"
               >
-                Join Book Club
+                Best Sellers
               </Link>
-            </div>
-
-            {/* Trust row */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-8 mt-12 pt-8 border-t border-white/10">
-              {[
-                { value: '500+', label: 'Titles' },
-                { value: 'Fast', label: 'Delivery' },
-                { value: '100%', label: 'Secure' },
-              ].map((stat, i) => (
-                <div key={i} className="flex items-center gap-4 sm:gap-8">
-                  {i > 0 && <div className="w-px h-8 bg-white/10 -ml-4" />}
-                  <div>
-                    <p className="text-white font-bold text-xl leading-none">{stat.value}</p>
-                    <p className="text-white/35 text-[11px] uppercase tracking-wider mt-1">{stat.label}</p>
-                  </div>
-                </div>
-              ))}
             </div>
           </motion.div>
 

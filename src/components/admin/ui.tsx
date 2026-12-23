@@ -10,20 +10,20 @@ import { useEffect, type ReactNode, type SelectHTMLAttributes } from 'react'
  */
 
 export const btnPrimary =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-terracotta px-5 text-sm font-bold text-white transition-colors hover:bg-terracotta/90 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none bg-terracotta px-5 text-sm font-bold text-white transition-colors hover:bg-terracotta/90 disabled:cursor-not-allowed disabled:opacity-50'
 export const btnSecondary =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-charcoal/20 bg-white px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none border border-charcoal/20 bg-white px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite disabled:cursor-not-allowed disabled:opacity-50'
 export const btnQuiet =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-50'
 export const btnDangerQuiet =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50'
 
 export const inputCls =
-  'min-h-[44px] w-full rounded-md border border-charcoal/20 bg-white px-3 text-sm text-charcoal placeholder:text-charcoal/35 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/25'
+  'min-h-[44px] w-full rounded-none border border-charcoal/20 bg-white px-3 text-sm text-charcoal placeholder:text-charcoal/35 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/25'
 export const textareaCls = `${inputCls} py-3 leading-relaxed`
 export const labelCls = 'mb-1.5 block text-sm font-semibold text-charcoal'
 export const hintCls = 'mt-1.5 text-xs leading-relaxed text-charcoal/50'
-export const cardCls = 'rounded-lg border border-beige bg-white shadow-sm'
+export const cardCls = 'rounded-none border border-beige bg-white shadow-sm'
 
 export function Field({
   label,
@@ -92,7 +92,7 @@ export function SectionHeader({
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-charcoal/20 bg-white px-4 py-12 text-center text-sm text-charcoal/55">
+    <div className="rounded-none border border-dashed border-charcoal/20 bg-white px-4 py-12 text-center text-sm text-charcoal/55">
       {children}
     </div>
   )
@@ -116,7 +116,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-bold uppercase tracking-wide ${badgeTones[tone]}`}
+      className={`inline-flex items-center rounded-none px-2 py-1 text-xs font-bold uppercase tracking-wide ${badgeTones[tone]}`}
     >
       {children}
     </span>
@@ -164,7 +164,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         onClick={e => e.stopPropagation()}
-        className={`flex max-h-[92dvh] w-full flex-col rounded-t-lg bg-white shadow-xl sm:rounded-lg ${
+        className={`flex max-h-[92dvh] w-full flex-col rounded-t-lg bg-white shadow-xl sm:rounded-none ${
           wide ? 'sm:max-w-3xl' : 'sm:max-w-xl'
         }`}
       >
@@ -178,7 +178,7 @@ export function Modal({
             onClick={onClose}
             disabled={busy}
             aria-label="Close"
-            className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-charcoal/50 transition-colors hover:bg-offwhite hover:text-charcoal"
+            className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-charcoal/50 transition-colors hover:bg-offwhite hover:text-charcoal"
           >
             <svg
               viewBox="0 0 24 24"
