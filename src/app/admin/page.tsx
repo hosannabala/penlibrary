@@ -845,7 +845,7 @@ export default function AdminPage() {
                   </svg>
                 </button>
                 {showReportMenu && (
-                  <div className="absolute right-0 top-full z-20 mt-2 w-60 rounded-md border border-beige bg-white py-2 shadow-lg">
+                  <div className="absolute left-0 top-full z-20 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-md border border-beige bg-white py-2 shadow-lg sm:left-auto sm:right-0">
                     {['Inventory', 'Sales', 'Requests'].map(group => (
                       <div key={group}>
                         <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-charcoal/40">

@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useEffect, useState, type ReactNode } from 'react'
 
 export type AdminTab =
@@ -60,7 +61,7 @@ function NavList({
     <nav aria-label="Admin sections" className="space-y-6 px-3 py-4">
       {NAV_GROUPS.map(group => (
         <div key={group.title}>
-          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-widest text-white/40">
+          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-widest text-white/55">
             {group.title}
           </p>
           <div className="space-y-1">
@@ -104,10 +105,21 @@ function NavList({
 function BrandBlock({ email }: { email: string }) {
   return (
     <div className="border-b border-white/10 px-6 py-5">
-      <p className="text-base font-bold leading-tight text-white">Pen Library</p>
-      <p className="text-sm text-white/50">Admin</p>
+      {/* Real logo on a white tile: the artwork has a white background and
+          navy text, so it must never sit directly on the navy sidebar. */}
+      <div className="inline-flex rounded-md bg-white px-2 py-1.5">
+        <Image
+          src="/logo.png"
+          alt="Pen Library Services"
+          width={120}
+          height={46}
+          className="h-11 w-auto object-contain"
+          priority
+        />
+      </div>
+      <p className="mt-3 text-sm font-semibold text-white">Admin</p>
       {email ? (
-        <p className="mt-3 truncate text-xs text-white/40" title={email}>
+        <p className="mt-1 truncate text-xs text-white/60" title={email}>
           {email}
         </p>
       ) : null}
@@ -154,7 +166,7 @@ export default function AdminShell({
   return (
     <div className="pl-admin-shell flex min-h-screen bg-offwhite text-charcoal">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-charcoal lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-navy lg:flex">
         <BrandBlock email={email} />
         <div className="flex-1">
           <NavList active={active} onNavigate={navigate} />
@@ -176,9 +188,9 @@ export default function AdminShell({
             type="button"
             aria-label="Close menu"
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 h-full w-full bg-charcoal/50"
+            className="absolute inset-0 h-full w-full bg-navy/60"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-charcoal shadow-xl">
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-navy shadow-xl">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <BrandBlock email={email} />
@@ -238,9 +250,18 @@ export default function AdminShell({
               </svg>
             </button>
             {/* Brand only on phones; each section carries its own heading,
-                so the bar never repeats the section title. */}
-            <p className="min-w-0 flex-1 truncate text-base font-bold text-charcoal lg:hidden">
-              Pen Library admin
+                so the bar never repeats the section title. The logo's white
+                background blends with the white bar, no tile needed here. */}
+            <Image
+              src="/logo.png"
+              alt="Pen Library Services"
+              width={120}
+              height={46}
+              className="h-8 w-auto shrink-0 object-contain lg:hidden"
+              priority
+            />
+            <p className="min-w-0 flex-1 truncate text-base font-bold text-navy lg:hidden">
+              Admin
             </p>
             <span className="hidden flex-1 lg:block" />
             <button

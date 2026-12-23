@@ -32,10 +32,12 @@ function bookStatus(book: Book): 'draft' | 'published' {
 function PriceCell({ book }: { book: Book }) {
   const effective = effectivePrice(book)
   return (
-    <span>
-      <span className="font-semibold text-charcoal">{formatNaira(effective)}</span>
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <span className="whitespace-nowrap font-semibold text-charcoal">
+        {formatNaira(effective)}
+      </span>
       {effective < book.price ? (
-        <span className="ml-2 text-sm text-charcoal/40 line-through">
+        <span className="whitespace-nowrap text-sm text-charcoal/40 line-through">
           {formatNaira(book.price)}
         </span>
       ) : null}
@@ -225,15 +227,15 @@ export default function BooksSection({
                   </div>
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
                       Price
                     </dt>
-                    <dd className="mt-0.5">
+                    <dd className="mt-0.5 min-w-0">
                       <PriceCell book={book} />
                     </dd>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
                       Stock
                     </dt>
