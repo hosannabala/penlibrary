@@ -122,7 +122,7 @@ export default function ConsultingPage() {
 
         {/* Services */}
         <div className="mb-20">
-          <h2 className="mb-8 border-l-4 pl-3 text-left text-xl font-bold uppercase tracking-[0.12em] text-charcoal" style={{ borderColor: \'#F07A22\' }}>What You Get</h2>
+          <h2 className="mb-8 border-l-4 pl-3 text-left text-xl font-bold uppercase tracking-[0.12em] text-charcoal" style={{ borderColor: '#F07A22' }}>What You Get</h2>
           <div className="grid sm:grid-cols-2 gap-6">
             {services.map(s => (
               <div key={s.title} className="flex min-w-0 gap-4 border border-[#EBEBEB] p-6 text-left transition-colors hover:border-[#F07A22] group sm:gap-5 sm:p-8">
@@ -139,7 +139,7 @@ export default function ConsultingPage() {
         {/* Process */}
         <div className="mb-20" style={{ backgroundColor: '#FAFAFA', borderTop: '1px solid #EBEBEB', borderBottom: '1px solid #EBEBEB' }}>
           <div className="px-5 py-12 sm:px-8 sm:py-14">
-            <h2 className="mb-10 border-l-4 pl-3 text-left text-xl font-bold uppercase tracking-[0.12em] text-charcoal" style={{ borderColor: \'#F07A22\' }}>How It Works</h2>
+            <h2 className="mb-10 border-l-4 pl-3 text-left text-xl font-bold uppercase tracking-[0.12em] text-charcoal" style={{ borderColor: '#F07A22' }}>How It Works</h2>
             <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8">
               {steps.map(step => (
                 <div key={step.num}>
@@ -155,7 +155,7 @@ export default function ConsultingPage() {
         {/* Contact form */}
         <div className="grid gap-10 text-left md:grid-cols-2 md:gap-12">
           <div>
-            <h2 className="mb-6 border-l-4 pl-3 text-left text-xl font-bold uppercase tracking-[0.12em] text-charcoal" style={{ borderColor: \'#F07A22\' }}>Request a Quote</h2>
+            <h2 className="mb-6 border-l-4 pl-3 text-left text-xl font-bold uppercase tracking-[0.12em] text-charcoal" style={{ borderColor: '#F07A22' }}>Request a Quote</h2>
             <p className="text-charcoal/60 text-sm leading-relaxed mb-8">
               Tell us what you need and we will send a tailored quote. We reply within 1-2 business days. Prefer to chat? Reach us on WhatsApp directly.
             </p>
