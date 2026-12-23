@@ -103,20 +103,6 @@ export default function Hero() {
                 Best Sellers
               </Link>
             </div>
-
-            {/* Trust row — only what the shop actually offers */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-6 mt-10 sm:mt-12 pt-7 sm:pt-8 border-t border-white/10 text-left">
-              {[
-                { value: 'Port Harcourt', label: 'Based in Nigeria' },
-                { value: 'Nationwide', label: 'Delivery & pickup' },
-                { value: 'Paystack', label: 'Secure checkout' },
-              ].map(stat => (
-                <div key={stat.label} className="min-w-0">
-                  <p className="text-white font-bold text-base sm:text-xl leading-tight break-words">{stat.value}</p>
-                  <p className="text-white/40 text-[11px] uppercase tracking-wider mt-1.5 leading-snug break-words">{stat.label}</p>
-                </div>
-              ))}
-            </div>
           </motion.div>
 
           {/* Right — Book covers or abstract spines */}
