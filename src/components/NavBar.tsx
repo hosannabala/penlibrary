@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { supabase } from '../lib/supabase'
@@ -56,6 +56,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
   const { items } = useCart()
   const { user, loading: authLoading, loginWithGoogle, logout } = useAuth()
   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     supabase.from('categories').select('name').order('name').then(({ data }) => {
@@ -318,22 +319,26 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#EBEBEB] bg-white">
-            <div className="px-4 pt-4 pb-2">
-              <form onSubmit={handleSearch} className="flex border border-[#EBEBEB]">
+          <div className="md:hidden max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-[#EBEBEB] bg-white">
+            <div className="px-4 pt-4 pb-3">
+              <form
+                onSubmit={handleSearch}
+                className="flex h-11 w-full border border-navy/20 focus-within:border-navy transition-colors"
+              >
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search books..."
-                  className="flex-1 px-4 py-2.5 text-sm focus:outline-none text-charcoal placeholder:text-charcoal/30"
+                  aria-label="Search books"
+                  className="min-w-0 flex-1 px-3.5 text-[15px] text-navy placeholder:text-charcoal/40 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 text-white"
-                  style={{ backgroundColor: '#F07A22' }}
+                  aria-label="Search"
+                  className="flex w-11 shrink-0 items-center justify-center bg-terracotta text-white transition-opacity hover:opacity-90"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                     <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2.5" />
                     <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                   </svg>
@@ -341,7 +346,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
               </form>
             </div>
 
-            <nav className="px-4 py-2 flex flex-col divide-y divide-[#EBEBEB]">
+            <nav aria-label="Mobile" className="flex flex-col divide-y divide-[#EBEBEB] border-t border-[#EBEBEB]">
               {[
                 { label: 'Best Sellers', href: '/catalog?sort=bestseller' },
                 ...catalogItems,
@@ -350,48 +355,70 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
                 { label: 'About Us', href: '/about' },
                 { label: 'Consulting', href: '/consulting' },
                 ...(user ? [{ label: 'My Orders', href: '/dashboard' }] : []),
-              ].map(l => (
-                <Link
-                  key={l.href}
-                  href={l.href as any}
-                  onClick={() => setMobileOpen(false)}
-                  className="py-3 text-[12px] font-bold uppercase tracking-[0.12em] text-charcoal/60 hover:text-[#F07A22] transition-colors"
-                >
-                  {l.label}
-                </Link>
-              ))}
+              ].map(l => {
+                const active = !l.href.includes('?') && pathname === l.href
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href as any}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex h-12 items-center justify-between px-4 text-[15px] font-semibold text-navy transition-colors hover:bg-sage/60 active:bg-sage ${
+                      active ? 'bg-sage shadow-[inset_4px_0_0_#F07A22]' : ''
+                    }`}
+                  >
+                    <span className="truncate">{l.label}</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      className={`shrink-0 ${active ? 'text-terracotta' : 'text-charcoal/35'}`}
+                    >
+                      <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                )
+              })}
             </nav>
 
-            <div className="px-4 py-4 border-t border-[#EBEBEB]">
-              {user ? (
+            <div className="border-t border-[#EBEBEB] bg-[#FAFAFA] px-4 py-4">
+              {authLoading ? (
+                <p className="flex h-11 items-center text-sm text-charcoal/50">Loading account…</p>
+              ) : user ? (
                 <div className="flex items-center gap-3">
-                  {user.photoURL && (
-                    <Image src={user.photoURL} alt="avatar" width={32} height={32} className="rounded-full" />
-                  )}
-                  <div>
-                    <p className="text-xs font-bold text-charcoal">{user.displayName ?? user.email}</p>
-                    <button
-                      onClick={logout}
-                      className="text-[11px] text-charcoal/40 hover:text-charcoal mt-0.5 transition-colors"
-                    >
-                      Sign Out
-                    </button>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-navy text-lg font-bold text-white"
+                  >
+                    {(user.displayName ?? user.email).trim().charAt(0).toUpperCase() || 'P'}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-bold leading-tight text-navy">
+                      {user.displayName ?? user.email}
+                    </p>
+                    {user.displayName && (
+                      <p className="truncate text-[13px] leading-tight text-charcoal/55">{user.email}</p>
+                    )}
                   </div>
+                  <button
+                    onClick={() => { setMobileOpen(false); logout() }}
+                    className="h-10 shrink-0 rounded-none border border-navy/30 px-3 text-sm font-semibold text-navy transition-colors hover:border-navy hover:bg-white"
+                  >
+                    Sign Out
+                  </button>
                 </div>
               ) : (
                 <>
                   <button
                     onClick={loginWithGoogle}
-                    className="w-full rounded-none py-3 text-white text-[11px] font-bold uppercase tracking-widest"
-                    style={{ backgroundColor: '#1E3777' }}
+                    className="h-12 w-full rounded-none bg-navy text-[15px] font-semibold text-white transition-opacity hover:opacity-90"
                   >
                     Sign In with Google
                   </button>
-                  <p className="mt-2 text-left text-xs leading-relaxed text-charcoal/60">
-                    Sign in to track orders and save wishlist.
-                  </p>
-                  <p className="mt-1 text-left text-xs leading-relaxed text-charcoal/45">
-                    You can also check out as a guest, no account needed.
+                  <p className="mt-2.5 text-[13px] leading-relaxed text-charcoal/60">
+                    Sign in to track orders and save wishlist. Guest checkout is also available.
                   </p>
                 </>
               )}
