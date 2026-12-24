@@ -1109,49 +1109,6 @@ export default function AdminPage() {
                 </p>
               </div>
             </div>
-            <h4 className="mt-6 text-xs font-bold uppercase tracking-widest text-charcoal">By Book</h4>
-            {inventoryRows.length === 0 ? (
-              <p className="mt-3 text-sm text-charcoal/50">No books yet.</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-beige">
-                {inventoryRows.slice(0, 10).map(({ book, sellingTotal, moneySpent, profit, profitPct }) => (
-                  <li key={book.id} className="flex items-start justify-between gap-4 py-3">
-                    <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-charcoal">{book.title}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal/50">
-                        {book.stock} {book.stock === 1 ? 'copy' : 'copies'} · money spent {moneySpent == null ? 'cost price not entered' : formatNaira(moneySpent)} · if all sells {formatNaira(sellingTotal)}
-                        {book.stock === 0 ? ' · Out of stock' : book.stock <= lowStockLimit ? ' · Low stock' : ''}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="whitespace-nowrap text-sm font-bold text-[#1E3777]">{profit == null ? '—' : formatNaira(profit)}</p>
-                      <p className="text-xs text-charcoal/50">{profitPct == null ? 'add cost price' : `${profitPct.toFixed(1)}% profit`}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {inventoryRows.length > 10 && (
-              <p className="mt-3 text-xs leading-relaxed text-charcoal/50">
-                Showing 10 of {inventoryRows.length}. Download the inventory report for the full list.
-              </p>
-            )}
-            {(lowStockBooks.length > 0 || outOfStockBooks.length > 0) && (
-              <p className="mt-4 text-sm text-red-600">
-                {lowStockBooks.length > 0 && (
-                  <>
-                    Low stock ({lowStockLimit} or fewer): {lowStockBooks.slice(0, 5).map(b => `${b.title} (${b.stock})`).join(', ')}
-                    {lowStockBooks.length > 5 ? ` and ${lowStockBooks.length - 5} more` : ''}.{' '}
-                  </>
-                )}
-                {outOfStockBooks.length > 0 && (
-                  <>
-                    Out of stock: {outOfStockBooks.slice(0, 5).map(b => b.title).join(', ')}
-                    {outOfStockBooks.length > 5 ? ` and ${outOfStockBooks.length - 5} more` : ''}.
-                  </>
-                )}
-              </p>
-            )}
           </section>
 
           <section className={`${cardCls} p-4 sm:p-6`}>
