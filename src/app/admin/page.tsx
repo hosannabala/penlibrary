@@ -1016,11 +1016,29 @@ export default function AdminPage() {
               </p>
             </div>
             {missingCostRows.length > 0 && (
-              <p className="mt-4 border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                Forecast incomplete: {missingCostRows.length} title{missingCostRows.length === 1 ? '' : 's'} with stock
-                {missingCostRows.length === 1 ? ' has' : ' have'} no cost price entered
-                ({missingCostRows.map(r => r.book.title).join(', ')}). Profit below covers only books with a cost price.
-              </p>
+              <div className="mt-4 border border-beige border-l-4 border-l-terracotta bg-[#FAFAF7] p-4">
+                <p className="text-sm font-bold text-charcoal">Add cost price to complete your profit forecast</p>
+                <p className="mt-1 text-sm leading-relaxed text-charcoal/55">
+                  {missingCostRows.length === 1 ? 'This book needs' : 'These books need'} a cost price before profit can be worked out for {missingCostRows.length === 1 ? 'it' : 'them'}. Tap Add cost to fill it in.
+                </p>
+                <ul className="mt-3 divide-y divide-beige border-t border-beige">
+                  {missingCostRows.map(({ book }) => (
+                    <li key={book.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-semibold text-charcoal">{book.title}</p>
+                        <p className="mt-0.5 text-xs text-charcoal/50">{book.stock} {book.stock === 1 ? 'copy' : 'copies'} in stock · cost price not added yet</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openEditBook(book)}
+                        className="shrink-0 rounded-none bg-[#1E3777] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+                      >
+                        Add cost
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
               <div className="border border-beige p-4">
