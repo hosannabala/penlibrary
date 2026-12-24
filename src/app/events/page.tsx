@@ -4,6 +4,7 @@ import { getClubMeetings, rsvpMeeting, hasUserRSVP } from '../../lib/db'
 import type { ClubMeeting } from '../../lib/types'
 import { useAuth } from '../../context/AuthContext'
 import Link from 'next/link'
+import { BOOK_CLUB_JOIN_FORM_URL } from '../../lib/book-club'
 
 function CalendarIcon() {
   return (
@@ -125,13 +126,15 @@ export default function EventsPage() {
             <p className="mb-8 max-w-md text-sm leading-relaxed text-charcoal/55">
               Check back soon — or join our Book Club for regular monthly meetups and discussions.
             </p>
-            <Link
-              href="/club"
+            <a
+              href={BOOK_CLUB_JOIN_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-block rounded-none px-8 py-3 text-sm font-bold uppercase tracking-widest text-white"
               style={{ backgroundColor: '#F07A22' }}
             >
               Join Book Club
-            </Link>
+            </a>
           </div>
         ) : (
           <>
@@ -300,9 +303,9 @@ export default function EventsPage() {
                 <p className="mb-5 text-sm leading-relaxed text-charcoal/55">
                   No past events to show yet. Join the Book Club for regular discussions and meetups.
                 </p>
-                <Link href="/club" className="inline-block rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white" style={{ backgroundColor: '#1E3777' }}>
+                <a href={BOOK_CLUB_JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" className="inline-block rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white" style={{ backgroundColor: '#1E3777' }}>
                   Join Book Club
-                </Link>
+                </a>
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
