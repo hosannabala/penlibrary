@@ -731,7 +731,14 @@ export default function AdminPage() {
   const moneySpentOnStock = knownCostRows.reduce((acc, r) => acc + (r.moneySpent ?? 0), 0)
   const knownSellingTotal = knownCostRows.reduce((acc, r) => acc + r.sellingTotal, 0)
   const profitIfAllStockSells = knownSellingTotal - moneySpentOnStock
-  const profitPercentage = knownSellingTotal > 0 ? (profitIfAllStockSells / knownSellingTotal) * 100 : 0
+  const profitPercentage = knownSellingTotal > 0 ? (profitIfAllStockSells / knownSellingTotal) * 100 : null
+  const stockedRows = inventoryRows.filter(r => r.book.stock > 0)
+  const knownCostStockedCount = stockedRows.filter(r => r.moneySpent != null).length
+  const hasAnyCost = knownCostStockedCount > 0
+  const hasAllCosts = stockedRows.length > 0 && missingCostRows.length === 0
+  const costCoverageText = `For ${knownCostStockedCount} of ${stockedRows.length} titles with stock`
+  const moneyNumberCls = 'mt-2 min-w-0 whitespace-nowrap text-[clamp(0.95rem,4.6vw,1.5rem)] font-bold leading-tight'
+  const moneyTextCls = 'mt-2 min-w-0 text-lg font-bold leading-tight sm:text-2xl'
   const pendingRequests = requests.filter(r => r.status === 'pending').length
   const draftCount = books.filter(b => b.status === 'draft').length
 
@@ -803,7 +810,14 @@ export default function AdminPage() {
           profit ?? 'Cost price not entered',
           profitPct == null ? 'Cost price not entered' : `${profitPct.toFixed(1)}%`,
         ]),
-        ['TOTAL', '', '', '', '', '', '', totalStock, '', '', moneySpentOnStock, inventoryValue, profitIfAllStockSells, `${profitPercentage.toFixed(1)}%`],
+        [
+          hasAnyCost && !hasAllCosts ? `TOTAL (cost known for ${knownCostStockedCount} of ${stockedRows.length} titles)` : 'TOTAL',
+          '', '', '', '', '', '', totalStock, '', '',
+          hasAnyCost ? moneySpentOnStock : 'Not added yet',
+          inventoryValue,
+          hasAnyCost ? profitIfAllStockSells : 'Not known yet',
+          profitPercentage == null ? 'Not known yet' : `${profitPercentage.toFixed(1)}%`,
+        ],
       ]
     )
   const inventoryPdf = () =>
@@ -820,7 +834,14 @@ export default function AdminPage() {
           profit == null ? 'Cost not entered' : formatNaira(profit),
           profitPct == null ? '-' : `${profitPct.toFixed(1)}%`,
         ]),
-        ['TOTAL', totalStock, formatNaira(moneySpentOnStock), formatNaira(inventoryValue), formatNaira(profitIfAllStockSells), `${profitPercentage.toFixed(1)}%`],
+        [
+          hasAnyCost && !hasAllCosts ? `TOTAL (cost known for ${knownCostStockedCount} of ${stockedRows.length} titles)` : 'TOTAL',
+          totalStock,
+          hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet',
+          formatNaira(inventoryValue),
+          hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet',
+          profitPercentage == null ? 'Not known yet' : `${profitPercentage.toFixed(1)}%`,
+        ],
       ]
     )
 
@@ -964,7 +985,7 @@ export default function AdminPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">
                 Paid revenue
               </p>
-              <p className="mt-2 break-words text-2xl font-bold text-terracotta">
+              <p className={`${moneyNumberCls} text-terracotta`}>
                 {formatNaira(paidRevenue)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-charcoal/50">
@@ -978,7 +999,7 @@ export default function AdminPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">
                 If all stock sells
               </p>
-              <p className="mt-2 break-words text-2xl font-bold text-charcoal">
+              <p className={`${moneyNumberCls} text-charcoal`}>
                 {formatNaira(inventoryValue)}
               </p>
               <p className="mt-1 text-xs text-charcoal/50">
@@ -1022,7 +1043,7 @@ export default function AdminPage() {
                   {missingCostRows.length === 1 ? 'This book needs' : 'These books need'} a cost price before profit can be worked out for {missingCostRows.length === 1 ? 'it' : 'them'}. Tap Add cost to fill it in.
                 </p>
                 <ul className="mt-3 divide-y divide-beige border-t border-beige">
-                  {missingCostRows.map(({ book }) => (
+                  {missingCostRows.slice(0, 5).map(({ book }) => (
                     <li key={book.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <p className="break-words text-sm font-semibold text-charcoal">{book.title}</p>
@@ -1038,28 +1059,54 @@ export default function AdminPage() {
                     </li>
                   ))}
                 </ul>
+                {missingCostRows.length > 5 && (
+                  <div className="mt-3 flex flex-col gap-3 border-t border-beige pt-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-charcoal/60">
+                      + {missingCostRows.length - 5} more book{missingCostRows.length - 5 === 1 ? '' : 's'} need a cost price.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('books')}
+                      className="shrink-0 rounded-none border border-[#1E3777] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-[#1E3777] transition-colors hover:bg-[#1E3777] hover:text-white"
+                    >
+                      Go to Books
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-              <div className="border border-beige p-4">
+              <div className="min-w-0 border border-beige p-4">
                 <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">Money Spent on Stock</p>
-                <p className="mt-2 break-words text-2xl font-bold text-charcoal">{formatNaira(moneySpentOnStock)}</p>
-                <p className="mt-1 text-xs text-charcoal/50">Money tied up in {totalStock} copies</p>
+                <p className={`${hasAnyCost ? moneyNumberCls : moneyTextCls} text-charcoal`}>
+                  {hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet'}
+                </p>
+                <p className="mt-1 text-xs text-charcoal/50">
+                  {!hasAnyCost ? 'Add cost prices to see this' : hasAllCosts ? `Money tied up in ${totalStock} copies` : costCoverageText}
+                </p>
               </div>
-              <div className="border border-beige p-4">
+              <div className="min-w-0 border border-beige p-4">
                 <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">If All Stock Sells</p>
-                <p className="mt-2 break-words text-2xl font-bold text-charcoal">{formatNaira(inventoryValue)}</p>
-                <p className="mt-1 text-xs text-charcoal/50">Total selling price of {totalStock} copies in stock</p>
+                <p className={`${moneyNumberCls} text-charcoal`}>{formatNaira(inventoryValue)}</p>
+                <p className="mt-1 text-xs text-charcoal/50">Total selling price of copies in stock</p>
               </div>
-              <div className="bg-[#1E3777] p-4 text-white">
+              <div className="min-w-0 bg-[#1E3777] p-4 text-white">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/70">Profit If All Stock Sells</p>
-                <p className="mt-2 break-words text-2xl font-bold">{formatNaira(profitIfAllStockSells)}</p>
-                <p className="mt-1 text-xs text-white/70">Before fees and delivery</p>
+                <p className={hasAnyCost ? moneyNumberCls : moneyTextCls}>
+                  {hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet'}
+                </p>
+                <p className="mt-1 text-xs text-white/70">
+                  {!hasAnyCost ? 'Add cost prices first' : hasAllCosts ? 'Before fees and delivery' : `${costCoverageText}. Before fees and delivery`}
+                </p>
               </div>
-              <div className="border border-terracotta p-4">
+              <div className="min-w-0 border border-terracotta p-4">
                 <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">Profit Percentage</p>
-                <p className="mt-2 break-words text-2xl font-bold text-terracotta">{profitPercentage.toFixed(1)}%</p>
-                <p className="mt-1 text-xs text-charcoal/50">Across {books.length} titles</p>
+                <p className={`${profitPercentage == null ? moneyTextCls : moneyNumberCls} text-terracotta`}>
+                  {profitPercentage == null ? 'Not known yet' : `${profitPercentage.toFixed(1)}%`}
+                </p>
+                <p className="mt-1 text-xs text-charcoal/50">
+                  Share of selling price that is profit{hasAnyCost && !hasAllCosts ? `. ${costCoverageText}` : ''}
+                </p>
               </div>
             </div>
             <h4 className="mt-6 text-xs font-bold uppercase tracking-widest text-charcoal">By Book</h4>
@@ -1067,7 +1114,7 @@ export default function AdminPage() {
               <p className="mt-3 text-sm text-charcoal/50">No books yet.</p>
             ) : (
               <ul className="mt-2 divide-y divide-beige">
-                {inventoryRows.map(({ book, sellingTotal, moneySpent, profit, profitPct }) => (
+                {inventoryRows.slice(0, 10).map(({ book, sellingTotal, moneySpent, profit, profitPct }) => (
                   <li key={book.id} className="flex items-start justify-between gap-4 py-3">
                     <div className="min-w-0">
                       <p className="break-words text-sm font-semibold text-charcoal">{book.title}</p>
@@ -1077,17 +1124,32 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-sm font-bold text-[#1E3777]">{profit == null ? '—' : formatNaira(profit)}</p>
+                      <p className="whitespace-nowrap text-sm font-bold text-[#1E3777]">{profit == null ? '—' : formatNaira(profit)}</p>
                       <p className="text-xs text-charcoal/50">{profitPct == null ? 'add cost price' : `${profitPct.toFixed(1)}% profit`}</p>
                     </div>
                   </li>
                 ))}
               </ul>
             )}
+            {inventoryRows.length > 10 && (
+              <p className="mt-3 text-xs leading-relaxed text-charcoal/50">
+                Showing 10 of {inventoryRows.length}. Download the inventory report for the full list.
+              </p>
+            )}
             {(lowStockBooks.length > 0 || outOfStockBooks.length > 0) && (
               <p className="mt-4 text-sm text-red-600">
-                {lowStockBooks.length > 0 && <>Low stock ({lowStockLimit} or fewer): {lowStockBooks.map(b => `${b.title} (${b.stock})`).join(', ')}. </>}
-                {outOfStockBooks.length > 0 && <>Out of stock: {outOfStockBooks.map(b => b.title).join(', ')}.</>}
+                {lowStockBooks.length > 0 && (
+                  <>
+                    Low stock ({lowStockLimit} or fewer): {lowStockBooks.slice(0, 5).map(b => `${b.title} (${b.stock})`).join(', ')}
+                    {lowStockBooks.length > 5 ? ` and ${lowStockBooks.length - 5} more` : ''}.{' '}
+                  </>
+                )}
+                {outOfStockBooks.length > 0 && (
+                  <>
+                    Out of stock: {outOfStockBooks.slice(0, 5).map(b => b.title).join(', ')}
+                    {outOfStockBooks.length > 5 ? ` and ${outOfStockBooks.length - 5} more` : ''}.
+                  </>
+                )}
               </p>
             )}
           </section>
