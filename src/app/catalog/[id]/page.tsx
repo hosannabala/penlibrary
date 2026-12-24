@@ -9,6 +9,7 @@ import { useCart } from '../../../context/CartContext'
 import { useAuth } from '../../../context/AuthContext'
 import { useSiteSettings } from '../../../context/SiteSettingsContext'
 import { parseDeliveryConfig } from '../../../lib/pricing'
+import { showStockCountToCustomers } from '../../../lib/settings'
 import ProductCard from '@/components/ProductCard'
 
 type Props = { params: { id: string } }
@@ -215,7 +216,7 @@ export default function ProductPage({ params }: Props) {
               ? 'Available on pre-order'
               : outOfStock
               ? 'Out of stock right now'
-              : lowStock
+              : lowStock && showStockCountToCustomers(settings)
               ? `Only ${book.stock} ${book.stock === 1 ? 'copy' : 'copies'} left in stock`
               : 'In stock'}
           </p>

@@ -21,10 +21,14 @@ export async function getSettingsAction(): Promise<SiteSettings> {
 export async function updateAllSettingsAction(settings: Partial<SiteSettings>) {
   await requireAdmin()
   const db = createServerClient()
-  const NUMERIC_KEYS = new Set(['delivery_fee_port_harcourt', 'delivery_fee_nationwide', 'free_delivery_threshold'])
+  const NUMERIC_KEYS = new Set(['delivery_fee_port_harcourt', 'delivery_fee_nationwide', 'free_delivery_threshold', 'low_stock_threshold'])
   const rows = Object.entries(settings).map(([key, value]) => ({
     key,
-    value: NUMERIC_KEYS.has(key) ? String(value ?? '').replace(/[^0-9]/g, '') || '0' : value ?? '',
+    value: NUMERIC_KEYS.has(key)
+      ? String(value ?? '').replace(/[^0-9]/g, '') || '0'
+      : key === 'show_stock_count_to_customers'
+        ? value === 'false' ? 'false' : 'true'
+        : value ?? '',
   }))
   const { error } = await db
     .from('site_settings')

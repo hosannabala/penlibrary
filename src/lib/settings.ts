@@ -12,6 +12,8 @@ export type SiteSettings = {
   delivery_fee_port_harcourt: string
   delivery_fee_nationwide: string
   free_delivery_threshold: string
+  low_stock_threshold: string
+  show_stock_count_to_customers: string
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -26,6 +28,19 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   delivery_fee_port_harcourt: '2500',
   delivery_fee_nationwide: '2500',
   free_delivery_threshold: '20000',
+  low_stock_threshold: '3',
+  show_stock_count_to_customers: 'true',
+}
+
+/** Copies at or below this number are marked low stock in admin. */
+export function lowStockThreshold(settings: Partial<SiteSettings>): number {
+  const n = parseInt(settings.low_stock_threshold ?? '', 10)
+  return Number.isFinite(n) && n >= 0 ? n : 3
+}
+
+/** Exact copies shown to customers unless the client turns it off. */
+export function showStockCountToCustomers(settings: Partial<SiteSettings>): boolean {
+  return settings.show_stock_count_to_customers !== 'false'
 }
 
 export async function getSettings(): Promise<SiteSettings> {

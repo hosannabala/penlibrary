@@ -17,7 +17,7 @@ import {
   type BulkImportResult,
 } from '../actions/books'
 import { getSettingsAction, updateAllSettingsAction } from '../actions/settings'
-import { DEFAULT_SETTINGS, type SiteSettings } from '../../lib/settings'
+import { DEFAULT_SETTINGS, lowStockThreshold, type SiteSettings } from '../../lib/settings'
 import { useAuth } from '../../context/AuthContext'
 import type { Book, Category, ClubMeeting, Order } from '../../lib/types'
 import type { BookRequest } from '../../lib/requests'
@@ -344,7 +344,10 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    if (isRealAdmin) fetchData()
+    if (isRealAdmin) {
+      fetchData()
+      getSettingsAction().then(setSiteSettings).catch(() => {})
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRealAdmin])
 
@@ -703,7 +706,39 @@ export default function AdminPage() {
   const pendingOrderCount = orders.filter(o => o.status === 'pending').length
   const inventoryValue = books.reduce((acc, b) => acc + effectivePrice(b) * b.stock, 0)
   const totalStock = books.reduce((acc, b) => acc + b.stock, 0)
-  const lowStockCount = books.filter(b => b.stock < 3).length
+  const lowStockLimit = lowStockThreshold(siteSettings)
+  const lowStockBooks = books.filter(b => b.stock > 0 && b.stock <= lowStockLimit)
+  const outOfStockBooks = books.filter(b => b.stock === 0)
+  const lowStockCount = lowStockBooks.length
+  // Inventory money forecast. Books without a cost price are never treated
+  // as free: profit and profit percentage cover only books with a cost,
+  // and the dashboard warns that the forecast is incomplete.
+  const inventoryRows = books.map(b => {
+    const sellingTotal = effectivePrice(b) * b.stock
+    const hasCost = typeof b.costPrice === 'number' && b.costPrice > 0
+    const moneySpent = hasCost ? b.costPrice! * b.stock : null
+    const profit = moneySpent == null ? null : sellingTotal - moneySpent
+    return {
+      book: b,
+      sellingTotal,
+      moneySpent,
+      profit,
+      profitPct: profit == null || sellingTotal === 0 ? null : (profit / sellingTotal) * 100,
+    }
+  })
+  const knownCostRows = inventoryRows.filter(r => r.moneySpent != null)
+  const missingCostRows = inventoryRows.filter(r => r.moneySpent == null && r.book.stock > 0)
+  const moneySpentOnStock = knownCostRows.reduce((acc, r) => acc + (r.moneySpent ?? 0), 0)
+  const knownSellingTotal = knownCostRows.reduce((acc, r) => acc + r.sellingTotal, 0)
+  const profitIfAllStockSells = knownSellingTotal - moneySpentOnStock
+  const profitPercentage = knownSellingTotal > 0 ? (profitIfAllStockSells / knownSellingTotal) * 100 : null
+  const stockedRows = inventoryRows.filter(r => r.book.stock > 0)
+  const knownCostStockedCount = stockedRows.filter(r => r.moneySpent != null).length
+  const hasAnyCost = knownCostStockedCount > 0
+  const hasAllCosts = stockedRows.length > 0 && missingCostRows.length === 0
+  const costCoverageText = `For ${knownCostStockedCount} of ${stockedRows.length} titles with stock`
+  const moneyNumberCls = 'mt-2 min-w-0 whitespace-nowrap text-[clamp(0.95rem,4.6vw,1.5rem)] font-bold leading-tight'
+  const moneyTextCls = 'mt-2 min-w-0 text-lg font-bold leading-tight sm:text-2xl'
   const pendingRequests = requests.filter(r => r.status === 'pending').length
   const draftCount = books.filter(b => b.status === 'draft').length
 
@@ -757,25 +792,57 @@ export default function AdminPage() {
   const inventoryCsv = () =>
     downloadCsv(
       'inventory_report.csv',
-      ['Title', 'Author', 'ISBN', 'Status', 'Price', 'Sale price', 'Effective price', 'Stock', 'Category'],
-      books.map(b => [
-        b.title,
-        b.author,
-        b.isbn ?? '',
-        b.status === 'draft' ? 'draft' : 'published',
-        b.price,
-        b.salePrice ?? '',
-        effectivePrice(b),
-        b.stock,
-        b.category,
-      ])
+      ['Title', 'Author', 'ISBN', 'Status', 'Price', 'Sale price', 'Effective price', 'Stock', 'Category', 'Cost price', 'Money spent on stock', 'If all stock sells', 'Profit if all stock sells', 'Profit percentage'],
+      [
+        ...inventoryRows.map(({ book: b, sellingTotal, moneySpent, profit, profitPct }) => [
+          b.title,
+          b.author,
+          b.isbn ?? '',
+          b.status === 'draft' ? 'draft' : 'published',
+          b.price,
+          b.salePrice ?? '',
+          effectivePrice(b),
+          b.stock,
+          b.category,
+          b.costPrice ?? 'Not entered',
+          moneySpent ?? 'Not entered',
+          sellingTotal,
+          profit ?? 'Cost price not entered',
+          profitPct == null ? 'Cost price not entered' : `${profitPct.toFixed(1)}%`,
+        ]),
+        [
+          hasAnyCost && !hasAllCosts ? `TOTAL (cost known for ${knownCostStockedCount} of ${stockedRows.length} titles)` : 'TOTAL',
+          '', '', '', '', '', '', totalStock, '', '',
+          hasAnyCost ? moneySpentOnStock : 'Not added yet',
+          inventoryValue,
+          hasAnyCost ? profitIfAllStockSells : 'Not known yet',
+          profitPercentage == null ? 'Not known yet' : `${profitPercentage.toFixed(1)}%`,
+        ],
+      ]
     )
   const inventoryPdf = () =>
     downloadPdf(
       'inventory_report.pdf',
       'Inventory Report',
-      ['Title', 'Author', 'Price', 'Stock', 'Category'],
-      books.map(b => [b.title, b.author, formatNaira(effectivePrice(b)), b.stock, b.category])
+      ['Title', 'Stock', 'Money spent', 'If all sells', 'Profit', 'Profit %'],
+      [
+        ...inventoryRows.map(({ book: b, sellingTotal, moneySpent, profit, profitPct }) => [
+          b.title,
+          b.stock,
+          moneySpent == null ? 'Cost not entered' : formatNaira(moneySpent),
+          formatNaira(sellingTotal),
+          profit == null ? 'Cost not entered' : formatNaira(profit),
+          profitPct == null ? '-' : `${profitPct.toFixed(1)}%`,
+        ]),
+        [
+          hasAnyCost && !hasAllCosts ? `TOTAL (cost known for ${knownCostStockedCount} of ${stockedRows.length} titles)` : 'TOTAL',
+          totalStock,
+          hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet',
+          formatNaira(inventoryValue),
+          hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet',
+          profitPercentage == null ? 'Not known yet' : `${profitPercentage.toFixed(1)}%`,
+        ],
+      ]
     )
 
   const reportActions: { group: string; label: string; run: () => void }[] = [
@@ -918,7 +985,7 @@ export default function AdminPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">
                 Paid revenue
               </p>
-              <p className="mt-2 break-words text-2xl font-bold text-terracotta">
+              <p className={`${moneyNumberCls} text-terracotta`}>
                 {formatNaira(paidRevenue)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-charcoal/50">
@@ -930,9 +997,9 @@ export default function AdminPage() {
             </div>
             <div className={`${cardCls} p-4 sm:p-5`}>
               <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">
-                Inventory value
+                If all stock sells
               </p>
-              <p className="mt-2 break-words text-2xl font-bold text-charcoal">
+              <p className={`${moneyNumberCls} text-charcoal`}>
                 {formatNaira(inventoryValue)}
               </p>
               <p className="mt-1 text-xs text-charcoal/50">
@@ -944,8 +1011,10 @@ export default function AdminPage() {
               <p className="mt-2 text-2xl font-bold text-charcoal">{totalStock}</p>
               <p className={`mt-1 text-xs ${lowStockCount > 0 ? 'font-semibold text-red-600' : 'text-charcoal/50'}`}>
                 {lowStockCount > 0
-                  ? `${lowStockCount} title${lowStockCount === 1 ? '' : 's'} low on stock`
-                  : 'Stock levels are healthy'}
+                  ? `${lowStockCount} title${lowStockCount === 1 ? '' : 's'} low on stock (${lowStockLimit} or fewer)`
+                  : outOfStockBooks.length > 0
+                    ? `${outOfStockBooks.length} title${outOfStockBooks.length === 1 ? '' : 's'} out of stock`
+                    : 'Stock levels are healthy'}
               </p>
             </div>
             <div className={`${cardCls} p-4 sm:p-5`}>
@@ -958,6 +1027,89 @@ export default function AdminPage() {
               </p>
             </div>
           </div>
+
+
+          <section className={`${cardCls} p-4 sm:p-6`}>
+            <div className="border-l-4 border-terracotta pl-3">
+              <h3 className="text-base font-bold uppercase tracking-wide text-charcoal">Inventory Money</h3>
+              <p className="mt-1 text-sm text-charcoal/55">
+                What your current stock cost, and what it should bring in when sold. Before payment fees and delivery.
+              </p>
+            </div>
+            {missingCostRows.length > 0 && (
+              <div className="mt-4 border border-beige border-l-4 border-l-terracotta bg-[#FAFAF7] p-4">
+                <p className="text-sm font-bold text-charcoal">Add cost price to complete your profit forecast</p>
+                <p className="mt-1 text-sm leading-relaxed text-charcoal/55">
+                  {missingCostRows.length === 1 ? 'This book needs' : 'These books need'} a cost price before profit can be worked out for {missingCostRows.length === 1 ? 'it' : 'them'}. Tap Add cost to fill it in.
+                </p>
+                <ul className="mt-3 divide-y divide-beige border-t border-beige">
+                  {missingCostRows.slice(0, 5).map(({ book }) => (
+                    <li key={book.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-semibold text-charcoal">{book.title}</p>
+                        <p className="mt-0.5 text-xs text-charcoal/50">{book.stock} {book.stock === 1 ? 'copy' : 'copies'} in stock · cost price not added yet</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openEditBook(book)}
+                        className="shrink-0 rounded-none bg-[#1E3777] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+                      >
+                        Add cost
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {missingCostRows.length > 5 && (
+                  <div className="mt-3 flex flex-col gap-3 border-t border-beige pt-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-charcoal/60">
+                      + {missingCostRows.length - 5} more book{missingCostRows.length - 5 === 1 ? '' : 's'} need a cost price.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('books')}
+                      className="shrink-0 rounded-none border border-[#1E3777] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-[#1E3777] transition-colors hover:bg-[#1E3777] hover:text-white"
+                    >
+                      Go to Books
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+              <div className="min-w-0 border border-beige p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">Money Spent on Stock</p>
+                <p className={`${hasAnyCost ? moneyNumberCls : moneyTextCls} text-charcoal`}>
+                  {hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet'}
+                </p>
+                <p className="mt-1 text-xs text-charcoal/50">
+                  {!hasAnyCost ? 'Add cost prices to see this' : hasAllCosts ? `Money tied up in ${totalStock} copies` : costCoverageText}
+                </p>
+              </div>
+              <div className="min-w-0 border border-beige p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">If All Stock Sells</p>
+                <p className={`${moneyNumberCls} text-charcoal`}>{formatNaira(inventoryValue)}</p>
+                <p className="mt-1 text-xs text-charcoal/50">Total selling price of copies in stock</p>
+              </div>
+              <div className="min-w-0 bg-[#1E3777] p-4 text-white">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/70">Profit If All Stock Sells</p>
+                <p className={hasAnyCost ? moneyNumberCls : moneyTextCls}>
+                  {hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet'}
+                </p>
+                <p className="mt-1 text-xs text-white/70">
+                  {!hasAnyCost ? 'Add cost prices first' : hasAllCosts ? 'Before fees and delivery' : `${costCoverageText}. Before fees and delivery`}
+                </p>
+              </div>
+              <div className="min-w-0 border border-terracotta p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-charcoal/45">Profit Percentage</p>
+                <p className={`${profitPercentage == null ? moneyTextCls : moneyNumberCls} text-terracotta`}>
+                  {profitPercentage == null ? 'Not known yet' : `${profitPercentage.toFixed(1)}%`}
+                </p>
+                <p className="mt-1 text-xs text-charcoal/50">
+                  Share of selling price that is profit{hasAnyCost && !hasAllCosts ? `. ${costCoverageText}` : ''}
+                </p>
+              </div>
+            </div>
+          </section>
 
           <section className={`${cardCls} p-4 sm:p-6`}>
             <h3 className="text-base font-bold text-charcoal">Paid sales, last 7 days with sales</h3>
@@ -1044,6 +1196,7 @@ export default function AdminPage() {
           onToggleTag={handleQuickToggle}
           onDownloadCsv={inventoryCsv}
           onDownloadPdf={inventoryPdf}
+          lowStockThreshold={lowStockLimit}
         />
       )}
 
@@ -1670,6 +1823,40 @@ export default function AdminPage() {
                   onChange={e => setSiteSettings(s => ({ ...s, free_delivery_threshold: e.target.value.replace(/\D/g, '') }))}
                   placeholder="20000" className={inputCls} />
               </Field>
+            </section>
+
+
+            <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
+              <h3 className="text-base font-bold text-charcoal">Stock warnings and display</h3>
+              <Field
+                label="Low stock warning number"
+                hint="Books with this many copies or fewer are marked Low stock in admin. Set 0 to only warn when a book is out of stock."
+              >
+                <input type="number" min={0} inputMode="numeric" value={siteSettings.low_stock_threshold}
+                  onChange={e => setSiteSettings(s => ({ ...s, low_stock_threshold: e.target.value.replace(/\D/g, '') }))}
+                  placeholder="3" className={inputCls} />
+              </Field>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-charcoal">Show stock number to customers</p>
+                  <p className="mt-1 text-xs leading-relaxed text-charcoal/50">
+                    On: customers see the exact copies left. Off: customers only see In stock. You always see the exact number in admin.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={siteSettings.show_stock_count_to_customers !== 'false'}
+                  aria-label="Show stock number to customers"
+                  onClick={() => setSiteSettings(s => ({ ...s, show_stock_count_to_customers: s.show_stock_count_to_customers === 'false' ? 'true' : 'false' }))}
+                  className={`relative h-8 w-14 shrink-0 rounded-none transition-colors ${siteSettings.show_stock_count_to_customers !== 'false' ? 'bg-[#1E3777]' : 'bg-charcoal/25'}`}
+                >
+                  <span className={`absolute top-1 h-6 w-6 bg-white transition-all ${siteSettings.show_stock_count_to_customers !== 'false' ? 'left-7' : 'left-1'}`} />
+                </button>
+              </div>
+              <p className="text-sm font-semibold text-charcoal">
+                {siteSettings.show_stock_count_to_customers !== 'false' ? 'Customers see the exact stock number.' : 'Customers only see In stock.'}
+              </p>
             </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>

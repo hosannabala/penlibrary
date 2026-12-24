@@ -3,6 +3,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Book } from '@/lib/types'
 import { useCart } from '@/context/CartContext'
+import { useSiteSettings } from '@/context/SiteSettingsContext'
+import { showStockCountToCustomers } from '@/lib/settings'
 
 function NGN(n: number) {
   return `₦${n.toLocaleString()}`
@@ -10,6 +12,7 @@ function NGN(n: number) {
 
 export default function ProductCard({ book, isNew }: { book: Book; isNew?: boolean }) {
   const { addToCart } = useCart()
+  const showStockCount = showStockCountToCustomers(useSiteSettings())
   const isSale = typeof book.salePrice === 'number' && book.salePrice > 0 && book.salePrice < book.price
   const displayPrice = isSale ? book.salePrice! : book.price
   const pct = isSale ? Math.round(((book.price - book.salePrice!) / book.price) * 100) : 0
@@ -61,7 +64,7 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
 
         {isLowStock && (
           <span className="absolute top-2 right-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
-            Only {book.stock} left
+            {showStockCount ? `Only ${book.stock} left` : 'In stock'}
           </span>
         )}
 
