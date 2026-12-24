@@ -35,9 +35,8 @@ function Book({
         paddingBottom: 26,
         paddingLeft: 9,
         paddingRight: 9,
-        transform: lean ? 'rotate(11deg)' : undefined,
-        transformOrigin: 'bottom center',
-        marginLeft: lean ? 16 : 0,
+        ...(lean ? { transform: 'rotate(-12deg)' } : {}),
+        marginLeft: lean ? 22 : 0,
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
