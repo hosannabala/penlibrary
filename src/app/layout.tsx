@@ -14,6 +14,9 @@ const poppins = Poppins({
 })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://penlibrary.vercel.app'
+const socialTitle = 'Pen Library Services — Books that build you.'
+const socialDescription =
+  'Christian, motivational, leadership and business books, delivered across Nigeria.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,22 +36,15 @@ export const metadata: Metadata = {
     locale: 'en_NG',
     url: siteUrl,
     siteName: 'Pen Library Services',
-    title: 'Pen Library Services',
-    description: 'Rekindling the reading culture. Browse, buy, and grow through books — delivered across Nigeria.',
-    images: [
-      {
-        url: '/logo.png',
-        width: 1200,
-        height: 630,
-        alt: 'Pen Library Services',
-      },
-    ],
+    title: socialTitle,
+    description: socialDescription,
+    // Image comes from src/app/opengraph-image.tsx (file convention)
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Pen Library Services',
-    description: 'Rekindling the reading culture. Browse, buy, and grow through books — delivered across Nigeria.',
-    images: ['/logo.png'],
+    title: socialTitle,
+    description: socialDescription,
+    // Image comes from src/app/twitter-image.tsx (file convention)
   },
 }
 

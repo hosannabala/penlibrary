@@ -4,8 +4,8 @@
   "description": "Rekindling the reading culture.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFDF8",
-  "theme_color": "#E07A5F",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1E3777",
   "icons": [
     {
       "src": "/logo.png",
