@@ -88,6 +88,7 @@ export default function BooksSection({
   onToggleTag,
   onDownloadCsv,
   onDownloadPdf,
+  lowStockThreshold = 3,
 }: {
   books: Book[]
   loading: boolean
@@ -99,6 +100,7 @@ export default function BooksSection({
   onToggleTag: (book: Book, field: TagField) => void
   onDownloadCsv: () => void
   onDownloadPdf: () => void
+  lowStockThreshold?: number
 }) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
@@ -222,7 +224,7 @@ export default function BooksSection({
                       <Badge tone={bookStatus(book) === 'draft' ? 'amber' : 'green'}>
                         {bookStatus(book) === 'draft' ? 'Draft' : 'Published'}
                       </Badge>
-                      {book.stock < 3 ? <Badge tone="red">Low stock</Badge> : null}
+                      {book.stock === 0 ? <Badge tone="red">Out of stock</Badge> : book.stock <= lowStockThreshold ? <Badge tone="red">Low stock</Badge> : null}
                     </div>
                   </div>
                 </div>
@@ -240,7 +242,7 @@ export default function BooksSection({
                       Stock
                     </dt>
                     <dd
-                      className={`mt-0.5 font-semibold ${book.stock < 3 ? 'text-red-600' : 'text-charcoal'}`}
+                      className={`mt-0.5 font-semibold ${book.stock <= lowStockThreshold ? 'text-red-600' : 'text-charcoal'}`}
                     >
                       {book.stock}
                     </dd>
@@ -326,11 +328,13 @@ export default function BooksSection({
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`font-semibold ${book.stock < 3 ? 'text-red-600' : 'text-charcoal'}`}
+                        className={`font-semibold ${book.stock <= lowStockThreshold ? 'text-red-600' : 'text-charcoal'}`}
                       >
                         {book.stock}
                       </span>
-                      {book.stock < 3 ? (
+                      {book.stock === 0 ? (
+                        <span className="block text-xs text-red-500">Out of stock</span>
+                      ) : book.stock <= lowStockThreshold ? (
                         <span className="block text-xs text-red-500">Low stock</span>
                       ) : null}
                     </td>
