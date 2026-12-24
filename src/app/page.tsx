@@ -7,6 +7,7 @@ import { getGallery } from '../lib/gallery'
 import { getAllCategories } from '../lib/db'
 import { getSettings } from '../lib/settings'
 import { parseDeliveryConfig } from '../lib/pricing'
+import { BOOK_CLUB_JOIN_FORM_URL } from '../lib/book-club'
 import type { Category } from '../lib/types'
 import dynamic from 'next/dynamic'
 
@@ -72,12 +73,14 @@ export default async function Page() {
             <p className="text-white/75 text-sm leading-relaxed mb-7">
               Meet other readers, discuss the books that are shaping you, and never read alone again.
             </p>
-            <Link
-              href="/club"
+            <a
+              href={BOOK_CLUB_JOIN_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-auto inline-flex items-center justify-center px-6 py-3 min-h-[48px] bg-terracotta text-white text-sm font-bold uppercase tracking-wide hover:opacity-90 text-center"
             >
               Join the Book Club
-            </Link>
+            </a>
           </div>
 
           <div className="p-6 sm:p-8 bg-white border border-beige flex flex-col">

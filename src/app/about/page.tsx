@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BOOK_CLUB_JOIN_FORM_URL } from '../../lib/book-club'
 
 const values = [
   { label: 'Integrity', icon: '◆' },
@@ -138,12 +139,14 @@ export default function AboutPage() {
             >
               Browse Books
             </Link>
-            <Link
-              href="/club"
+            <a
+              href={BOOK_CLUB_JOIN_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="px-8 py-4 border border-charcoal/20 text-charcoal font-bold uppercase tracking-widest text-sm hover:border-charcoal transition-colors"
             >
               Join Book Club
-            </Link>
+            </a>
           </div>
         </div>
       </div>

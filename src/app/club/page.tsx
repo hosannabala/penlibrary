@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { getClubMeetings, addClubMember, rsvpMeeting, hasUserRSVP } from '../../lib/db'
+import { getClubMeetings, rsvpMeeting, hasUserRSVP } from '../../lib/db'
+import { BOOK_CLUB_JOIN_FORM_URL } from '../../lib/book-club'
 import type { ClubMeeting } from '../../lib/types'
 import { useAuth } from '../../context/AuthContext'
 import { useSiteSettings } from '../../context/SiteSettingsContext'
@@ -44,37 +45,21 @@ const MEETING_TYPE_LABELS: Record<string, string> = {
 export default function ClubPage() {
   const [meetings, setMeetings] = useState<ClubMeeting[]>([])
   const [loading, setLoading] = useState(true)
-  const [joinEmail, setJoinEmail] = useState('')
-  const [joining, setJoining] = useState(false)
-  const [joined, setJoined] = useState(false)
   const [rsvping, setRsvping] = useState<string | null>(null)
   const [rsvpedIds, setRsvpedIds] = useState<Record<string, boolean>>({})
   const { user } = useAuth()
-  const { whatsapp_community_url, email } = useSiteSettings()
+  const { phone, email } = useSiteSettings()
+  const phoneDigits = (phone || '').replace(/\D/g, '')
+  const whatsappHref =
+    phoneDigits.length >= 10 && phoneDigits !== '2348000000000'
+      ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent('Hello Pen Library, I want to join the Book Club.')}`
+      : null
 
   useEffect(() => {
     getClubMeetings()
       .then(data => { setMeetings(data); setLoading(false) })
       .catch(() => setLoading(false))
   }, [])
-
-  useEffect(() => {
-    if (user?.email) setJoinEmail(user.email)
-  }, [user])
-
-  async function handleJoin(e: React.FormEvent) {
-    e.preventDefault()
-    if (!joinEmail.trim()) return
-    setJoining(true)
-    try {
-      await addClubMember(joinEmail.trim(), user?.uid)
-      setJoined(true)
-    } catch {
-      // silently fail
-    } finally {
-      setJoining(false)
-    }
-  }
 
   async function handleRSVP(meetingId: string) {
     if (!user?.uid) return
@@ -167,7 +152,7 @@ export default function ClubPage() {
           Read. Discuss. Grow together. Join for book discussions, recommendations and
           community events.
         </p>
-        <a href="#join" className="mt-7 inline-block rounded-none px-7 py-3.5 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90" style={{ backgroundColor: '#F07A22' }}>
+        <a href={BOOK_CLUB_JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" className="mt-7 inline-block rounded-none px-7 py-3.5 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90" style={{ backgroundColor: '#F07A22' }}>
           Join the Book Club
         </a>
       </div>
@@ -184,42 +169,34 @@ export default function ClubPage() {
         ))}
       </div>
 
-      {/* Join form */}
+      {/* Join the club */}
       <div id="join" className="mb-14 max-w-2xl border border-[#EBEBEB] p-6 text-left sm:p-8">
         <h2 className="text-sm font-bold uppercase tracking-widest text-charcoal mb-1">Join the Book Club</h2>
-        <p className="text-sm text-charcoal/50 mb-6">Get updates on monthly reads, events and discussions.</p>
-        {joined ? (
-          <p className="text-green-700 font-semibold text-sm">You&apos;re on the list — watch your inbox.</p>
-        ) : (
-          <form onSubmit={handleJoin} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <input
-              type="email"
-              value={joinEmail}
-              onChange={e => setJoinEmail(e.target.value)}
-              placeholder="Your email address"
-              aria-label="Email address"
-              className="min-w-0 flex-1 rounded-none border border-[#EBEBEB] px-4 py-3 text-sm transition-colors focus:border-charcoal/40 focus:outline-none"
-              required
-            />
-            <button
-              type="submit"
-              disabled={joining}
-              className="shrink-0 rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90 disabled:opacity-50" aria-busy={joining}
-              style={{ backgroundColor: '#F07A22' }}
-            >
-              {joining ? 'Joining…' : 'Join via Email'}
-            </button>
+        <p className="text-sm text-charcoal/50 mb-6">
+          Fill in the short form and we will add you to the club for monthly reads, events and discussions.
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <a
+            href={BOOK_CLUB_JOIN_FORM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-none px-6 py-3 text-center text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: '#F07A22' }}
+          >
+            Join via Google Form
+          </a>
+          {whatsappHref && (
             <a
-              href={whatsapp_community_url || 'https://wa.me/'}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 rounded-none px-6 py-3 text-center text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
-              style={{ backgroundColor: '#25D366' }}
+              className="rounded-none border px-6 py-3 text-center text-[11px] font-bold uppercase tracking-widest transition-colors hover:bg-[#E9F5DB]"
+              style={{ borderColor: '#25D366', color: '#128C4B' }}
             >
-              Join WhatsApp
+              Chat on WhatsApp
             </a>
-          </form>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Next event + schedule */}
@@ -234,12 +211,9 @@ export default function ClubPage() {
         ) : !nextMeeting ? (
           <div className="border border-dashed border-[#EBEBEB] p-8 text-left sm:p-10">
             <h3 className="mb-2 font-bold text-charcoal">No upcoming meetings scheduled</h3>
-            <p className="mb-6 max-w-md text-sm leading-relaxed text-charcoal/55">
-              Join the Book Club and we will email you when the next discussion or event is announced.
+            <p className="max-w-md text-sm leading-relaxed text-charcoal/55">
+              Join the Book Club above and we will let you know when the next discussion or event is announced.
             </p>
-            <a href="#join" className="inline-block rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90" style={{ backgroundColor: '#F07A22' }}>
-              Join the Book Club
-            </a>
           </div>
         ) : (
           <>
@@ -260,7 +234,7 @@ export default function ClubPage() {
                 </p>
               )}
               <div className="flex flex-wrap gap-3">
-                <a href="#join" className="rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90" style={{ backgroundColor: '#F07A22' }}>
+                <a href={BOOK_CLUB_JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" className="rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90" style={{ backgroundColor: '#F07A22' }}>
                   Join the Book Club
                 </a>
                 {(nextMeeting.location ?? '').startsWith('http') && (
@@ -295,12 +269,9 @@ export default function ClubPage() {
             <h3 className="mb-5 mt-12 text-left text-base font-bold uppercase tracking-[0.12em] text-charcoal">Past Meetings</h3>
             {past.length === 0 ? (
               <div className="border border-dashed border-[#EBEBEB] p-8 text-left">
-                <p className="mb-5 text-sm leading-relaxed text-charcoal/55">
-                  No past meetings to show yet. Join the club to be part of the next one.
+                <p className="text-sm leading-relaxed text-charcoal/55">
+                  No past meetings to show yet. Join the club above to be part of the next one.
                 </p>
-                <a href="#join" className="inline-block rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90" style={{ backgroundColor: '#1E3777' }}>
-                  Join the Book Club
-                </a>
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
