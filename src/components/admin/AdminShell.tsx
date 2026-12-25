@@ -252,17 +252,9 @@ export default function AdminShell({
             <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-none border border-[#3b528c] text-white transition-colors hover:bg-white/10 lg:hidden">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
-            {/* Sample top bar: compact white logo tile showing the mark only,
-                so the title never has to truncate on a phone. */}
-            <div className="flex h-11 w-16 shrink-0 items-center overflow-hidden rounded-none bg-white sm:w-auto sm:px-2">
-              <Image src="/logo.png" alt="Pen Library Services" width={120} height={46} className="h-9 w-[104px] max-w-none shrink-0 object-contain object-left sm:w-auto" priority />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="whitespace-nowrap text-[17px] font-bold leading-tight text-white sm:text-lg">Pen Library</p>
-              {/* Email lives in the drawer/sidebar only; showing it here
-                  crowded the bar and ran under View shop on mobile. */}
-              <p className="whitespace-nowrap text-[13px] leading-tight text-white/60 sm:text-sm">Store admin</p>
-            </div>
+            {/* Logo and store name live in the sidebar/drawer only. The top
+                bar stays calm: menu, Admin, View shop. */}
+            <p className="min-w-0 flex-1 whitespace-nowrap text-lg font-bold leading-tight text-white">Admin</p>
             {lastUpdated ? <span className="hidden shrink-0 text-xs text-white/50 xl:block" aria-live="polite">Updated {lastUpdated.toLocaleTimeString('en-GB')}</span> : null}
             <button type="button" onClick={onRefresh} disabled={loading} aria-label="Refresh" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-none border border-[#3b528c] text-white/80 transition-colors hover:bg-white/10 disabled:opacity-50 md:inline-flex">
               <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" /></svg>
