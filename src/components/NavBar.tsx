@@ -96,7 +96,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
       {/* Top info bar — slim, navy */}
       {(settings.announcement_bar || settings.email || settings.phone || settings.instagram_url) && (
       <div
-        className="hidden md:flex w-full text-[11px] py-2 px-6 items-center justify-between"
+        className="hidden w-full items-center justify-between px-6 py-2 text-[11px] md:flex"
         style={{ backgroundColor: '#1E3777' }}
       >
         <span className="text-white/55 tracking-wide">
@@ -131,10 +131,17 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
       </div>
       )}
 
+      {/* Announcement — mobile */}
+      {settings.announcement_bar && (
+        <div className="bg-navy px-4 py-2 text-center text-[11px] leading-relaxed text-white/70 md:hidden">
+          {settings.announcement_bar}
+        </div>
+      )}
+
       {/* Sticky header */}
       <header
-        className={`sticky top-0 z-50 bg-white transition-shadow duration-200 ${
-          scrolled ? 'shadow-[0_2px_20px_rgba(0,0,0,0.09)]' : 'border-b border-[#EBEBEB]'
+        className={`sticky top-0 z-50 bg-cream/95 backdrop-blur transition-shadow duration-200 ${
+          scrolled ? 'shadow-[0_2px_20px_rgba(30,55,119,0.10)]' : 'border-b border-beige'
         }`}
       >
         {/* Logo · Search · Actions */}
@@ -147,7 +154,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
               alt="Pen Library Services"
               width={120}
               height={46}
-              className="object-contain h-10 w-auto"
+              className="h-11 w-auto object-contain"
               priority
             />
           </Link>
@@ -282,7 +289,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
         </div>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center justify-center border-t border-[#EBEBEB]">
+        <nav className="hidden items-center justify-center border-t border-beige md:flex">
           {NAV_LINKS.slice(0, 1).map(l => (
             <Link
               key={l.href}
@@ -319,7 +326,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-[#EBEBEB] bg-white">
+          <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-beige bg-cream md:hidden">
             <div className="px-4 pt-4 pb-3">
               <form
                 onSubmit={handleSearch}

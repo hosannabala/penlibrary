@@ -21,7 +21,7 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto w-full max-w-3xl py-16 text-center sm:px-6">
-        <h2 className="text-2xl font-bold text-charcoal">Your cart is empty</h2>
+        <h2 className="font-display text-3xl font-bold text-navy">Your cart is empty</h2>
         <p className="mt-2 text-charcoal/60">Looks like you haven&apos;t added any books yet.</p>
         <Link
           href="/catalog"
@@ -40,7 +40,7 @@ export default function CartPage() {
   return (
     <div className="mx-auto w-full max-w-5xl py-6 sm:py-8">
       {/* Steps */}
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wider" aria-label="Checkout steps">
+      <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wider sm:justify-start" aria-label="Checkout steps">
         <li className="text-terracotta" aria-current="step">Cart</li>
         <li aria-hidden="true" className="text-charcoal/30">›</li>
         <li className="text-charcoal/40">Checkout</li>
@@ -48,7 +48,7 @@ export default function CartPage() {
         <li className="text-charcoal/40">Complete</li>
       </ol>
 
-      <h1 className="mt-3 text-left text-xl font-bold text-charcoal">
+      <h1 className="font-display mt-4 text-center text-3xl font-bold text-navy sm:text-left">
         Your cart <span className="text-sm font-semibold text-charcoal/50">({items.reduce((n, i) => n + i.quantity, 0)} {items.reduce((n, i) => n + i.quantity, 0) === 1 ? 'book' : 'books'})</span>
       </h1>
 
@@ -59,7 +59,7 @@ export default function CartPage() {
             const price = effectivePrice(item.book)
             const isSale = price < item.book.price
             return (
-              <article key={item.book.id} className="rounded-none border border-beige p-4">
+              <article key={item.book.id} className="border border-beige bg-white p-4 sm:p-5">
                 <div className="flex gap-4">
                   {item.book.coverUrl ? (
                     <Link href={`/catalog/${item.book.id}` as any} className="shrink-0" aria-label={item.book.title}>
@@ -145,8 +145,8 @@ export default function CartPage() {
         </div>
 
         {/* Totals, directly below the items on phones */}
-        <div className="rounded-none border border-beige p-5 lg:sticky lg:top-24">
-          <h2 className="text-left text-base font-bold uppercase tracking-widest text-charcoal">Cart totals</h2>
+        <div className="border border-beige bg-white p-5 sm:p-6 lg:sticky lg:top-24">
+          <h2 className="text-center text-sm font-bold uppercase tracking-[0.18em] text-navy sm:text-left">Cart totals</h2>
 
           <div className="mt-4 rounded-none bg-sage/60 p-3">
             {freeDelivery ? (
@@ -192,6 +192,9 @@ export default function CartPage() {
             Proceed to checkout
           </button>
           <p className="mt-3 text-center text-xs text-charcoal/40">Secured by Paystack · Encrypted checkout</p>
+          <p className="mt-2 text-center text-xs leading-relaxed text-charcoal/50">
+            Sending these as a gift? You can add a message and wrapping at checkout.
+          </p>
         </div>
       </div>
     </div>

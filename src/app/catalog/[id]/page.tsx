@@ -161,14 +161,14 @@ export default function ProductPage({ params }: Props) {
     : null
 
   return (
-    <div className="py-8 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl py-8 sm:py-12">
       <Link href="/catalog" className="inline-flex items-center gap-1 text-sm text-charcoal/50 hover:text-terracotta transition-colors mb-8">
         ← Back to Catalogue
       </Link>
 
       <div className="grid md:grid-cols-2 gap-8 md:gap-16">
         {/* Cover */}
-        <div className="aspect-[2/3] bg-beige overflow-hidden relative shadow-soft max-w-[280px] sm:max-w-sm mx-auto w-full self-start">
+        <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] self-start overflow-hidden border border-beige bg-white shadow-lift sm:max-w-sm">
           {book.coverUrl ? (
             <Image src={book.coverUrl} alt={book.title} fill className="object-cover" priority sizes="(max-width: 768px) 280px, 400px" />
           ) : (
@@ -194,14 +194,14 @@ export default function ProductPage({ params }: Props) {
         </div>
 
         {/* Info */}
-        <div className="flex flex-col min-w-0">
+        <div className="flex min-w-0 flex-col text-center md:text-left">
           {book.category && (
             <div className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta mb-2 break-words">{book.category}</div>
           )}
-          <h1 className="text-2xl md:text-4xl font-bold text-charcoal leading-tight mb-2 break-words">{book.title}</h1>
+          <h1 className="font-display mb-2 break-words text-3xl font-bold leading-tight text-navy md:text-[2.75rem]">{book.title}</h1>
           <p className="text-base md:text-lg text-charcoal/60 mb-5 break-words">by {book.author}</p>
 
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+          <div className="mb-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 md:justify-start">
             <span className="text-3xl font-bold text-terracotta">{naira(price)}</span>
             {isSale && (
               <>
@@ -223,7 +223,7 @@ export default function ProductPage({ params }: Props) {
 
           {/* Quantity + Add to cart */}
           {!outOfStock ? (
-            <div className="flex flex-wrap gap-3 mb-4">
+            <div className="mb-4 flex flex-wrap justify-center gap-3 md:justify-start">
               <div className="flex items-center border border-charcoal/15 overflow-hidden shrink-0">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -251,7 +251,7 @@ export default function ProductPage({ params }: Props) {
               </button>
             </div>
           ) : (
-            <div className="flex flex-wrap gap-3 mb-4">
+            <div className="mb-4 flex flex-wrap justify-center gap-3 md:justify-start">
               <span className="flex-1 min-w-[170px] py-3 px-6 bg-charcoal/5 text-charcoal/50 text-center font-semibold text-sm">
                 Out of Stock
               </span>
@@ -273,7 +273,7 @@ export default function ProductPage({ params }: Props) {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-8">
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 md:justify-start">
             <button onClick={handleWishlist} disabled={wishlistLoading}
               className={`flex items-center gap-2 text-sm font-medium transition-colors min-h-[44px] ${
                 isWishlisted ? 'text-terracotta' : 'text-charcoal/50 hover:text-terracotta'
@@ -314,6 +314,9 @@ export default function ProductPage({ params }: Props) {
                 <dd className="font-semibold text-green-700">Free</dd>
               </div>
             </dl>
+            <p className="mt-3 border-t border-beige pt-3 text-sm text-charcoal/60">
+              Sending it as a gift? Add a message and wrapping at checkout — we hide the price.
+            </p>
           </div>
 
           {/* Trust row */}
@@ -343,8 +346,8 @@ export default function ProductPage({ params }: Props) {
       </div>
 
       {/* Description */}
-      <section className="mt-12 pt-8 border-t border-beige max-w-3xl">
-        <h2 className="text-lg font-bold uppercase tracking-[0.12em] text-charcoal mb-4">About this book</h2>
+      <section className="mx-auto mt-14 max-w-3xl border-t border-beige pt-10 text-center md:mx-0 md:text-left">
+        <h2 className="font-display mb-4 text-2xl font-bold text-navy">About this book</h2>
         {description ? (
           <p className="text-charcoal/70 leading-relaxed text-sm sm:text-base whitespace-pre-line break-words">{description}</p>
         ) : (
@@ -362,7 +365,7 @@ export default function ProductPage({ params }: Props) {
       {/* Details */}
       {details.length > 0 && (
         <section className="mt-10 max-w-3xl">
-          <h2 className="text-lg font-bold uppercase tracking-[0.12em] text-charcoal mb-4">Book details</h2>
+          <h2 className="font-display mb-4 text-center text-2xl font-bold text-navy md:text-left">Book details</h2>
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-beige border border-beige">
             {details.map(row => (
               <div key={row.label} className="bg-white px-4 py-3 min-w-0">
@@ -378,7 +381,7 @@ export default function ProductPage({ params }: Props) {
       {related.length > 0 && (
         <section className="mt-14">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
-            <h2 className="text-lg font-bold uppercase tracking-[0.12em] text-charcoal">More in {book.category}</h2>
+            <h2 className="font-display text-2xl font-bold text-navy">More in {book.category}</h2>
             <Link
               href={`/catalog?category=${encodeURIComponent(book.category)}`}
               className="text-sm font-semibold text-terracotta hover:underline"
@@ -386,7 +389,7 @@ export default function ProductPage({ params }: Props) {
               View all →
             </Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 sm:gap-x-5 gap-y-8">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4">
             {related.map(b => (
               <ProductCard key={b.id} book={b} />
             ))}

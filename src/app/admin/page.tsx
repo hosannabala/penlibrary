@@ -237,6 +237,7 @@ export default function AdminPage() {
   const [userSearch, setUserSearch] = useState('')
 
   const [showReportMenu, setShowReportMenu] = useState(false)
+  const [salesRange, setSalesRange] = useState<7 | 30>(7)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const fetchingRef = useRef(false)
   const knownOrderCountRef = useRef<number | null>(null)
@@ -742,25 +743,29 @@ export default function AdminPage() {
   const pendingRequests = requests.filter(r => r.status === 'pending').length
   const draftCount = books.filter(b => b.status === 'draft').length
 
+  // Paid revenue by calendar day over the last 7 or 30 days. Days with no
+  // paid sales stay in the chart at zero so quiet days are visible.
   const salesByDay = (() => {
-    const daily = new Map<string, { label: string; total: number; sort: number }>()
+    const dayKey = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const totals = new Map<string, number>()
     for (const order of paidOrders) {
       if (!order.createdAt) continue
-      const date = new Date(order.createdAt)
-      const key = date.toISOString().slice(0, 10)
-      const entry = daily.get(key) ?? {
-        label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        total: 0,
-        sort: date.getTime(),
-      }
-      entry.total += order.total
-      daily.set(key, entry)
+      const key = dayKey(new Date(order.createdAt))
+      totals.set(key, (totals.get(key) ?? 0) + order.total)
     }
-    return Array.from(daily.values())
-      .sort((a, b) => a.sort - b.sort)
-      .slice(-7)
-      .map(({ label, total }) => ({ date: label, total }))
+    const days: { date: string; total: number }[] = []
+    for (let i = salesRange - 1; i >= 0; i--) {
+      const day = new Date()
+      day.setDate(day.getDate() - i)
+      days.push({
+        date: day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        total: totals.get(dayKey(day)) ?? 0,
+      })
+    }
+    return days
   })()
+  const salesInRange = salesByDay.reduce((acc, d) => acc + d.total, 0)
 
   const topSelling = (() => {
     const stats = new Map<string, { title: string; sold: number; stock: number }>()
@@ -1112,14 +1117,33 @@ export default function AdminPage() {
           </section>
 
           <section className={`${cardCls} p-4 sm:p-6`}>
-            <h3 className="text-base font-bold text-charcoal">Paid sales, last 7 days with sales</h3>
-            <p className="mt-1 text-sm text-charcoal/55">
-              Only paid orders count. Pending and cancelled orders are left out.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-charcoal">Paid sales, last {salesRange} days</h3>
+                <p className="mt-1 text-sm text-charcoal/55">
+                  Only paid orders count. Pending and cancelled orders are left out.
+                </p>
+              </div>
+              <div className="flex border border-beige" role="group" aria-label="Sales chart range">
+                {([7, 30] as const).map(range => (
+                  <button
+                    key={range}
+                    type="button"
+                    aria-pressed={salesRange === range}
+                    onClick={() => setSalesRange(range)}
+                    className={`min-h-[44px] px-4 text-sm font-bold transition-colors ${
+                      salesRange === range ? 'bg-navy text-white' : 'bg-white text-charcoal/60 hover:text-navy'
+                    }`}
+                  >
+                    {range} days
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-4 h-64">
-              {salesByDay.length === 0 ? (
+              {salesInRange === 0 ? (
                 <div className="flex h-full items-center justify-center rounded-none border border-dashed border-charcoal/20 px-4 text-center text-sm text-charcoal/50">
-                  No paid orders yet. The chart appears once sales come in.
+                  No paid sales yet
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
@@ -1138,7 +1162,7 @@ export default function AdminPage() {
                       contentStyle={{ borderRadius: 0, border: '1px solid #EBEBEB' }}
                       formatter={(v: any) => [formatNaira(Number(v)), 'Paid sales']}
                     />
-                    <Bar dataKey="total" fill="#F07A22" radius={[4, 4, 0, 0]} barSize={36} />
+                    <Bar dataKey="total" fill="#F07A22" radius={[4, 4, 0, 0]} barSize={salesRange === 30 ? 14 : 36} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -1222,6 +1246,9 @@ export default function AdminPage() {
                         </span>
                         <Badge tone={statusTone[order.status] ?? 'neutral'}>{order.status}</Badge>
                         {order.paymentStatus === 'paid' && <Badge tone="green">Paid</Badge>}
+                        {(order.isGift || order.courierName?.includes('GIFT for ')) && (
+                          <Badge tone="purple">Gift — hide price</Badge>
+                        )}
                         {order.stockDecrementFailed && <Badge tone="red">Stock issue</Badge>}
                       </div>
                       <p className="mt-1 text-xs text-charcoal/50">
@@ -1247,7 +1274,11 @@ export default function AdminPage() {
                     </div>
                     <div className="rounded-none border border-beige bg-offwhite p-3 text-sm">
                       <p className="font-semibold text-charcoal">
-                        {order.deliveryMethod === 'pickup' ? 'Pickup' : 'Delivery'}
+                        {order.deliveryMethod === 'pickup'
+                          ? 'Pickup'
+                          : order.isGift
+                            ? `Deliver to receiver${order.giftReceiverName ? ` — ${order.giftReceiverName}` : ''}`
+                            : 'Delivery'}
                       </p>
                       <p className="mt-1 break-words text-charcoal/60">
                         {order.address || order.shippingAddress || 'At store'}
@@ -1259,6 +1290,42 @@ export default function AdminPage() {
                       )}
                     </div>
                   </div>
+
+                  {(order.isGift || order.courierName?.includes('GIFT for ')) && (
+                    <div className="mt-3 border border-[#1E3777]/25 bg-[#1E3777]/5 p-3 text-sm sm:p-4">
+                      <p className="font-bold text-navy">Gift order</p>
+                      {order.isGift ? (
+                        <>
+                          <p className="mt-1 break-words">
+                            Receiver: <span className="font-semibold">{order.giftReceiverName || 'Name not given'}</span>
+                            {order.giftReceiverPhone ? <> · {order.giftReceiverPhone}</> : null}
+                          </p>
+                          {order.giftMessage && (
+                            <p className="mt-1 break-words text-charcoal/70">
+                              Message: “{order.giftMessage}”
+                            </p>
+                          )}
+                          <p className="mt-1 text-charcoal/70">
+                            Wrapping: {order.giftWrapping
+                              ? `Yes${(order.giftWrappingFee ?? 0) > 0 ? ` (${formatNaira(order.giftWrappingFee ?? 0)} paid)` : ' (free)'}`
+                              : 'No'}
+                          </p>
+                          <ul className="mt-3 space-y-1.5 text-charcoal/75">
+                            <li>☐ Hide the price — no receipt with prices in the parcel</li>
+                            {order.giftWrapping && <li>☐ Wrap the books</li>}
+                            {order.giftMessage && <li>☐ Include the gift message</li>}
+                            <li>
+                              ☐ {order.deliveryMethod === 'pickup'
+                                ? 'Keep ready for pickup as a gift'
+                                : `Deliver to ${order.giftReceiverName || 'the receiver'} at the address above`}
+                            </li>
+                          </ul>
+                        </>
+                      ) : (
+                        <p className="mt-1 break-words text-charcoal/75">{order.courierName}</p>
+                      )}
+                    </div>
+                  )}
 
                   <ul className="mt-4 divide-y divide-beige rounded-none border border-beige">
                     {order.items.map((item, i) => (
@@ -1825,6 +1892,20 @@ export default function AdminPage() {
               </Field>
             </section>
 
+
+            <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
+              <h3 className="text-base font-bold text-charcoal">Gift orders</h3>
+              <p className="text-sm text-charcoal/60">
+                Customers can send books as a gift at checkout, with a message for the receiver.
+                We hide the price on gift orders. The wrapping fee below is added to the total
+                only when the customer asks for wrapping.
+              </p>
+              <Field label="Gift wrapping fee (₦)" hint="Set 0 for free wrapping.">
+                <input type="number" min={0} inputMode="numeric" value={siteSettings.gift_wrapping_fee}
+                  onChange={e => setSiteSettings(s => ({ ...s, gift_wrapping_fee: e.target.value.replace(/\D/g, '') }))}
+                  placeholder="0" className={inputCls} />
+              </Field>
+            </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
               <h3 className="text-base font-bold text-charcoal">Stock warnings and display</h3>

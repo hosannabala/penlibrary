@@ -11,6 +11,9 @@ import {
   priceOrderFromCatalog,
   computeTotals,
   parseDeliveryConfig,
+  parseGiftWrappingFee,
+  giftWrappingFeeFor,
+  normalizeGiftDetails,
   FREE_DELIVERY_THRESHOLD,
   FLAT_DELIVERY_FEE,
 } from '../src/lib/pricing.ts'
@@ -120,7 +123,7 @@ test('computeTotals matches priceOrderFromCatalog maths', () => {
     [{ price: 10000, salePrice: 8000, quantity: 2 }, { price: 6000, quantity: 1 }],
     'delivery',
   )
-  assert.deepEqual(t, { subtotal: 22000, shippingFee: 0, total: 22000, freeDelivery: true })
+  assert.deepEqual(t, { subtotal: 22000, shippingFee: 0, giftWrappingFee: 0, total: 22000, freeDelivery: true })
 })
 
 test('manual delivery: zone fees + threshold from settings, defaults when missing', () => {
@@ -139,4 +142,63 @@ test('manual delivery: zone fees + threshold from settings, defaults when missin
   const priced = priceOrderFromCatalog([{ bookId: 'b', quantity: 1 }], catalog, 'delivery', 'nationwide', cfg)
   assert.equal(priced.shippingFee, 4000)
   assert.equal(priced.total, 10000)
+})
+
+test('gift wrapping: fee from settings, only for a wrapped gift, in the total', () => {
+  assert.equal(parseGiftWrappingFee(null), 0)
+  assert.equal(parseGiftWrappingFee({}), 0)
+  assert.equal(parseGiftWrappingFee({ gift_wrapping_fee: '1500' }), 1500)
+  assert.equal(parseGiftWrappingFee({ gift_wrapping_fee: 'junk' }), 0)
+  assert.equal(giftWrappingFeeFor({ isGift: true, giftWrapping: true }, 1500), 1500)
+  assert.equal(giftWrappingFeeFor({ isGift: true, giftWrapping: false }, 1500), 0)
+  assert.equal(giftWrappingFeeFor({ isGift: false, giftWrapping: true }, 1500), 0)
+  assert.equal(giftWrappingFeeFor(undefined, 1500), 0)
+
+  const priced = priceOrderFromCatalog(
+    [{ bookId: 'b', quantity: 1 }],
+    catalog,
+    'pickup',
+    'port_harcourt',
+    parseDeliveryConfig(null),
+    { isGift: true, giftWrapping: true, wrappingFee: 1500 },
+  )
+  assert.equal(priced.subtotal, 6000)
+  assert.equal(priced.giftWrappingFee, 1500)
+  assert.equal(priced.total, 7500)
+
+  // Client cannot invent a fee: no server wrappingFee means no charge.
+  const noFee = priceOrderFromCatalog(
+    [{ bookId: 'b', quantity: 1 }], catalog, 'pickup', 'port_harcourt',
+    parseDeliveryConfig(null), { isGift: true, giftWrapping: true },
+  )
+  assert.equal(noFee.giftWrappingFee, 0)
+  assert.equal(noFee.total, 6000)
+})
+
+test('normalizeGiftDetails: receiver required for gifts, ignored otherwise', () => {
+  assert.deepEqual(normalizeGiftDetails({ isGift: false, giftReceiverName: 'Ada' }), {
+    isGift: false, receiverName: '', receiverPhone: '', message: '', giftWrapping: false,
+  })
+  assert.deepEqual(
+    normalizeGiftDetails({
+      isGift: true,
+      giftReceiverName: '  Ada Lovelace ',
+      giftReceiverPhone: '+234 800 000 0000',
+      giftMessage: ' Happy birthday ',
+      giftWrapping: true,
+      giftWrappingFee: 1,
+    }),
+    {
+      isGift: true,
+      receiverName: 'Ada Lovelace',
+      receiverPhone: '+234 800 000 0000',
+      message: 'Happy birthday',
+      giftWrapping: true,
+    },
+  )
+  assert.throws(() => normalizeGiftDetails({ isGift: true, giftReceiverPhone: '08030000000' }), /receiving this gift/)
+  assert.throws(
+    () => normalizeGiftDetails({ isGift: true, giftReceiverName: 'Ada', giftReceiverPhone: '12' }),
+    /valid phone number/,
+  )
 })

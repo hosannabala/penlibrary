@@ -9,6 +9,7 @@ type OrderEmailData = {
   total: number
   deliveryMethod: 'delivery' | 'pickup'
   shippingAddress?: string
+  gift?: { receiverName?: string | null; wrapping?: boolean } | null
 }
 
 function escapeHtml(value: string): string {
@@ -76,6 +77,12 @@ function buildOrderEmailHtml(data: OrderEmailData): string {
           ? 'Free pickup — Okuru-Ama, Port Harcourt, Rivers State'
           : data.shippingAddress ?? 'Address on file'}
       </div>
+
+      ${data.gift ? `<div style="background:#f9f9f9;padding:14px 18px;margin-bottom:24px;font-size:13px;color:#555">
+        <strong style="color:#2E2E2E">Gift:</strong>
+        This order is a gift${data.gift.receiverName ? ` for ${escapeHtml(data.gift.receiverName)}` : ''}.
+        We will hide the price${data.gift.wrapping ? ' and wrap the books' : ''}.
+      </div>` : ''}
 
       <p style="font-size:13px;color:#888;line-height:1.6">
         Keep your order reference safe. You can track your order at any time by visiting your account dashboard.

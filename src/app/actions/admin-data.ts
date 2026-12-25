@@ -22,6 +22,14 @@ function mapOrder(r: any): Order {
     stockDecrementFailed: r.stock_decrement_failed ?? false,
     stockDecrementNote: r.stock_decrement_note ?? undefined,
     address: r.address,
+    shippingFee: r.shipping_fee != null ? Number(r.shipping_fee) : undefined,
+    courierName: r.courier_name ?? undefined,
+    isGift: r.is_gift ?? false,
+    giftReceiverName: r.gift_receiver_name ?? undefined,
+    giftReceiverPhone: r.gift_receiver_phone ?? undefined,
+    giftMessage: r.gift_message ?? undefined,
+    giftWrapping: r.gift_wrapping ?? false,
+    giftWrappingFee: r.gift_wrapping_fee != null ? Number(r.gift_wrapping_fee) : undefined,
     createdAt: r.created_at,
   }
 }

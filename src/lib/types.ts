@@ -71,6 +71,14 @@ export type Order = {
   deliveryMethod?: 'delivery' | 'pickup'
   stockDecrementFailed?: boolean
   stockDecrementNote?: string
+  shippingFee?: number
+  courierName?: string
+  isGift?: boolean
+  giftReceiverName?: string
+  giftReceiverPhone?: string
+  giftMessage?: string
+  giftWrapping?: boolean
+  giftWrappingFee?: number
 }
 
 export type Category = {
