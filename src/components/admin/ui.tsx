@@ -12,18 +12,18 @@ import { useEffect, type ReactNode, type SelectHTMLAttributes } from 'react'
 export const btnPrimary =
   'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none bg-terracotta px-5 text-sm font-bold text-white transition-colors hover:bg-terracotta/90 disabled:cursor-not-allowed disabled:opacity-50'
 export const btnSecondary =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none border border-charcoal/20 bg-white px-5 text-sm font-semibold text-charcoal transition-colors hover:bg-offwhite disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none border border-[#3b528c] bg-transparent px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
 export const btnQuiet =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-[#b9c6e4] transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
 export const btnDangerQuiet =
   'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50'
 
 export const inputCls =
-  'min-h-[44px] w-full rounded-none border border-charcoal/20 bg-white px-3 text-sm text-charcoal placeholder:text-charcoal/35 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/25'
+  'min-h-[44px] w-full rounded-none border border-[#2a3d6e] bg-[#101c3a] px-3 text-sm text-white placeholder:text-[#7e90b8] focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/25'
 export const textareaCls = `${inputCls} py-3 leading-relaxed`
-export const labelCls = 'mb-1.5 block text-sm font-semibold text-charcoal'
-export const hintCls = 'mt-1.5 text-xs leading-relaxed text-charcoal/50'
-export const cardCls = 'rounded-none border border-beige bg-white shadow-sm'
+export const labelCls = 'mb-1.5 block text-sm font-semibold text-white'
+export const hintCls = 'mt-1.5 text-xs leading-relaxed text-[#9fb0d4]'
+export const cardCls = 'rounded-xl border border-[#2a3d6e] bg-[#14224a]'
 
 export function Field({
   label,
@@ -82,8 +82,8 @@ export function SectionHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-xl font-bold text-charcoal">{title}</h2>
-        {subtitle ? <p className="mt-1 text-sm text-charcoal/55">{subtitle}</p> : null}
+        <h2 className="font-serif text-2xl font-bold text-white">{title}</h2>
+        {subtitle ? <p className="mt-1 text-sm text-[#9fb0d4]">{subtitle}</p> : null}
       </div>
       {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
     </div>
@@ -92,7 +92,7 @@ export function SectionHeader({
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-none border border-dashed border-charcoal/20 bg-white px-4 py-12 text-center text-sm text-charcoal/55">
+    <div className="rounded-xl border border-dashed border-[#2a3d6e] bg-[#14224a] px-4 py-12 text-center text-sm text-[#9fb0d4]">
       {children}
     </div>
   )
@@ -155,7 +155,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
       onClick={busy ? undefined : onClose}
       role="presentation"
     >
@@ -164,21 +164,21 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         onClick={e => e.stopPropagation()}
-        className={`flex max-h-[92dvh] w-full flex-col rounded-t-lg bg-white shadow-xl sm:rounded-none ${
+        className={`flex max-h-[92dvh] w-full flex-col rounded-t-xl bg-[#14224a] shadow-xl sm:rounded-xl ${
           wide ? 'sm:max-w-3xl' : 'sm:max-w-xl'
         }`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-beige px-4 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-[#2a3d6e] px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <h3 className="text-lg font-bold text-charcoal">{title}</h3>
-            {subtitle ? <p className="mt-0.5 text-sm text-charcoal/55">{subtitle}</p> : null}
+            <h3 className="font-serif text-xl font-bold text-white">{title}</h3>
+            {subtitle ? <p className="mt-0.5 text-sm text-[#9fb0d4]">{subtitle}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
             aria-label="Close"
-            className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-charcoal/50 transition-colors hover:bg-offwhite hover:text-charcoal"
+            className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-[#9fb0d4] transition-colors hover:bg-white/10 hover:text-white"
           >
             <svg
               viewBox="0 0 24 24"

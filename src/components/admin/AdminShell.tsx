@@ -119,7 +119,7 @@ function BrandBlock({ email }: { email: string }) {
     <div className="border-b border-white/10 px-6 py-5">
       {/* Real logo on a white tile: the artwork has a white background and
           navy text, so it must never sit directly on the navy sidebar. */}
-      <div className="inline-flex rounded-none bg-white px-2 py-1.5">
+      <div className="inline-flex rounded-lg bg-white px-2 py-1.5">
         <Image
           src="/logo.png"
           alt="Pen Library Services"
@@ -129,7 +129,8 @@ function BrandBlock({ email }: { email: string }) {
           priority
         />
       </div>
-      <p className="mt-3 text-sm font-semibold text-white">Admin</p>
+      <p className="mt-3 text-base font-bold text-white">Pen Library</p>
+      <p className="text-sm text-white/60">Store admin</p>
       {email ? (
         <p className="mt-1 truncate text-xs text-white/60" title={email}>
           {email}
@@ -180,9 +181,9 @@ export default function AdminShell({
   }
 
   return (
-    <div className="pl-admin-shell flex min-h-screen bg-offwhite text-charcoal">
+    <div className="pl-admin-shell flex min-h-screen bg-[#0d1730] text-white">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-navy lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-[#101c3a] lg:flex">
         <BrandBlock email={email} />
         <div className="flex-1">
           <NavList active={active} onNavigate={navigate} counts={counts} />
@@ -192,7 +193,7 @@ export default function AdminShell({
             href="/"
             className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/60 transition-colors hover:text-white"
           >
-            View store
+            View shop
           </a>
         </div>
       </aside>
@@ -206,7 +207,7 @@ export default function AdminShell({
             onClick={() => setDrawerOpen(false)}
             className="absolute inset-0 h-full w-full bg-navy/60"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-navy shadow-xl">
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#101c3a] shadow-xl">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <BrandBlock email={email} />
@@ -237,7 +238,7 @@ export default function AdminShell({
                 href="/"
                 className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/60 transition-colors hover:text-white"
               >
-                View store
+                View shop
               </a>
             </div>
           </div>
@@ -246,65 +247,23 @@ export default function AdminShell({
 
       {/* Main column: one container, one left and right edge for every section */}
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-40 border-b border-beige bg-white/95 backdrop-blur">
-          <div className="mx-auto flex min-h-[60px] w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-none text-charcoal transition-colors hover:bg-offwhite lg:hidden"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
+        <div className="sticky top-0 z-40 bg-[#1b2e63]">
+          <div className="mx-auto flex min-h-[72px] w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#3b528c] text-white transition-colors hover:bg-white/10 lg:hidden">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
-            {/* Brand only on phones; each section carries its own heading,
-                so the bar never repeats the section title. The logo's white
-                background blends with the white bar, no tile needed here. */}
-            <Image
-              src="/logo.png"
-              alt="Pen Library Services"
-              width={120}
-              height={46}
-              className="h-8 w-auto shrink-0 object-contain lg:hidden"
-              priority
-            />
-            <p className="min-w-0 flex-1 truncate text-base font-bold text-navy lg:hidden">
-              Admin
-            </p>
-            <span className="hidden flex-1 lg:block" />
-            {lastUpdated ? (
-              <span className="hidden shrink-0 text-xs text-charcoal/40 min-[420px]:block" aria-live="polite">
-                Updated {lastUpdated.toLocaleTimeString('en-GB')}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-none px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:opacity-50"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" />
-              </svg>
-              Refresh
+            <div className="shrink-0 rounded-lg bg-white px-2 py-1">
+              <Image src="/logo.png" alt="Pen Library Services" width={120} height={46} className="h-9 w-auto object-contain" priority />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-lg font-bold leading-tight text-white">Pen Library</p>
+              <p className="text-sm leading-tight text-white/60">Store admin{email ? ` · ${email}` : ''}</p>
+            </div>
+            {lastUpdated ? <span className="hidden shrink-0 text-xs text-white/50 xl:block" aria-live="polite">Updated {lastUpdated.toLocaleTimeString('en-GB')}</span> : null}
+            <button type="button" onClick={onRefresh} disabled={loading} aria-label="Refresh" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#3b528c] text-white/80 transition-colors hover:bg-white/10 disabled:opacity-50 sm:inline-flex">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" /></svg>
             </button>
+            <a href="/" className="inline-flex min-h-[48px] shrink-0 items-center rounded-xl border border-[#3b528c] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:px-6">View shop</a>
           </div>
         </div>
 

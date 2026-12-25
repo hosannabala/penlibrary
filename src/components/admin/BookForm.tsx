@@ -33,7 +33,7 @@ function MarginLine({ label, margin, base }: { label: string; margin: number; ba
   const pct = base > 0 ? Math.round((margin / base) * 100) : 0
   const negative = margin < 0
   return (
-    <p className={`text-sm ${negative ? 'font-semibold text-red-700' : 'text-charcoal/70'}`}>
+    <p className={`text-sm ${negative ? 'font-semibold text-red-700' : 'text-[#c3cfe8]'}`}>
       {label}:{' '}
       <span className="font-bold">
         {negative ? '-' : ''}
@@ -293,9 +293,9 @@ export default function BookForm({
       <div className="space-y-6">
         {/* Quick Add lookup (new books only) */}
         {!editing ? (
-          <section className="rounded-none border border-beige bg-offwhite p-4">
-            <h4 className="text-sm font-bold text-charcoal">Quick Add</h4>
-            <p className="mt-1 text-sm text-charcoal/55">
+          <section className="rounded-none border border-[#2a3d6e] bg-[#101c3a] p-4">
+            <h4 className="text-sm font-bold text-[#c3cfe8]">Quick Add</h4>
+            <p className="mt-1 text-sm text-[#c3cfe8]">
               Type the book title or ISBN and pick the match. Title, author, description, cover
               and category fill in for you.
             </p>
@@ -322,33 +322,33 @@ export default function BookForm({
                 {lookupBusy ? 'Searching...' : 'Search'}
               </button>
             </div>
-            {lookupMessage ? <p className="mt-3 text-sm text-charcoal/60">{lookupMessage}</p> : null}
+            {lookupMessage ? <p className="mt-3 text-sm text-[#c3cfe8]">{lookupMessage}</p> : null}
             {lookupResults && lookupResults.length > 0 ? (
-              <ul className="mt-3 divide-y divide-beige rounded-none border border-beige bg-white">
+              <ul className="mt-3 divide-y divide-[#2a3d6e] rounded-none border border-[#2a3d6e] bg-[#14224a]">
                 {lookupResults.map((result, i) => (
                   <li key={`${result.title}-${result.isbn ?? i}`}>
                     <button
                       type="button"
                       onClick={() => applyLookupResult(result)}
-                      className="flex min-h-[44px] w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-offwhite"
+                      className="flex min-h-[44px] w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#101c3a]"
                     >
                       {result.coverUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={result.coverUrl}
                           alt=""
-                          className="h-14 w-10 shrink-0 rounded-sm border border-beige object-cover"
+                          className="h-14 w-10 shrink-0 rounded-sm border border-[#2a3d6e] object-cover"
                         />
                       ) : (
-                        <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-xs text-charcoal/40">
+                        <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-[#24366b] text-xs text-[#c3cfe8]">
                           No cover
                         </span>
                       )}
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-charcoal">
+                        <span className="block truncate text-sm font-semibold text-[#c3cfe8]">
                           {result.title}
                         </span>
-                        <span className="block truncate text-sm text-charcoal/55">
+                        <span className="block truncate text-sm text-[#c3cfe8]">
                           {result.author || 'Unknown author'}
                           {result.isbn ? ` · ISBN ${result.isbn}` : ''}
                         </span>
@@ -496,7 +496,7 @@ export default function BookForm({
               className={`space-y-1 rounded-none border p-3 ${
                 effective - cost < 0
                   ? 'border-red-200 bg-red-50'
-                  : 'border-beige bg-offwhite'
+                  : 'border-[#2a3d6e] bg-[#101c3a]'
               }`}
             >
               <MarginLine label="Margin at selling price" margin={price - cost} base={price} />
@@ -584,17 +584,17 @@ export default function BookForm({
 
         {/* Cover */}
         <section className="space-y-3">
-          <p className="text-sm font-semibold text-charcoal">Cover photo</p>
+          <p className="text-sm font-semibold text-[#c3cfe8]">Cover photo</p>
           <div className="flex items-start gap-4">
             {form.coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={form.coverUrl}
                 alt="Cover preview"
-                className="h-32 w-24 shrink-0 rounded-none border border-beige object-cover"
+                className="h-32 w-24 shrink-0 rounded-none border border-[#2a3d6e] object-cover"
               />
             ) : (
-              <div className="flex h-32 w-24 shrink-0 items-center justify-center rounded-none border border-dashed border-charcoal/25 bg-offwhite px-2 text-center text-xs text-charcoal/45">
+              <div className="flex h-32 w-24 shrink-0 items-center justify-center rounded-none border border-dashed border-charcoal/25 bg-[#101c3a] px-2 text-center text-xs text-[#c3cfe8]">
                 No cover yet
               </div>
             )}
@@ -640,8 +640,8 @@ export default function BookForm({
 
         {/* Tags */}
         <section>
-          <p className="text-sm font-semibold text-charcoal">Homepage tags</p>
-          <div className="mt-2 divide-y divide-beige rounded-none border border-beige">
+          <p className="text-sm font-semibold text-[#c3cfe8]">Homepage tags</p>
+          <div className="mt-2 divide-y divide-[#2a3d6e] rounded-none border border-[#2a3d6e]">
             {(
               [
                 { key: 'featured', label: 'HOT', description: 'Shows in the Hot Picks section' },
@@ -660,8 +660,8 @@ export default function BookForm({
                   className="h-5 w-5 shrink-0 accent-terracotta"
                 />
                 <span>
-                  <span className="block text-sm font-semibold text-charcoal">{label}</span>
-                  <span className="block text-xs text-charcoal/50">{description}</span>
+                  <span className="block text-sm font-semibold text-[#c3cfe8]">{label}</span>
+                  <span className="block text-xs text-[#c3cfe8]">{description}</span>
                 </span>
               </label>
             ))}
@@ -670,7 +670,7 @@ export default function BookForm({
 
         {/* Status */}
         <section>
-          <p className="text-sm font-semibold text-charcoal">Status</p>
+          <p className="text-sm font-semibold text-[#c3cfe8]">Status</p>
           <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Book status">
             {(
               [
@@ -687,8 +687,8 @@ export default function BookForm({
                   aria-pressed={selected}
                   className={`min-h-[44px] rounded-none border px-3 py-2 text-left transition-colors ${
                     selected
-                      ? 'border-terracotta bg-terracotta/10 text-charcoal'
-                      : 'border-charcoal/20 bg-white text-charcoal/60 hover:bg-offwhite'
+                      ? 'border-terracotta bg-terracotta/10 text-[#c3cfe8]'
+                      : 'border-charcoal/20 bg-[#14224a] text-[#c3cfe8] hover:bg-[#101c3a]'
                   }`}
                 >
                   <span className="block text-sm font-bold">{option.label}</span>
@@ -709,7 +709,7 @@ export default function BookForm({
         ) : null}
 
         {/* Actions: one primary */}
-        <div className="sticky bottom-0 -mx-4 border-t border-beige bg-white px-4 pb-1 pt-3 sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-0 -mx-4 border-t border-[#2a3d6e] bg-[#14224a] px-4 pb-1 pt-3 sm:-mx-6 sm:px-6">
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
             <button type="button" onClick={onClose} disabled={saving} className={btnQuiet}>
               Cancel
@@ -732,7 +732,7 @@ export default function BookForm({
             </div>
           </div>
           {duplicate ? (
-            <p className="pt-2 text-center text-xs text-charcoal/50 sm:text-right">
+            <p className="pt-2 text-center text-xs text-[#c3cfe8] sm:text-right">
               Resolve the duplicate warning above to save.
             </p>
           ) : null}
