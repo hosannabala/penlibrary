@@ -183,15 +183,15 @@ export default function AdminShell({
   return (
     <div className="pl-admin-shell flex min-h-screen bg-[#f7f1e6] text-[#2e2e2e]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-[#16295c] lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-[#16295c] lg:flex">
         <BrandBlock email={email} />
-        <div className="flex-1">
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
           <NavList active={active} onNavigate={navigate} counts={counts} />
         </div>
-        <div className="border-t border-white/10 px-6 py-4">
+        <div className="shrink-0 border-t border-white/10 bg-[#16295c] px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
           <a
             href="/"
-            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/60 transition-colors hover:text-white"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-none border border-white/25 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
           >
             View shop
           </a>
@@ -207,8 +207,8 @@ export default function AdminShell({
             onClick={() => setDrawerOpen(false)}
             className="absolute inset-0 h-full w-full bg-navy/60"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#16295c] shadow-xl">
-            <div className="flex items-start justify-between">
+          <div className="absolute inset-y-0 left-0 flex h-dvh max-h-dvh w-72 max-w-[85vw] flex-col overflow-hidden bg-[#16295c] shadow-xl">
+            <div className="flex shrink-0 items-start justify-between">
               <div className="flex-1">
                 <BrandBlock email={email} />
               </div>
@@ -230,13 +230,13 @@ export default function AdminShell({
                 </svg>
               </button>
             </div>
-            <div className="flex-1">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8">
               <NavList active={active} onNavigate={navigate} counts={counts} />
             </div>
-            <div className="border-t border-white/10 px-6 py-4">
+            <div className="shrink-0 border-t border-white/10 bg-[#16295c] px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
               <a
                 href="/"
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/60 transition-colors hover:text-white"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-none border border-white/25 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
                 View shop
               </a>

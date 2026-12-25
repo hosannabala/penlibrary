@@ -975,26 +975,26 @@ export default function AdminPage() {
               <p className="text-center text-sm text-[#5a6478]">Loading your store numbers…</p>
             </div>
           ) : (<>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-none bg-[#1e3777] p-5 text-center sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9c6e4]">Paid revenue</p>
-              <p className="mt-3 whitespace-nowrap text-2xl font-extrabold text-white sm:text-3xl">{formatNaira(paidRevenue)}</p>
-              <p className="mt-2 text-sm text-[#b9c6e4]">{paidOrders.length ? `${paidOrders.length} paid order${paidOrders.length===1?'':'s'}` : 'No paid orders yet'}</p>
+          <div className="grid auto-rows-fr grid-cols-2 gap-4">
+            <div className="flex h-full flex-col rounded-none bg-[#1e3777] p-5 text-center sm:p-6">
+              <p className="flex min-h-8 items-start justify-center text-xs font-bold uppercase leading-4 tracking-[0.18em] text-[#b9c6e4]">Paid revenue</p>
+              <p className="mt-3 flex min-h-10 items-center justify-center leading-none whitespace-nowrap text-2xl font-extrabold text-white sm:text-3xl">{formatNaira(paidRevenue)}</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-[#b9c6e4]">{paidOrders.length ? `${paidOrders.length} paid order${paidOrders.length===1?'':'s'}` : 'No paid orders yet'}</p>
             </div>
-            <div className={`${cardCls} p-5 text-center sm:p-6`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5a6478]">If all stock sells</p>
-              <p className="mt-3 whitespace-nowrap text-[clamp(1.15rem,5vw,1.875rem)] font-extrabold text-[#1e3777]">{formatNaira(inventoryValue)}</p>
-              <p className="mt-2 text-sm text-[#5a6478]">Value of the books on the shelf</p>
+            <div className={`${cardCls} flex h-full flex-col p-5 text-center sm:p-6`}>
+              <p className="flex min-h-8 items-start justify-center text-xs font-bold uppercase leading-4 tracking-[0.18em] text-[#5a6478]">If all stock sells</p>
+              <p className="mt-3 flex min-h-10 items-center justify-center leading-none whitespace-nowrap text-[clamp(1.15rem,5vw,1.875rem)] font-extrabold text-[#1e3777]">{formatNaira(inventoryValue)}</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-[#5a6478]">Value of the books on the shelf</p>
             </div>
-            <div className={`${cardCls} p-5 text-center sm:p-6`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5a6478]">Money spent</p>
-              <p className="mt-3 text-xl font-extrabold text-[#1e3777] sm:text-2xl">{hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet'}</p>
-              <p className="mt-2 text-sm text-[#5a6478]">{hasAnyCost ? costCoverageText : 'Add cost prices below'}</p>
+            <div className={`${cardCls} flex h-full flex-col p-5 text-center sm:p-6`}>
+              <p className="flex min-h-8 items-start justify-center text-xs font-bold uppercase leading-4 tracking-[0.18em] text-[#5a6478]">Money spent</p>
+              <p className="mt-3 flex min-h-10 items-center justify-center text-xl font-extrabold leading-none text-[#1e3777] sm:text-2xl">{hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet'}</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-[#5a6478]">{hasAnyCost ? costCoverageText : 'Add cost prices below'}</p>
             </div>
-            <div className={`${cardCls} p-5 text-center sm:p-6`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5a6478]">Profit</p>
-              <p className="mt-3 text-xl font-extrabold text-[#1e3777] sm:text-2xl">{hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet'}</p>
-              <p className="mt-2 text-sm text-[#5a6478]">{hasAnyCost ? 'Before fees and delivery' : 'Shows once costs are in'}</p>
+            <div className={`${cardCls} flex h-full flex-col p-5 text-center sm:p-6`}>
+              <p className="flex min-h-8 items-start justify-center text-xs font-bold uppercase leading-4 tracking-[0.18em] text-[#5a6478]">Profit</p>
+              <p className="mt-3 flex min-h-10 items-center justify-center text-xl font-extrabold leading-none text-[#1e3777] sm:text-2xl">{hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet'}</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-[#5a6478]">{hasAnyCost ? 'Before fees and delivery' : 'Shows once costs are in'}</p>
             </div>
           </div>
 
@@ -1006,10 +1006,10 @@ export default function AdminPage() {
                 <button key={range} type="button" aria-pressed={salesRange === range} onClick={() => setSalesRange(range)} className={`min-h-[52px] text-sm font-bold transition-colors ${salesRange === range ? 'bg-[#1e3777] text-white' : 'bg-[#f7f1e6] text-[#5a6478] hover:text-[#1e3777]'}`}>Last {range} days</button>
               ))}
             </div>
-            <div className="mt-6 grid grid-cols-3 gap-2 text-center [&>div]:min-w-0">
-              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6478]">Paid revenue</p><p className="mt-2 whitespace-nowrap text-[clamp(0.95rem,4.5vw,1.5rem)] font-extrabold text-[#1e3777]">{formatNaira(salesInRange)}</p></div>
-              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6478]">Orders</p><p className="mt-2 text-lg font-extrabold text-[#1e3777] sm:text-2xl">{paidInRange.length}</p></div>
-              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6478]">Average order</p><p className="mt-2 whitespace-nowrap text-[clamp(0.95rem,4.5vw,1.5rem)] font-extrabold text-[#1e3777]">{formatNaira(avgOrder)}</p></div>
+            <div className="mt-6 grid auto-rows-fr grid-cols-3 gap-2 text-center [&>div]:flex [&>div]:h-full [&>div]:min-w-0 [&>div]:flex-col">
+              <div><p className="flex min-h-8 items-start justify-center text-[11px] font-bold uppercase leading-4 tracking-[0.16em] text-[#5a6478]">Paid revenue</p><p className="mt-2 flex min-h-8 items-center justify-center whitespace-nowrap text-[clamp(0.95rem,4.5vw,1.5rem)] font-extrabold leading-none text-[#1e3777]">{formatNaira(salesInRange)}</p></div>
+              <div><p className="flex min-h-8 items-start justify-center text-[11px] font-bold uppercase leading-4 tracking-[0.16em] text-[#5a6478]">Orders</p><p className="mt-2 flex min-h-8 items-center justify-center text-lg font-extrabold leading-none text-[#1e3777] sm:text-2xl">{paidInRange.length}</p></div>
+              <div><p className="flex min-h-8 items-start justify-center text-[11px] font-bold uppercase leading-4 tracking-[0.16em] text-[#5a6478]">Average order</p><p className="mt-2 flex min-h-8 items-center justify-center whitespace-nowrap text-[clamp(0.95rem,4.5vw,1.5rem)] font-extrabold leading-none text-[#1e3777]">{formatNaira(avgOrder)}</p></div>
             </div>
             <div className="mt-4 h-56">
               {salesInRange === 0 ? (
@@ -1051,7 +1051,7 @@ export default function AdminPage() {
               <ul className="mt-4 divide-y divide-[#e3d9c6]">
                 {missingCostRows.slice(0, 5).map(({ book }) => (
                   <li key={book.id} className="flex items-center gap-4 py-4">
-                    {book.coverUrl ? <img src={book.coverUrl} alt="" className="h-16 w-11 shrink-0 rounded-none object-cover" loading="lazy" /> : <div className="flex h-16 w-11 shrink-0 items-center justify-center rounded-none bg-[#efe9db] px-1 text-center text-[9px] font-bold text-[#5a6478]">{book.title}</div>}
+                    {book.coverUrl ? <img /* eslint-disable-line @next/next/no-img-element */ src={book.coverUrl} alt="" className="aspect-[2/3] w-11 shrink-0 rounded-none border border-[#e3d9c6] object-cover" loading="lazy" /> : <div className="flex aspect-[2/3] w-11 shrink-0 items-center justify-center rounded-none bg-[#efe9db] px-1 text-center text-[9px] font-bold text-[#5a6478]">{book.title}</div>}
                     <div className="min-w-0 flex-1"><p className="text-base font-bold leading-snug text-[#1e3777]">{book.title}</p><p className="mt-1 text-sm text-[#5a6478]">Sells for {formatNaira(effectivePrice(book))}</p></div>
                     <button type="button" onClick={() => openEditBook(book)} className="min-h-[48px] shrink-0 rounded-none border border-[#1e3777] px-4 text-sm font-semibold text-[#1e3777] transition-colors hover:bg-[#f7f1e6] sm:px-6">Add cost</button>
                   </li>
@@ -1811,9 +1811,9 @@ export default function AdminPage() {
                   aria-checked={siteSettings.show_stock_count_to_customers !== 'false'}
                   aria-label="Show stock number to customers"
                   onClick={() => setSiteSettings(s => ({ ...s, show_stock_count_to_customers: s.show_stock_count_to_customers === 'false' ? 'true' : 'false' }))}
-                  className={`relative h-8 w-14 shrink-0 rounded-none transition-colors ${siteSettings.show_stock_count_to_customers !== 'false' ? 'bg-[#1E3777]' : 'bg-charcoal/25'}`}
+                  className={`relative h-9 w-16 shrink-0 rounded-none border-2 transition-colors ${siteSettings.show_stock_count_to_customers !== 'false' ? 'border-[#1E3777] bg-[#1E3777]' : 'border-[#b9c6e4] bg-white'}`}
                 >
-                  <span className={`absolute top-1 h-6 w-6 bg-white transition-all ${siteSettings.show_stock_count_to_customers !== 'false' ? 'left-7' : 'left-1'}`} />
+                  <span className={`absolute top-[3px] h-6 w-6 rounded-none transition-all ${siteSettings.show_stock_count_to_customers !== 'false' ? 'left-[34px] bg-white' : 'left-[3px] bg-[#5a6478]'}`} />
                 </button>
               </div>
               <p className="text-sm font-semibold text-[#5a6478]">

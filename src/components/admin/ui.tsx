@@ -16,7 +16,7 @@ export const btnSecondary =
 export const btnQuiet =
   'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-[#5a6478] transition-colors hover:bg-[#f7f1e6] hover:text-[#1e3777] disabled:cursor-not-allowed disabled:opacity-50'
 export const btnDangerQuiet =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none px-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-none border border-red-300 bg-white px-5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50'
 
 export const inputCls =
   'min-h-[44px] w-full rounded-none border border-[#e3d9c6] bg-white px-3 text-sm text-[#1e3777] placeholder:text-[#8a93a5] focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/25'

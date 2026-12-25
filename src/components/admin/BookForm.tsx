@@ -337,10 +337,10 @@ export default function BookForm({
                         <img
                           src={result.coverUrl}
                           alt=""
-                          className="h-14 w-10 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
+                          className="aspect-[2/3] w-10 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
                         />
                       ) : (
-                        <span className="flex h-14 w-10 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
+                        <span className="flex aspect-[2/3] w-10 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
                           No cover
                         </span>
                       )}
@@ -591,10 +591,10 @@ export default function BookForm({
               <img
                 src={form.coverUrl}
                 alt="Cover preview"
-                className="h-32 w-24 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
+                className="aspect-[2/3] w-24 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
               />
             ) : (
-              <div className="flex h-32 w-24 shrink-0 items-center justify-center rounded-none border border-dashed border-charcoal/25 bg-[#f7f1e6] px-2 text-center text-xs text-[#5a6478]">
+              <div className="flex aspect-[2/3] w-24 shrink-0 items-center justify-center rounded-none border border-dashed border-charcoal/25 bg-[#f7f1e6] px-2 text-center text-xs text-[#5a6478]">
                 No cover yet
               </div>
             )}

@@ -154,7 +154,7 @@ export default function BooksSection({
           className={`${inputCls} md:max-w-sm`}
         />
         <div
-          className="grid grid-cols-3 gap-1 rounded-none border border-[#e3d9c6] bg-[#ffffff] p-1 md:w-auto"
+          className="grid h-[52px] grid-cols-3 items-stretch overflow-hidden rounded-none border border-[#e3d9c6] bg-[#ffffff] md:w-[430px]"
           role="group"
           aria-label="Filter by status"
         >
@@ -170,7 +170,7 @@ export default function BooksSection({
               type="button"
               onClick={() => setStatusFilter(option.value)}
               aria-pressed={statusFilter === option.value}
-              className={`min-h-[44px] whitespace-nowrap rounded-none px-1 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
+              className={`flex h-full min-h-[52px] w-full items-center justify-center whitespace-nowrap rounded-none border-r border-[#e3d9c6] px-1 text-center text-xs font-semibold leading-tight transition-colors last:border-r-0 sm:px-3 sm:text-sm ${
                 statusFilter === option.value
                   ? 'bg-[#1e3777] text-white'
                   : 'text-[#5a6478] hover:bg-[#f7f1e6]'
@@ -210,10 +210,10 @@ export default function BooksSection({
                     <img
                       src={book.coverUrl}
                       alt=""
-                      className="h-20 w-14 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
+                      className="aspect-[2/3] w-14 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
                     />
                   ) : (
-                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
+                    <div className="flex aspect-[2/3] w-14 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
                       No cover
                     </div>
                   )}
@@ -302,10 +302,10 @@ export default function BooksSection({
                           <img
                             src={book.coverUrl}
                             alt=""
-                            className="h-14 w-10 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
+                            className="aspect-[2/3] w-10 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
                           />
                         ) : (
-                          <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
+                          <div className="flex aspect-[2/3] w-10 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
                             No cover
                           </div>
                         )}
@@ -343,11 +343,11 @@ export default function BooksSection({
                       <TagToggles book={book} onToggleTag={onToggleTag} />
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex justify-end gap-1">
+                      <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => onEdit(book)}
-                          className={btnQuiet}
+                          className={`${btnSecondary} min-w-[76px]`}
                         >
                           Edit
                         </button>
@@ -355,7 +355,7 @@ export default function BooksSection({
                           type="button"
                           onClick={() => onDelete(book)}
                           disabled={actionId === book.id}
-                          className={btnDangerQuiet}
+                          className={`${btnDangerQuiet} min-w-[76px]`}
                         >
                           {actionId === book.id ? 'Deleting...' : 'Delete'}
                         </button>
