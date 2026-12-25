@@ -99,7 +99,7 @@ function ConfirmDialog({ state, dismiss }: { state: ConfirmState; dismiss: () =>
   if (!state.open) return null
   return (
     <Modal title="Are you sure?" onClose={dismiss}>
-      <p className="text-sm leading-relaxed text-[#c3cfe8]">{state.message}</p>
+      <p className="text-sm leading-relaxed text-[#5a6478]">{state.message}</p>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={dismiss} className={btnSecondary}>
           Cancel
@@ -857,9 +857,9 @@ export default function AdminPage() {
   const bestDay = salesByDay.reduce((best, d) => (d.total > best.total ? d : best), salesByDay[0] ?? { date: '', total: 0 })
   const topInRange = (() => { const m = new Map<string, number>(); for (const o of paidInRange) for (const i of o.items) m.set(i.book.title, (m.get(i.book.title) ?? 0) + i.quantity); return Array.from(m.entries()).sort((a,b)=>b[1]-a[1]).slice(0,3) })()
   const needsAttention = [
-    ...books.filter(b => b.preOrder && b.stock === 0).map(b => ({ id: b.id, text: <><strong className="text-white">{b.title}</strong><span className="text-[#b9c6e4]"> is on pre-order, no stock yet.</span></> })),
-    ...lowStockBooks.slice().sort((a,b)=>a.stock-b.stock).map(b => ({ id: b.id, text: <><strong className="text-white">{b.title}</strong><span className="text-[#b9c6e4]"> has only {b.stock} {b.stock===1?'copy':'copies'} left.</span></> })),
-    ...outOfStockBooks.filter(b=>!b.preOrder).map(b => ({ id: b.id, text: <><strong className="text-white">{b.title}</strong><span className="text-[#b9c6e4]"> is out of stock.</span></> })),
+    ...books.filter(b => b.preOrder && b.stock === 0).map(b => ({ id: b.id, text: <><strong className="text-[#1e3777]">{b.title}</strong><span className="text-[#5a6478]"> is on pre-order, no stock yet.</span></> })),
+    ...lowStockBooks.slice().sort((a,b)=>a.stock-b.stock).map(b => ({ id: b.id, text: <><strong className="text-[#1e3777]">{b.title}</strong><span className="text-[#5a6478]"> has only {b.stock} {b.stock===1?'copy':'copies'} left.</span></> })),
+    ...outOfStockBooks.filter(b=>!b.preOrder).map(b => ({ id: b.id, text: <><strong className="text-[#1e3777]">{b.title}</strong><span className="text-[#5a6478]"> is out of stock.</span></> })),
   ].slice(0, 5)
   const recentOrders = orders.slice(0, 5)
   const greeting = (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.' })()
@@ -903,10 +903,10 @@ export default function AdminPage() {
 
   if (authLoading || adminChecking) {
     return (
-      <div className="pl-admin-shell flex min-h-screen items-center justify-center bg-[#0d1730] px-4">
+      <div className="pl-admin-shell flex min-h-screen items-center justify-center bg-[#f7f1e6] px-4">
         <div className="text-center">
-          <p className="text-lg font-bold text-white">Verifying access...</p>
-          <p className="mt-1 text-sm text-[#9fb0d4]">Please wait</p>
+          <p className="text-lg font-bold text-[#1e3777]">Verifying access...</p>
+          <p className="mt-1 text-sm text-[#5a6478]">Please wait</p>
         </div>
       </div>
     )
@@ -946,20 +946,20 @@ export default function AdminPage() {
       {activeTab === 'analytics' && (
         <div className="mx-auto max-w-3xl space-y-5">
           <div className="pt-2 text-center">
-            <h2 className="font-serif text-4xl font-bold text-white sm:text-5xl">{greeting}</h2>
-            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#b9c6e4]">Here is Pen Library at a glance. Only what needs your eye, nothing more.</p>
+            <h2 className="font-serif text-4xl font-bold text-[#1e3777] sm:text-5xl">{greeting}</h2>
+            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#5a6478]">Here is Pen Library at a glance. Only what needs your eye, nothing more.</p>
             <div className="relative mt-4 inline-block text-left" ref={reportMenuRef}>
               <button type="button" onClick={() => setShowReportMenu(v => !v)} aria-expanded={showReportMenu} className={btnSecondary}>
                 Download reports
                 <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${showReportMenu ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
               </button>
               {showReportMenu && (
-                <div className="absolute left-1/2 top-full z-20 mt-2 w-60 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-[#2a3d6e] bg-[#14224a] py-2 shadow-xl">
+                <div className="absolute left-1/2 top-full z-20 mt-2 w-60 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-none border border-[#e3d9c6] bg-[#ffffff] py-2 shadow-xl">
                   {['Inventory', 'Sales', 'Requests'].map(group => (
                     <div key={group}>
-                      <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-[#7e90b8]">{group}</p>
+                      <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-widest text-[#8a93a5]">{group}</p>
                       {reportActions.filter(r => r.group === group).map(report => (
-                        <button key={report.label} type="button" onClick={() => { report.run(); setShowReportMenu(false) }} className="flex min-h-[44px] w-full items-center px-4 text-left text-sm text-white transition-colors hover:bg-[#14224a]/10">{report.label}</button>
+                        <button key={report.label} type="button" onClick={() => { report.run(); setShowReportMenu(false) }} className="flex min-h-[44px] w-full items-center px-4 text-left text-sm text-[#1e3777] transition-colors hover:bg-[#f7f1e6]">{report.label}</button>
                       ))}
                     </div>
                   ))}
@@ -970,120 +970,120 @@ export default function AdminPage() {
 
           {loading ? (
             <div className="space-y-5" aria-live="polite" aria-label="Loading dashboard">
-              <div className="grid grid-cols-2 gap-4">{[0,1,2,3].map(i => <div key={i} className="h-36 animate-pulse rounded-xl border border-[#2a3d6e] bg-[#14224a]" />)}</div>
-              <div className="h-64 animate-pulse rounded-xl border border-[#2a3d6e] bg-[#14224a]" />
-              <p className="text-center text-sm text-[#9fb0d4]">Loading your store numbers…</p>
+              <div className="grid grid-cols-2 gap-4">{[0,1,2,3].map(i => <div key={i} className="h-36 animate-pulse rounded-none border border-[#e3d9c6] bg-[#ffffff]" />)}</div>
+              <div className="h-64 animate-pulse rounded-none border border-[#e3d9c6] bg-[#ffffff]" />
+              <p className="text-center text-sm text-[#5a6478]">Loading your store numbers…</p>
             </div>
           ) : (<>
           <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl bg-[#1e3777] p-5 text-center sm:p-6">
+            <div className="rounded-none bg-[#1e3777] p-5 text-center sm:p-6">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b9c6e4]">Paid revenue</p>
               <p className="mt-3 whitespace-nowrap text-2xl font-extrabold text-white sm:text-3xl">{formatNaira(paidRevenue)}</p>
               <p className="mt-2 text-sm text-[#b9c6e4]">{paidOrders.length ? `${paidOrders.length} paid order${paidOrders.length===1?'':'s'}` : 'No paid orders yet'}</p>
             </div>
             <div className={`${cardCls} p-5 text-center sm:p-6`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9fb0d4]">If all stock sells</p>
-              <p className="mt-3 whitespace-nowrap text-[clamp(1.15rem,5vw,1.875rem)] font-extrabold text-white">{formatNaira(inventoryValue)}</p>
-              <p className="mt-2 text-sm text-[#9fb0d4]">Value of the books on the shelf</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5a6478]">If all stock sells</p>
+              <p className="mt-3 whitespace-nowrap text-[clamp(1.15rem,5vw,1.875rem)] font-extrabold text-[#1e3777]">{formatNaira(inventoryValue)}</p>
+              <p className="mt-2 text-sm text-[#5a6478]">Value of the books on the shelf</p>
             </div>
             <div className={`${cardCls} p-5 text-center sm:p-6`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9fb0d4]">Money spent</p>
-              <p className="mt-3 text-xl font-extrabold text-white sm:text-2xl">{hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet'}</p>
-              <p className="mt-2 text-sm text-[#9fb0d4]">{hasAnyCost ? costCoverageText : 'Add cost prices below'}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5a6478]">Money spent</p>
+              <p className="mt-3 text-xl font-extrabold text-[#1e3777] sm:text-2xl">{hasAnyCost ? formatNaira(moneySpentOnStock) : 'Not added yet'}</p>
+              <p className="mt-2 text-sm text-[#5a6478]">{hasAnyCost ? costCoverageText : 'Add cost prices below'}</p>
             </div>
             <div className={`${cardCls} p-5 text-center sm:p-6`}>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9fb0d4]">Profit</p>
-              <p className="mt-3 text-xl font-extrabold text-white sm:text-2xl">{hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet'}</p>
-              <p className="mt-2 text-sm text-[#9fb0d4]">{hasAnyCost ? 'Before fees and delivery' : 'Shows once costs are in'}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5a6478]">Profit</p>
+              <p className="mt-3 text-xl font-extrabold text-[#1e3777] sm:text-2xl">{hasAnyCost ? formatNaira(profitIfAllStockSells) : 'Not known yet'}</p>
+              <p className="mt-2 text-sm text-[#5a6478]">{hasAnyCost ? 'Before fees and delivery' : 'Shows once costs are in'}</p>
             </div>
           </div>
 
           <section className={`${cardCls} p-5 sm:p-7`}>
-            <h3 className="text-center font-serif text-3xl font-bold text-white">Sales graph</h3>
-            <p className="mt-2 text-center text-sm text-[#9fb0d4]">Revenue by day, from paid orders only.</p>
-            <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-xl border border-[#2a3d6e]" role="group" aria-label="Sales chart range">
+            <h3 className="text-center font-serif text-3xl font-bold text-[#1e3777]">Sales graph</h3>
+            <p className="mt-2 text-center text-sm text-[#5a6478]">Revenue by day, from paid orders only.</p>
+            <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-none border border-[#e3d9c6]" role="group" aria-label="Sales chart range">
               {([7, 30] as const).map(range => (
-                <button key={range} type="button" aria-pressed={salesRange === range} onClick={() => setSalesRange(range)} className={`min-h-[52px] text-sm font-bold transition-colors ${salesRange === range ? 'bg-[#3b5bb5] text-white' : 'bg-[#101c3a] text-[#9fb0d4] hover:text-white'}`}>Last {range} days</button>
+                <button key={range} type="button" aria-pressed={salesRange === range} onClick={() => setSalesRange(range)} className={`min-h-[52px] text-sm font-bold transition-colors ${salesRange === range ? 'bg-[#1e3777] text-white' : 'bg-[#f7f1e6] text-[#5a6478] hover:text-[#1e3777]'}`}>Last {range} days</button>
               ))}
             </div>
-            <div className="mt-6 grid grid-cols-3 gap-2 text-center">
-              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9fb0d4]">Paid revenue</p><p className="mt-2 whitespace-nowrap text-lg font-extrabold text-white sm:text-2xl">{formatNaira(salesInRange)}</p></div>
-              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9fb0d4]">Orders</p><p className="mt-2 text-lg font-extrabold text-white sm:text-2xl">{paidInRange.length}</p></div>
-              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9fb0d4]">Average order</p><p className="mt-2 whitespace-nowrap text-lg font-extrabold text-white sm:text-2xl">{formatNaira(avgOrder)}</p></div>
+            <div className="mt-6 grid grid-cols-3 gap-2 text-center [&>div]:min-w-0">
+              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6478]">Paid revenue</p><p className="mt-2 whitespace-nowrap text-[clamp(0.95rem,4.5vw,1.5rem)] font-extrabold text-[#1e3777]">{formatNaira(salesInRange)}</p></div>
+              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6478]">Orders</p><p className="mt-2 text-lg font-extrabold text-[#1e3777] sm:text-2xl">{paidInRange.length}</p></div>
+              <div><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5a6478]">Average order</p><p className="mt-2 whitespace-nowrap text-[clamp(0.95rem,4.5vw,1.5rem)] font-extrabold text-[#1e3777]">{formatNaira(avgOrder)}</p></div>
             </div>
             <div className="mt-4 h-56">
               {salesInRange === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
-                  <p className="font-serif text-2xl italic text-white">No paid sales yet.</p>
-                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#9fb0d4]">When a customer pays, the sale will appear here by day.</p>
+                  <p className="font-serif text-2xl italic text-[#1e3777]">No paid sales yet.</p>
+                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#5a6478]">When a customer pays, the sale will appear here by day.</p>
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={salesByDay}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#2a3d6e" />
-                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#9fb0d4', fontSize: 11 }} dy={8} interval={salesRange === 30 ? 4 : 0} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9fb0d4', fontSize: 11 }} tickFormatter={(v: number) => `₦${Math.round(v / 1000)}k`} width={48} />
-                    <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} contentStyle={{ borderRadius: 10, border: '1px solid #2a3d6e', background: '#101c3a', color: '#fff' }} formatter={(v: any) => [formatNaira(Number(v)), 'Paid sales']} />
-                    <Bar dataKey="total" fill="#24366b" radius={[4, 4, 0, 0]} barSize={salesRange === 30 ? 12 : 34} />
-                    <Line type="monotone" dataKey="total" stroke="#5b84e4" strokeWidth={2} dot={{ r: 3, fill: '#f07a22', stroke: '#f07a22' }} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e3d9c6" />
+                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#5a6478', fontSize: 11 }} dy={8} interval={salesRange === 30 ? 4 : 0} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#5a6478', fontSize: 11 }} tickFormatter={(v: number) => `₦${Math.round(v / 1000)}k`} width={48} />
+                    <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} contentStyle={{ borderRadius: 0, border: '1px solid #e3d9c6', background: '#ffffff', color: '#1e3777' }} formatter={(v: any) => [formatNaira(Number(v)), 'Paid sales']} />
+                    <Bar dataKey="total" fill="#d9e2f2" radius={[0, 0, 0, 0]} barSize={salesRange === 30 ? 12 : 34} />
+                    <Line type="monotone" dataKey="total" stroke="#1e3777" strokeWidth={2} dot={{ r: 3, fill: '#f07a22', stroke: '#f07a22' }} />
                   </ComposedChart>
                 </ResponsiveContainer>
               )}
             </div>
-            {salesInRange > 0 && <p className="mt-2 text-center text-sm leading-relaxed text-[#b9c6e4]">{formatNaira(salesInRange)} from {paidInRange.length} paid order{paidInRange.length===1?'':'s'} in the last {salesRange} days. Best day: {bestDay.date} at {formatNaira(bestDay.total)}.</p>}
-            <div className="mt-6 border-t border-[#2a3d6e] pt-5">
-              <h4 className="text-center text-base font-bold text-white">Top books</h4>
-              {topInRange.length === 0 ? <p className="mt-3 text-center text-sm text-[#9fb0d4]">No paid sales in this period yet.</p> : (
+            {salesInRange > 0 && <p className="mt-2 text-center text-sm leading-relaxed text-[#5a6478]">{formatNaira(salesInRange)} from {paidInRange.length} paid order{paidInRange.length===1?'':'s'} in the last {salesRange} days. Best day: {bestDay.date} at {formatNaira(bestDay.total)}.</p>}
+            <div className="mt-6 border-t border-[#e3d9c6] pt-5">
+              <h4 className="text-center text-base font-bold text-[#1e3777]">Top books</h4>
+              {topInRange.length === 0 ? <p className="mt-3 text-center text-sm text-[#5a6478]">No paid sales in this period yet.</p> : (
                 <ul className="mt-4 space-y-4">{topInRange.map(([title, copies]) => (
                   <li key={title}>
-                    <div className="flex items-baseline justify-between gap-4"><span className="min-w-0 text-sm font-semibold text-white">{title}</span><span className="shrink-0 text-sm text-[#9fb0d4]">{copies} {copies===1?'copy':'copies'}</span></div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#24366b]"><div className="h-full rounded-full bg-terracotta" style={{ width: `${Math.max(8, (copies / topInRange[0][1]) * 100)}%` }} /></div>
+                    <div className="flex items-baseline justify-between gap-4"><span className="min-w-0 text-sm font-semibold text-[#1e3777]">{title}</span><span className="shrink-0 text-sm text-[#5a6478]">{copies} {copies===1?'copy':'copies'}</span></div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-none bg-[#efe9db]"><div className="h-full rounded-none bg-terracotta" style={{ width: `${Math.max(8, (copies / topInRange[0][1]) * 100)}%` }} /></div>
                   </li>))}</ul>
               )}
-              <p className="mt-5 text-center text-sm text-[#9fb0d4]"><strong className="text-white">Paid orders only.</strong> Unpaid or failed payments never count towards revenue.</p>
+              <p className="mt-5 text-center text-sm text-[#5a6478]"><strong className="text-[#1e3777]">Paid orders only.</strong> Unpaid or failed payments never count towards revenue.</p>
             </div>
           </section>
 
           {missingCostRows.length > 0 && (
             <section className={`${cardCls} p-5 sm:p-7`}>
-              <h3 className="text-center font-serif text-3xl font-bold text-white">Add cost prices</h3>
-              <p className="mx-auto mt-2 max-w-md text-center text-sm leading-relaxed text-[#9fb0d4]">{missingCostRows.length} book{missingCostRows.length===1?'':'s'} need a cost price before profit can show. Start with these five.</p>
-              <ul className="mt-4 divide-y divide-[#2a3d6e]">
+              <h3 className="text-center font-serif text-3xl font-bold text-[#1e3777]">Add cost prices</h3>
+              <p className="mx-auto mt-2 max-w-md text-center text-sm leading-relaxed text-[#5a6478]">{missingCostRows.length} book{missingCostRows.length===1?'':'s'} need a cost price before profit can show. Start with these five.</p>
+              <ul className="mt-4 divide-y divide-[#e3d9c6]">
                 {missingCostRows.slice(0, 5).map(({ book }) => (
                   <li key={book.id} className="flex items-center gap-4 py-4">
-                    {book.coverUrl ? <img src={book.coverUrl} alt="" className="h-16 w-11 shrink-0 rounded object-cover" loading="lazy" /> : <div className="flex h-16 w-11 shrink-0 items-center justify-center rounded bg-[#24366b] px-1 text-center text-[9px] font-bold text-[#b9c6e4]">{book.title}</div>}
-                    <div className="min-w-0 flex-1"><p className="text-base font-bold leading-snug text-white">{book.title}</p><p className="mt-1 text-sm text-[#9fb0d4]">Sells for {formatNaira(effectivePrice(book))}</p></div>
-                    <button type="button" onClick={() => openEditBook(book)} className="min-h-[48px] shrink-0 rounded-xl border border-[#3b528c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#14224a]/10 sm:px-6">Add cost</button>
+                    {book.coverUrl ? <img src={book.coverUrl} alt="" className="h-16 w-11 shrink-0 rounded-none object-cover" loading="lazy" /> : <div className="flex h-16 w-11 shrink-0 items-center justify-center rounded-none bg-[#efe9db] px-1 text-center text-[9px] font-bold text-[#5a6478]">{book.title}</div>}
+                    <div className="min-w-0 flex-1"><p className="text-base font-bold leading-snug text-[#1e3777]">{book.title}</p><p className="mt-1 text-sm text-[#5a6478]">Sells for {formatNaira(effectivePrice(book))}</p></div>
+                    <button type="button" onClick={() => openEditBook(book)} className="min-h-[48px] shrink-0 rounded-none border border-[#1e3777] px-4 text-sm font-semibold text-[#1e3777] transition-colors hover:bg-[#f7f1e6] sm:px-6">Add cost</button>
                   </li>
                 ))}
               </ul>
-              {missingCostRows.length > 5 && <button type="button" onClick={() => setActiveTab('books')} className="mt-2 min-h-[48px] w-full rounded-xl border border-[#3b528c] text-sm font-semibold text-white transition-colors hover:bg-[#14224a]/10">See all {missingCostRows.length} books in Books</button>}
+              {missingCostRows.length > 5 && <button type="button" onClick={() => setActiveTab('books')} className="mt-2 min-h-[48px] w-full rounded-none border border-[#1e3777] text-sm font-semibold text-[#1e3777] transition-colors hover:bg-[#f7f1e6]">See all {missingCostRows.length} books in Books</button>}
             </section>
           )}
 
           <section className={`${cardCls} p-5 sm:p-7`}>
-            <h3 className="text-center font-serif text-3xl font-bold text-white">Needs attention</h3>
-            {needsAttention.length === 0 ? <p className="mt-4 text-center text-sm text-[#9fb0d4]">Nothing needs attention right now. Stock levels look healthy.</p> : (
-              <ul className="mt-3 divide-y divide-[#2a3d6e]">{needsAttention.map(item => (
+            <h3 className="text-center font-serif text-3xl font-bold text-[#1e3777]">Needs attention</h3>
+            {needsAttention.length === 0 ? <p className="mt-4 text-center text-sm text-[#5a6478]">Nothing needs attention right now. Stock levels look healthy.</p> : (
+              <ul className="mt-3 divide-y divide-[#e3d9c6]">{needsAttention.map(item => (
                 <li key={item.id} className="flex items-start gap-3 py-4"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-terracotta" /><p className="text-base leading-relaxed">{item.text}</p></li>
               ))}</ul>
             )}
-            {(pendingRequests > 0 || pendingOrderCount > 0) && <p className="mt-3 text-center text-sm text-[#9fb0d4]">{pendingOrderCount} pending order{pendingOrderCount===1?'':'s'} · {pendingRequests} book request{pendingRequests===1?'':'s'} waiting</p>}
+            {(pendingRequests > 0 || pendingOrderCount > 0) && <p className="mt-3 text-center text-sm text-[#5a6478]">{pendingOrderCount} pending order{pendingOrderCount===1?'':'s'} · {pendingRequests} book request{pendingRequests===1?'':'s'} waiting</p>}
           </section>
 
           <section className={`${cardCls} p-5 text-center sm:p-7`}>
-            <h3 className="font-serif text-3xl font-bold text-white">Recent orders</h3>
+            <h3 className="font-serif text-3xl font-bold text-[#1e3777]">Recent orders</h3>
             {recentOrders.length === 0 ? (<>
-              <p className="mt-4 font-serif text-2xl italic text-white">No orders yet.</p>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#9fb0d4]">When a customer pays, the order will appear here with their name, books and delivery choice.</p>
+              <p className="mt-4 font-serif text-2xl italic text-[#1e3777]">No orders yet.</p>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#5a6478]">When a customer pays, the order will appear here with their name, books and delivery choice.</p>
             </>) : (
-              <ul className="mt-4 divide-y divide-[#2a3d6e] text-left">{recentOrders.map(order => (
+              <ul className="mt-4 divide-y divide-[#e3d9c6] text-left">{recentOrders.map(order => (
                 <li key={order.id} className="flex items-center justify-between gap-4 py-3">
-                  <div className="min-w-0"><p className="truncate text-sm font-bold text-white">{order.customerName || 'Customer'}{order.isGift ? ' · Gift' : ''}</p><p className="mt-0.5 truncate text-xs text-[#9fb0d4]">{order.items.map(i => i.book.title).join(', ')}</p></div>
-                  <div className="shrink-0 text-right"><p className="text-sm font-bold text-white">{formatNaira(order.total)}</p><p className="text-xs capitalize text-[#9fb0d4]">{order.status}</p></div>
+                  <div className="min-w-0"><p className="truncate text-sm font-bold text-[#1e3777]">{order.customerName || 'Customer'}{order.isGift ? ' · Gift' : ''}</p><p className="mt-0.5 truncate text-xs text-[#5a6478]">{order.items.map(i => i.book.title).join(', ')}</p></div>
+                  <div className="shrink-0 text-right"><p className="text-sm font-bold text-[#1e3777]">{formatNaira(order.total)}</p><p className="text-xs capitalize text-[#5a6478]">{order.status}</p></div>
                 </li>))}</ul>
             )}
-            <button type="button" onClick={() => setActiveTab('orders')} className="mt-5 min-h-[52px] w-full rounded-xl border border-[#3b528c] text-sm font-semibold text-white transition-colors hover:bg-[#14224a]/10">View orders</button>
+            <button type="button" onClick={() => setActiveTab('orders')} className="mt-5 min-h-[52px] w-full rounded-none border border-[#1e3777] text-sm font-semibold text-[#1e3777] transition-colors hover:bg-[#f7f1e6]">View orders</button>
           </section>
           </>)}
         </div>
@@ -1122,7 +1122,7 @@ export default function AdminPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-[#c3cfe8]">
+                        <span className="text-sm font-bold text-[#5a6478]">
                           Order #{order.id.slice(0, 8).toUpperCase()}
                         </span>
                         <Badge tone={statusTone[order.status] ?? 'neutral'}>{order.status}</Badge>
@@ -1132,14 +1132,14 @@ export default function AdminPage() {
                         )}
                         {order.stockDecrementFailed && <Badge tone="red">Stock issue</Badge>}
                       </div>
-                      <p className="mt-1 text-xs text-[#c3cfe8]">
+                      <p className="mt-1 text-xs text-[#5a6478]">
                         {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'Date unknown'}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-xl font-bold text-terracotta">{formatNaira(order.total)}</p>
                       {order.amountPaid != null && order.amountPaid !== order.total && (
-                        <p className="text-xs text-[#c3cfe8]">
+                        <p className="text-xs text-[#5a6478]">
                           Paid: {formatNaira(order.amountPaid)}
                         </p>
                       )}
@@ -1147,25 +1147,25 @@ export default function AdminPage() {
                   </div>
 
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-none border border-[#2a3d6e] bg-[#101c3a] p-3 text-sm">
-                      <p className="font-semibold text-[#c3cfe8]">Customer</p>
+                    <div className="rounded-none border border-[#e3d9c6] bg-[#f7f1e6] p-3 text-sm">
+                      <p className="font-semibold text-[#5a6478]">Customer</p>
                       <p className="mt-1 break-words">{order.customerName || 'Name not given'}</p>
-                      <p className="break-words text-[#c3cfe8]">{order.customerEmail || 'No email'}</p>
-                      <p className="text-[#c3cfe8]">{order.customerPhone || 'No phone'}</p>
+                      <p className="break-words text-[#5a6478]">{order.customerEmail || 'No email'}</p>
+                      <p className="text-[#5a6478]">{order.customerPhone || 'No phone'}</p>
                     </div>
-                    <div className="rounded-none border border-[#2a3d6e] bg-[#101c3a] p-3 text-sm">
-                      <p className="font-semibold text-[#c3cfe8]">
+                    <div className="rounded-none border border-[#e3d9c6] bg-[#f7f1e6] p-3 text-sm">
+                      <p className="font-semibold text-[#5a6478]">
                         {order.deliveryMethod === 'pickup'
                           ? 'Pickup'
                           : order.isGift
                             ? `Deliver to ${order.giftReceiverName || 'the receiver'}`
                             : 'Delivery'}
                       </p>
-                      <p className="mt-1 break-words text-[#c3cfe8]">
+                      <p className="mt-1 break-words text-[#5a6478]">
                         {order.address || order.shippingAddress || 'At store'}
                       </p>
                       {order.paymentReference && (
-                        <p className="mt-1 break-all text-xs text-[#c3cfe8]">
+                        <p className="mt-1 break-all text-xs text-[#5a6478]">
                           Ref: {order.paymentReference}
                         </p>
                       )}
@@ -1174,7 +1174,7 @@ export default function AdminPage() {
 
                   {(order.isGift || order.courierName?.includes('GIFT for ')) && (
                     <div className="mt-3 border border-[#1E3777]/25 bg-[#1E3777]/5 p-3 text-sm sm:p-4">
-                      <p className="font-bold text-white">Gift order</p>
+                      <p className="font-bold text-[#1e3777]">Gift order</p>
                       {order.isGift ? (
                         <>
                           <p className="mt-1 break-words">
@@ -1182,16 +1182,16 @@ export default function AdminPage() {
                             {order.giftReceiverPhone ? <> · {order.giftReceiverPhone}</> : null}
                           </p>
                           {order.giftMessage && (
-                            <p className="mt-1 break-words text-[#c3cfe8]">
+                            <p className="mt-1 break-words text-[#5a6478]">
                               Message: “{order.giftMessage}”
                             </p>
                           )}
-                          <p className="mt-1 text-[#c3cfe8]">
+                          <p className="mt-1 text-[#5a6478]">
                             Wrapping: {order.giftWrapping
                               ? `Yes${(order.giftWrappingFee ?? 0) > 0 ? ` (${formatNaira(order.giftWrappingFee ?? 0)} paid)` : ' (free)'}`
                               : 'No'}
                           </p>
-                          <ul className="mt-3 space-y-1.5 text-[#c3cfe8]">
+                          <ul className="mt-3 space-y-1.5 text-[#5a6478]">
                             <li>☐ Hide the price. Do not put a receipt with prices in the parcel</li>
                             {order.giftWrapping && <li>☐ Wrap the books</li>}
                             {order.giftMessage && <li>☐ Include the gift message</li>}
@@ -1203,19 +1203,19 @@ export default function AdminPage() {
                           </ul>
                         </>
                       ) : (
-                        <p className="mt-1 break-words text-[#c3cfe8]">{order.courierName}</p>
+                        <p className="mt-1 break-words text-[#5a6478]">{order.courierName}</p>
                       )}
                     </div>
                   )}
 
-                  <ul className="mt-4 divide-y divide-[#2a3d6e] rounded-none border border-[#2a3d6e]">
+                  <ul className="mt-4 divide-y divide-[#e3d9c6] rounded-none border border-[#e3d9c6]">
                     {order.items.map((item, i) => (
                       <li key={i} className="flex items-center justify-between gap-4 px-3 py-2.5 text-sm">
-                        <span className="min-w-0 text-[#c3cfe8]">
+                        <span className="min-w-0 text-[#5a6478]">
                           {item.book.title}{' '}
-                          <span className="text-[#c3cfe8]">×{item.quantity}</span>
+                          <span className="text-[#5a6478]">×{item.quantity}</span>
                         </span>
-                        <span className="shrink-0 font-semibold text-[#c3cfe8]">
+                        <span className="shrink-0 font-semibold text-[#5a6478]">
                           {formatNaira(effectivePrice(item.book) * item.quantity)}
                         </span>
                       </li>
@@ -1285,9 +1285,9 @@ export default function AdminPage() {
                 <li key={req.id} className={`${cardCls} p-4`}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#c3cfe8]">{req.bookTitle}</p>
-                      <p className="text-sm text-[#c3cfe8]">by {req.author}</p>
-                      <p className="mt-1 text-xs text-[#c3cfe8]">
+                      <p className="font-semibold text-[#5a6478]">{req.bookTitle}</p>
+                      <p className="text-sm text-[#5a6478]">by {req.author}</p>
+                      <p className="mt-1 text-xs text-[#5a6478]">
                         Requested by {req.userName} ·{' '}
                         {new Date(req.createdAt).toLocaleDateString()}
                       </p>
@@ -1295,7 +1295,7 @@ export default function AdminPage() {
                     <Badge tone={statusTone[req.status] ?? 'neutral'}>{req.status}</Badge>
                   </div>
                   {req.status === 'pending' && (
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-[#2a3d6e] pt-3">
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-[#e3d9c6] pt-3">
                       <button
                         type="button"
                         onClick={() => handleRequestStatus(req.id, 'fulfilled')}
@@ -1358,8 +1358,8 @@ export default function AdminPage() {
                     className={`${cardCls} flex items-center justify-between gap-3 p-4`}
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#c3cfe8]">{cat.name}</p>
-                      <p className="text-xs text-[#c3cfe8]">
+                      <p className="truncate font-semibold text-[#5a6478]">{cat.name}</p>
+                      <p className="text-xs text-[#5a6478]">
                         {count} book{count === 1 ? '' : 's'}
                       </p>
                     </div>
@@ -1404,15 +1404,15 @@ export default function AdminPage() {
               {meetings.map(meeting => (
                 <li key={meeting.id} className={`${cardCls} p-4 sm:p-5`}>
                   <div className="flex gap-4">
-                    <div className="flex h-fit w-16 shrink-0 flex-col items-center rounded-none border border-[#2a3d6e] bg-[#101c3a] px-2 py-3 text-center">
+                    <div className="flex h-fit w-16 shrink-0 flex-col items-center rounded-none border border-[#e3d9c6] bg-[#f7f1e6] px-2 py-3 text-center">
                       <span className="text-xs font-bold uppercase text-terracotta">
                         {new Date(meeting.date).toLocaleDateString('en-US', { month: 'short' })}
                       </span>
-                      <span className="text-2xl font-bold leading-tight text-[#c3cfe8]">
+                      <span className="text-2xl font-bold leading-tight text-[#5a6478]">
                         {new Date(meeting.date).getDate()}
                       </span>
                       {meeting.time && (
-                        <span className="text-xs text-[#c3cfe8]">{meeting.time}</span>
+                        <span className="text-xs text-[#5a6478]">{meeting.time}</span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1427,19 +1427,19 @@ export default function AdminPage() {
                       >
                         {meeting.type}
                       </Badge>
-                      <h3 className="mt-2 font-semibold text-[#c3cfe8]">{meeting.title}</h3>
+                      <h3 className="mt-2 font-semibold text-[#5a6478]">{meeting.title}</h3>
                       {meeting.description && (
-                        <p className="mt-1 text-sm leading-relaxed text-[#c3cfe8]">
+                        <p className="mt-1 text-sm leading-relaxed text-[#5a6478]">
                           {meeting.description}
                         </p>
                       )}
-                      <div className="mt-2 space-y-0.5 text-sm text-[#c3cfe8]">
+                      <div className="mt-2 space-y-0.5 text-sm text-[#5a6478]">
                         {meeting.location && <p>Location: {meeting.location}</p>}
                         {meeting.bookTitle && <p>Book: {meeting.bookTitle}</p>}
                       </div>
                     </div>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#2a3d6e] pt-3">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#e3d9c6] pt-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -1511,7 +1511,7 @@ export default function AdminPage() {
                     className="aspect-square w-full object-cover"
                   />
                   <div className="p-3">
-                    <p className="truncate text-sm text-[#c3cfe8]">{item.title || 'No caption'}</p>
+                    <p className="truncate text-sm text-[#5a6478]">{item.title || 'No caption'}</p>
                     <button
                       type="button"
                       onClick={() => handleDeleteGallery(item.id)}
@@ -1559,16 +1559,16 @@ export default function AdminPage() {
             </Field>
           </form>
           <section className={`${cardCls} p-4 sm:p-5`}>
-            <h3 className="text-base font-bold text-[#c3cfe8]">Current admins</h3>
+            <h3 className="text-base font-bold text-[#5a6478]">Current admins</h3>
             {adminList.length === 0 ? (
-              <p className="mt-3 text-sm text-[#c3cfe8]">Loading admins...</p>
+              <p className="mt-3 text-sm text-[#5a6478]">Loading admins...</p>
             ) : (
-              <ul className="mt-2 divide-y divide-[#2a3d6e]">
+              <ul className="mt-2 divide-y divide-[#e3d9c6]">
                 {adminList.map((admin, i) => (
                   <li key={admin.email ?? i} className="flex items-center justify-between gap-3 py-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#c3cfe8]">{admin.email}</p>
-                      <p className="text-xs text-[#c3cfe8]">
+                      <p className="truncate text-sm font-semibold text-[#5a6478]">{admin.email}</p>
+                      <p className="text-xs text-[#5a6478]">
                         {admin.type === 'system' ? 'System admin' : 'Delegated admin'}
                       </p>
                     </div>
@@ -1614,20 +1614,20 @@ export default function AdminPage() {
               <ul className="space-y-3 md:hidden">
                 {filteredUsers.map(u => (
                   <li key={u.id} className={`${cardCls} p-4`}>
-                    <p className="font-semibold text-[#c3cfe8]">{u.displayName}</p>
-                    <p className="break-words text-sm text-[#c3cfe8]">{u.email}</p>
+                    <p className="font-semibold text-[#5a6478]">{u.displayName}</p>
+                    <p className="break-words text-sm text-[#5a6478]">{u.email}</p>
                     <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-[#c3cfe8]">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-[#5a6478]">
                           Provider
                         </dt>
-                        <dd className="mt-0.5 capitalize text-[#c3cfe8]">{u.provider}</dd>
+                        <dd className="mt-0.5 capitalize text-[#5a6478]">{u.provider}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-[#c3cfe8]">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-[#5a6478]">
                           Joined
                         </dt>
-                        <dd className="mt-0.5 text-[#c3cfe8]">
+                        <dd className="mt-0.5 text-[#5a6478]">
                           {new Date(u.createdAt).toLocaleDateString('en-NG', {
                             day: 'numeric',
                             month: 'short',
@@ -1636,10 +1636,10 @@ export default function AdminPage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-[#c3cfe8]">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-[#5a6478]">
                           Last sign in
                         </dt>
-                        <dd className="mt-0.5 text-[#c3cfe8]">
+                        <dd className="mt-0.5 text-[#5a6478]">
                           {u.lastSignIn
                             ? new Date(u.lastSignIn).toLocaleDateString('en-NG', {
                                 day: 'numeric',
@@ -1656,30 +1656,30 @@ export default function AdminPage() {
               <div className={`${cardCls} hidden overflow-hidden md:block`}>
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#2a3d6e] bg-[#101c3a] text-left">
-                      <th className="px-4 py-3 font-semibold text-[#c3cfe8]">Name</th>
-                      <th className="px-4 py-3 font-semibold text-[#c3cfe8]">Email</th>
-                      <th className="px-4 py-3 font-semibold text-[#c3cfe8]">Provider</th>
-                      <th className="px-4 py-3 font-semibold text-[#c3cfe8]">Joined</th>
-                      <th className="px-4 py-3 font-semibold text-[#c3cfe8]">Last sign in</th>
+                    <tr className="border-b border-[#e3d9c6] bg-[#f7f1e6] text-left">
+                      <th className="px-4 py-3 font-semibold text-[#5a6478]">Name</th>
+                      <th className="px-4 py-3 font-semibold text-[#5a6478]">Email</th>
+                      <th className="px-4 py-3 font-semibold text-[#5a6478]">Provider</th>
+                      <th className="px-4 py-3 font-semibold text-[#5a6478]">Joined</th>
+                      <th className="px-4 py-3 font-semibold text-[#5a6478]">Last sign in</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#2a3d6e]">
+                  <tbody className="divide-y divide-[#e3d9c6]">
                     {filteredUsers.map(u => (
-                      <tr key={u.id} className="hover:bg-[#101c3a]/60">
-                        <td className="px-4 py-3 font-semibold text-[#c3cfe8]">{u.displayName}</td>
-                        <td className="px-4 py-3 text-[#c3cfe8]">{u.email}</td>
+                      <tr key={u.id} className="hover:bg-[#f7f1e6]/60">
+                        <td className="px-4 py-3 font-semibold text-[#5a6478]">{u.displayName}</td>
+                        <td className="px-4 py-3 text-[#5a6478]">{u.email}</td>
                         <td className="px-4 py-3">
                           <Badge tone="neutral">{u.provider}</Badge>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[#c3cfe8]">
+                        <td className="whitespace-nowrap px-4 py-3 text-[#5a6478]">
                           {new Date(u.createdAt).toLocaleDateString('en-NG', {
                             day: 'numeric',
                             month: 'short',
                             year: 'numeric',
                           })}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[#c3cfe8]">
+                        <td className="whitespace-nowrap px-4 py-3 text-[#5a6478]">
                           {u.lastSignIn
                             ? new Date(u.lastSignIn).toLocaleDateString('en-NG', {
                                 day: 'numeric',
@@ -1706,7 +1706,7 @@ export default function AdminPage() {
           />
           <form onSubmit={handleSaveSettings} className="space-y-4">
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
-              <h3 className="text-base font-bold text-[#c3cfe8]">Contact details</h3>
+              <h3 className="text-base font-bold text-[#5a6478]">Contact details</h3>
               <Field label="Store email" hint="Shown in the top bar and footer.">
                 <input
                   type="email"
@@ -1754,8 +1754,8 @@ export default function AdminPage() {
             </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
-              <h3 className="text-base font-bold text-[#c3cfe8]">Manual delivery fees</h3>
-              <p className="text-sm text-[#c3cfe8]">Customers pick a zone at checkout. Pickup is always free. Fees apply immediately after saving.</p>
+              <h3 className="text-base font-bold text-[#5a6478]">Manual delivery fees</h3>
+              <p className="text-sm text-[#5a6478]">Customers pick a zone at checkout. Pickup is always free. Fees apply immediately after saving.</p>
               <Field label="Within Port Harcourt fee (₦)">
                 <input type="number" min={0} inputMode="numeric" value={siteSettings.delivery_fee_port_harcourt}
                   onChange={e => setSiteSettings(s => ({ ...s, delivery_fee_port_harcourt: e.target.value.replace(/\D/g, '') }))}
@@ -1775,8 +1775,8 @@ export default function AdminPage() {
 
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
-              <h3 className="text-base font-bold text-[#c3cfe8]">Gift orders</h3>
-              <p className="text-sm text-[#c3cfe8]">
+              <h3 className="text-base font-bold text-[#5a6478]">Gift orders</h3>
+              <p className="text-sm text-[#5a6478]">
                 Customers can send books as a gift at checkout, with a message for the receiver.
                 We hide the price on gift orders. The wrapping fee below is added to the total
                 only when the customer asks for wrapping.
@@ -1789,7 +1789,7 @@ export default function AdminPage() {
             </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
-              <h3 className="text-base font-bold text-[#c3cfe8]">Stock warnings and display</h3>
+              <h3 className="text-base font-bold text-[#5a6478]">Stock warnings and display</h3>
               <Field
                 label="Low stock warning number"
                 hint="Books with this many copies or fewer are marked Low stock in admin. Set 0 to only warn when a book is out of stock."
@@ -1800,8 +1800,8 @@ export default function AdminPage() {
               </Field>
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#c3cfe8]">Show stock number to customers</p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#c3cfe8]">
+                  <p className="text-sm font-semibold text-[#5a6478]">Show stock number to customers</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#5a6478]">
                     On: customers see the exact copies left. Off: customers only see In stock. You always see the exact number in admin.
                   </p>
                 </div>
@@ -1813,16 +1813,16 @@ export default function AdminPage() {
                   onClick={() => setSiteSettings(s => ({ ...s, show_stock_count_to_customers: s.show_stock_count_to_customers === 'false' ? 'true' : 'false' }))}
                   className={`relative h-8 w-14 shrink-0 rounded-none transition-colors ${siteSettings.show_stock_count_to_customers !== 'false' ? 'bg-[#1E3777]' : 'bg-charcoal/25'}`}
                 >
-                  <span className={`absolute top-1 h-6 w-6 bg-[#14224a] transition-all ${siteSettings.show_stock_count_to_customers !== 'false' ? 'left-7' : 'left-1'}`} />
+                  <span className={`absolute top-1 h-6 w-6 bg-white transition-all ${siteSettings.show_stock_count_to_customers !== 'false' ? 'left-7' : 'left-1'}`} />
                 </button>
               </div>
-              <p className="text-sm font-semibold text-[#c3cfe8]">
+              <p className="text-sm font-semibold text-[#5a6478]">
                 {siteSettings.show_stock_count_to_customers !== 'false' ? 'Customers see the exact stock number.' : 'Customers only see In stock.'}
               </p>
             </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
-              <h3 className="text-base font-bold text-[#c3cfe8]">Announcement bar</h3>
+              <h3 className="text-base font-bold text-[#5a6478]">Announcement bar</h3>
               <Field
                 label="Top banner text"
                 hint="Shown at the top of every page. Clear it to hide the bar. Keep it in step with the delivery fees above."
@@ -1840,7 +1840,7 @@ export default function AdminPage() {
             </section>
 
             <section className={`${cardCls} space-y-4 p-4 sm:p-5`}>
-              <h3 className="text-base font-bold text-[#c3cfe8]">Social and community</h3>
+              <h3 className="text-base font-bold text-[#5a6478]">Social and community</h3>
               <Field label="Instagram link">
                 <input
                   type="url"
@@ -1874,13 +1874,20 @@ export default function AdminPage() {
               </Field>
             </section>
 
-            <button
-              type="submit"
-              disabled={settingsSaving || !settingsLoaded}
-              className={`${btnPrimary} w-full sm:w-auto`}
-            >
-              {settingsSaving ? 'Saving...' : settingsLoaded ? 'Save settings' : 'Loading settings...'}
-            </button>
+            {/* Sticky save bar: Settings is a long form, so Save stays
+                reachable at the bottom instead of only after scrolling. */}
+            <div className="sticky bottom-3 z-30 flex items-center justify-between gap-3 rounded-none border border-[#e3d9c6] bg-white/95 p-3 shadow-lg backdrop-blur">
+              <p className="hidden text-sm text-[#5a6478] sm:block">
+                {settingsLoaded ? 'Changes go live across the site after saving.' : 'Loading your saved settings...'}
+              </p>
+              <button
+                type="submit"
+                disabled={settingsSaving || !settingsLoaded}
+                className={`${btnPrimary} w-full sm:w-auto`}
+              >
+                {settingsSaving ? 'Saving...' : settingsLoaded ? 'Save settings' : 'Loading settings...'}
+              </button>
+            </div>
           </form>
         </div>
       )}

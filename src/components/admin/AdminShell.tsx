@@ -119,7 +119,7 @@ function BrandBlock({ email }: { email: string }) {
     <div className="border-b border-white/10 px-6 py-5">
       {/* Real logo on a white tile: the artwork has a white background and
           navy text, so it must never sit directly on the navy sidebar. */}
-      <div className="inline-flex rounded-lg bg-white px-2 py-1.5">
+      <div className="inline-flex rounded-none bg-white px-2 py-1.5">
         <Image
           src="/logo.png"
           alt="Pen Library Services"
@@ -181,9 +181,9 @@ export default function AdminShell({
   }
 
   return (
-    <div className="pl-admin-shell flex min-h-screen bg-[#0d1730] text-white">
+    <div className="pl-admin-shell flex min-h-screen bg-[#f7f1e6] text-[#2e2e2e]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-[#101c3a] lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-[#16295c] lg:flex">
         <BrandBlock email={email} />
         <div className="flex-1">
           <NavList active={active} onNavigate={navigate} counts={counts} />
@@ -207,7 +207,7 @@ export default function AdminShell({
             onClick={() => setDrawerOpen(false)}
             className="absolute inset-0 h-full w-full bg-navy/60"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#101c3a] shadow-xl">
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#16295c] shadow-xl">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <BrandBlock email={email} />
@@ -248,22 +248,26 @@ export default function AdminShell({
       {/* Main column: one container, one left and right edge for every section */}
       <div className="min-w-0 flex-1">
         <div className="sticky top-0 z-40 bg-[#1b2e63]">
-          <div className="mx-auto flex min-h-[72px] w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#3b528c] text-white transition-colors hover:bg-white/10 lg:hidden">
+          <div className="mx-auto flex min-h-[72px] w-full max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-none border border-[#3b528c] text-white transition-colors hover:bg-white/10 lg:hidden">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
-            <div className="shrink-0 rounded-lg bg-white px-2 py-1">
-              <Image src="/logo.png" alt="Pen Library Services" width={120} height={46} className="h-9 w-auto object-contain" priority />
+            {/* Sample top bar: compact white logo tile showing the mark only,
+                so the title never has to truncate on a phone. */}
+            <div className="flex h-11 w-16 shrink-0 items-center overflow-hidden rounded-none bg-white sm:w-auto sm:px-2">
+              <Image src="/logo.png" alt="Pen Library Services" width={120} height={46} className="h-9 w-[104px] max-w-none shrink-0 object-contain object-left sm:w-auto" priority />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-bold leading-tight text-white">Pen Library</p>
-              <p className="text-sm leading-tight text-white/60">Store admin{email ? ` · ${email}` : ''}</p>
+              <p className="whitespace-nowrap text-[17px] font-bold leading-tight text-white sm:text-lg">Pen Library</p>
+              {/* Email lives in the drawer/sidebar only; showing it here
+                  crowded the bar and ran under View shop on mobile. */}
+              <p className="whitespace-nowrap text-[13px] leading-tight text-white/60 sm:text-sm">Store admin</p>
             </div>
             {lastUpdated ? <span className="hidden shrink-0 text-xs text-white/50 xl:block" aria-live="polite">Updated {lastUpdated.toLocaleTimeString('en-GB')}</span> : null}
-            <button type="button" onClick={onRefresh} disabled={loading} aria-label="Refresh" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#3b528c] text-white/80 transition-colors hover:bg-white/10 disabled:opacity-50 sm:inline-flex">
+            <button type="button" onClick={onRefresh} disabled={loading} aria-label="Refresh" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-none border border-[#3b528c] text-white/80 transition-colors hover:bg-white/10 disabled:opacity-50 md:inline-flex">
               <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" /></svg>
             </button>
-            <a href="/" className="inline-flex min-h-[48px] shrink-0 items-center rounded-xl border border-[#3b528c] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:px-6">View shop</a>
+            <a href="/" className="inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap rounded-none border border-[#3b528c] px-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:px-6">View shop</a>
           </div>
         </div>
 

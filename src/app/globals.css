@@ -223,3 +223,10 @@
     flex-shrink: 0;
   }
 }
+
+/* ── Cream admin, sharp uniform corners ───────────────────────────── */
+.pl-admin-shell { background:#f7f1e6; color:#2e2e2e; }
+.pl-admin-shell button, .pl-admin-shell input, .pl-admin-shell select, .pl-admin-shell textarea,
+.pl-admin-shell section, .pl-admin-shell li { border-radius:0 !important; }
+.pl-admin-shell input, .pl-admin-shell select, .pl-admin-shell textarea { background-color:#fff; color:#2e2e2e; border-color:#e3d9c6; }
+.pl-admin-shell input::placeholder, .pl-admin-shell textarea::placeholder { color:#8a93a5; }
