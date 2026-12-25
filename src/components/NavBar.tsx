@@ -48,6 +48,7 @@ function Dropdown({ label, items }: { label: string; items: { label: string; hre
 
 export default function NavBar({ settings }: { settings: SiteSettings }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [booksOpen, setBooksOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [catalogItems, setCatalogItems] = useState<{ label: string; href: string }[]>([
@@ -245,17 +246,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
         {/* Desktop nav */}
         <nav className="hidden items-center justify-center border-t border-beige md:flex">
-          {NAV_LINKS.slice(0, 1).map(l => (
-            <Link
-              key={l.href}
-              href={l.href as any}
-              className="px-4 py-3.5 text-[11px] font-bold tracking-[0.15em] uppercase text-charcoal/60 hover:text-[#F07A22] transition-colors"
-            >
-              {l.label}
-            </Link>
-          ))}
-
-          <Dropdown label="Catalog" items={catalogItems} />
+          <Dropdown label="Books" items={[{ label: 'Best Sellers', href: '/catalog?sort=bestseller' }, ...catalogItems]} />
 
           {NAV_LINKS.slice(1).map(l => (
             <Link
@@ -309,8 +300,23 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
             </div>
 
             <nav aria-label="Mobile" className="px-4 pb-2">
+              <div className="border-t border-beige py-3 first:border-t-0">
+                <button type="button" onClick={() => setBooksOpen(o => !o)} aria-expanded={booksOpen} className="flex min-h-[48px] w-full items-center justify-between px-1 text-left text-[15px] font-bold text-navy">
+                  <span>Books</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`shrink-0 text-terracotta transition-transform ${booksOpen ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
+                {booksOpen && (
+                  <div className="ml-3 border-l border-beige pl-3">
+                    {[{ label: 'Best Sellers', href: '/catalog?sort=bestseller' }, ...catalogItems].map(l => (
+                      <Link key={l.href} href={l.href as any} onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center justify-between px-1 text-[15px] font-semibold text-navy hover:text-terracotta">
+                        <span className="truncate">{l.label}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-charcoal/30"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
               {[
-                { title: 'Shop', items: [{ label: 'Best Sellers', href: '/catalog?sort=bestseller' }, ...catalogItems] },
                 { title: 'Community', items: [{ label: 'Book Club', href: '/club' }, { label: 'Events', href: '/events' }, { label: 'About Us', href: '/about' }] },
                 { title: 'Help', items: [{ label: 'Consulting', href: '/consulting' }, { label: 'Delivery and returns', href: '/delivery-returns' }, ...(user ? [{ label: 'My Orders', href: '/dashboard' }] : [])] },
               ].map(group => (

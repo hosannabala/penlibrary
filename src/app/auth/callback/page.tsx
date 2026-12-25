@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, Suspense } from 'react'
+import { useEffect, useRef, useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -27,31 +27,44 @@ function CallbackHandler() {
   const searchParams = useSearchParams()
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const started = useRef(false)
 
   useEffect(() => {
+    if (started.current && attempt === 0) return
+    started.current = true
     const code = searchParams.get('code')
-    const next = searchParams.get('next') ?? '/'
+    const rawNext = searchParams.get('next') ?? '/'
+    const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
     setFailed(false)
-
-    if (!code) {
-      setFailed(true)
-      return
-    }
-
     let cancelled = false
-    supabase.auth.exchangeCodeForSession(code)
-      .then((result) => {
-        if (cancelled) return
-        if (result?.error) {
-          setFailed(true)
-        } else {
-          router.replace(next as any)
+    const go = () => { if (!cancelled) router.replace(next as any) }
+    const hasSession = async () => {
+      const { data } = await supabase.auth.getSession()
+      return Boolean(data.session)
+    }
+    ;(async () => {
+      try {
+        // Supabase may already have exchanged the code. If a session exists, go straight in.
+        if (await hasSession()) return go()
+        if (!code) {
+          // Give the client a brief moment to finish, then check once more before showing help.
+          await new Promise(r => setTimeout(r, 600))
+          if (await hasSession()) return go()
+          if (!cancelled) setFailed(true)
+          return
         }
-      })
-      .catch(() => {
+        const result = await supabase.auth.exchangeCodeForSession(code)
+        if (!result?.error) return go()
+        // A second exchange attempt can fail with bad_oauth_state even though sign in worked.
+        if (await hasSession()) return go()
+        await new Promise(r => setTimeout(r, 600))
+        if (await hasSession()) return go()
         if (!cancelled) setFailed(true)
-      })
-
+      } catch {
+        if (await hasSession().catch(() => false)) return go()
+        if (!cancelled) setFailed(true)
+      }
+    })()
     return () => { cancelled = true }
   }, [router, searchParams, attempt])
 
@@ -72,7 +85,7 @@ function CallbackHandler() {
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
-          onClick={() => setAttempt(a => a + 1)}
+          onClick={() => { started.current = false; setAttempt(a => a + 1) }}
           className="rounded-none px-6 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
           style={{ backgroundColor: '#F07A22' }}
         >
