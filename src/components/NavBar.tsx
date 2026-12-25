@@ -93,51 +93,6 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
   return (
     <>
-      {/* Top info bar — slim, navy */}
-      {(settings.announcement_bar || settings.email || settings.phone || settings.instagram_url) && (
-      <div
-        className="hidden w-full items-center justify-between px-6 py-2 text-[11px] md:flex"
-        style={{ backgroundColor: '#1E3777' }}
-      >
-        <span className="text-white/55 tracking-wide">
-          {settings.announcement_bar}
-        </span>
-        <div className="flex items-center gap-5 text-white/50">
-          <a href={`mailto:${settings.email}`} className="hover:text-white transition-colors">
-            {settings.email}
-          </a>
-          {settings.phone && (
-            <>
-              <span className="w-px h-3 bg-white/20" />
-              <a href={`tel:+${settings.phone}`} className="hover:text-white transition-colors">
-                +{settings.phone}
-              </a>
-            </>
-          )}
-          {settings.instagram_url && (
-            <>
-              <span className="w-px h-3 bg-white/20" />
-              <a
-                href={settings.instagram_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition-colors"
-              >
-                Instagram
-              </a>
-            </>
-          )}
-        </div>
-      </div>
-      )}
-
-      {/* Announcement — mobile */}
-      {settings.announcement_bar && (
-        <div className="bg-navy px-4 py-2 text-center text-[11px] leading-relaxed text-white/70 md:hidden">
-          {settings.announcement_bar}
-        </div>
-      )}
-
       {/* Sticky header */}
       <header
         className={`sticky top-0 z-50 bg-cream/95 backdrop-blur transition-shadow duration-200 ${
