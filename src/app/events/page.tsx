@@ -140,6 +140,10 @@ export default function EventsPage() {
           <>
           {nextEvent && (
             <section className="mb-12 border-2 p-6 text-left sm:p-8" style={{ borderColor: '#1E3777' }} aria-label="Next event">
+              {nextEvent.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={nextEvent.imageUrl} alt="" className="mb-5 aspect-video w-full rounded-none object-cover" />
+              )}
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: '#F07A22' }}>
                 Next event · {new Date(nextEvent.date).toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' })}
                 {nextEvent.time ? ` · ${nextEvent.time}` : ''}
@@ -208,6 +212,10 @@ export default function EventsPage() {
                     </span>
                   </div>
 
+                  {event.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={event.imageUrl} alt="" className="aspect-video w-full rounded-none object-cover" />
+                  )}
                   <div className="flex min-w-0 flex-1 flex-col gap-4 p-5 sm:p-6">
                     <h3 className="text-xl font-bold text-charcoal leading-snug">{event.title}</h3>
                     <p className="text-charcoal/65 text-sm leading-relaxed line-clamp-3">{event.description}</p>
@@ -311,6 +319,10 @@ export default function EventsPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {past.map(event => (
                   <div key={event.id} className="min-w-0 border border-[#EBEBEB] p-5 text-left">
+                    {event.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={event.imageUrl} alt="" className="mb-4 aspect-video w-full rounded-none object-cover" />
+                    )}
                     <p className="mb-2 text-[11px] font-bold uppercase tracking-widest" style={{ color: '#F07A22' }}>
                       {new Date(event.date).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })}
                       {' · '}{TYPE_LABELS[event.type] ?? event.type}

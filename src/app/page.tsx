@@ -4,11 +4,11 @@ import Hero from '../components/Hero'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getGallery } from '../lib/gallery'
-import { getAllBooks, getAllCategories } from '../lib/db'
+import { getAllBooks, getAllCategories, getClubMeetings } from '../lib/db'
 import { getSettings } from '../lib/settings'
-import { parseDeliveryConfig, parseGiftWrappingFee } from '../lib/pricing'
+import { effectivePrice, parseDeliveryConfig, parseGiftWrappingFee } from '../lib/pricing'
 import { BOOK_CLUB_JOIN_FORM_URL } from '../lib/book-club'
-import type { Book, Category } from '../lib/types'
+import type { Book, Category, ClubMeeting } from '../lib/types'
 import dynamic from 'next/dynamic'
 
 const HomeShowcase = dynamic(() => import('../components/HomeShowcase'))
@@ -17,12 +17,16 @@ const NewsletterSignup = dynamic(() => import('../components/NewsletterSignup'))
 const naira = (n: number) => `₦${n.toLocaleString()}`
 
 export default async function Page() {
-  const [gallery, categories, books, settings] = await Promise.all([
+  const [gallery, categories, books, settings, meetings] = await Promise.all([
     getGallery().catch(() => [] as Awaited<ReturnType<typeof getGallery>>),
     getAllCategories().catch(() => [] as Category[]),
     getAllBooks().catch(() => [] as Book[]),
     getSettings(),
+    getClubMeetings().catch(() => [] as ClubMeeting[]),
   ])
+  const nextEvent = meetings
+    .filter(m => new Date(m.date).getTime() >= new Date().setHours(0, 0, 0, 0))
+    .sort((a, b) => a.date.localeCompare(b.date))[0]
   const delivery = parseDeliveryConfig(settings)
   const wrappingFee = parseGiftWrappingFee(settings)
   // The shipped default phone is a placeholder, not a real WhatsApp line.
@@ -33,14 +37,28 @@ export default async function Page() {
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello Pen Library, I need help finding a book.')}`
     : null
 
-  // The hero book is a real title from the shelf when one is stocked.
-  const heroBook =
-    books.find(b => b.featured && b.coverUrl) ??
-    books.find(b => b.bestSeller && b.coverUrl) ??
-    books.find(b => b.coverUrl) ??
-    books.find(b => b.featured) ??
-    books[0] ??
-    null
+  // Real catalogue covers only: featured first, then best sellers, then the
+  // rest of the shelf (newest first from the database), each book once.
+  const rankedCovers: Book[] = []
+  const seenCover = new Set<string>()
+  for (const book of [
+    ...books.filter(b => b.featured && b.coverUrl),
+    ...books.filter(b => b.bestSeller && b.coverUrl),
+    ...books.filter(b => b.coverUrl),
+  ]) {
+    if (seenCover.has(book.id)) continue
+    seenCover.add(book.id)
+    rankedCovers.push(book)
+  }
+  // The hero rotates through the first few covers. The gallery is the wider
+  // cover wall; when the shelf is deep enough it starts after the hero books
+  // so the two sections do not simply repeat each other.
+  const heroBooks = rankedCovers.slice(0, 6)
+  const galleryBooks =
+    rankedCovers.length >= heroBooks.length + 8
+      ? rankedCovers.slice(heroBooks.length, heroBooks.length + 12)
+      : rankedCovers.slice(0, 12)
+  const heroFallback = heroBooks.length > 0 ? null : (books[0] ?? null)
 
   const serviceStrip = [
     {
@@ -84,7 +102,7 @@ export default async function Page() {
 
   return (
     <>
-      <Hero book={heroBook} />
+      <Hero books={heroBooks} book={heroFallback} />
 
       {/* Service strip — the promises, plainly */}
       <section aria-label="How ordering works" className="border-b border-beige">
@@ -150,6 +168,21 @@ export default async function Page() {
             Meet other readers, discuss the books that are shaping you, and
             never read alone again.
           </p>
+          {nextEvent && (
+            <Link href="/events" className="mx-auto mt-6 block w-full max-w-sm border border-white/25 text-left transition-colors hover:border-white/60">
+              {nextEvent.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={nextEvent.imageUrl} alt="" className="aspect-video w-full rounded-none object-cover" />
+              )}
+              <span className="block p-4">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">
+                  Next event · {new Date(nextEvent.date).toLocaleDateString('en-NG', { day: 'numeric', month: 'long' })}
+                  {nextEvent.time ? ` · ${nextEvent.time}` : ''}
+                </span>
+                <span className="font-display mt-1 block break-words text-lg font-bold leading-snug">{nextEvent.title}</span>
+              </span>
+            </Link>
+          )}
           <a
             href={BOOK_CLUB_JOIN_FORM_URL}
             target="_blank"
@@ -197,8 +230,63 @@ export default async function Page() {
         </div>
       </section>
 
-      {/* Gallery */}
-      {gallery.length > 0 && (
+      {/* Gallery: real uploaded book covers, each opening its book page.
+          The old gallery table is only a fallback when no cover has been
+          uploaded yet, so this section is never an empty wall. */}
+      {galleryBooks.length > 0 ? (
+        <section className="border-t border-beige py-16 sm:py-20">
+          <div className="mb-8 text-center">
+            <p className="pl-eyebrow">From our shelves</p>
+            <h2 className="font-display mt-3 text-3xl font-bold text-navy sm:text-4xl">
+              Gallery
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-charcoal/60">
+              Real covers from the catalogue. Tap any book to see it.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {galleryBooks.map(book => (
+              <Link
+                key={book.id}
+                href={`/catalog/${book.id}` as any}
+                className="group flex min-w-0 flex-col border border-beige bg-white p-3 text-center transition-shadow duration-300 hover:shadow-lift sm:p-4"
+                aria-label={`${book.title} by ${book.author}`}
+              >
+                <div className="relative aspect-[2/3] w-full overflow-hidden bg-cream">
+                  <Image
+                    src={book.coverUrl!}
+                    alt={`${book.title} cover`}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  />
+                </div>
+                <p className="mt-3 line-clamp-2 break-words text-sm font-bold leading-snug text-navy group-hover:text-terracotta">
+                  {book.title}
+                </p>
+                {book.author && (
+                  <p className="mt-1 truncate text-xs text-charcoal/55">{book.author}</p>
+                )}
+                <p className="mt-1.5 text-sm font-bold text-terracotta">
+                  {naira(effectivePrice(book))}
+                  {typeof book.salePrice === 'number' &&
+                    book.salePrice > 0 &&
+                    book.salePrice < book.price && (
+                      <span className="ml-2 text-xs font-normal text-charcoal/40 line-through">
+                        {naira(book.price)}
+                      </span>
+                    )}
+                </p>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Link href="/catalog" className="pl-btn pl-btn-outline">
+              See every book
+            </Link>
+          </div>
+        </section>
+      ) : gallery.length > 0 ? (
         <section className="border-t border-beige py-16 sm:py-20">
           <div className="mb-8 text-center">
             <p className="pl-eyebrow">From our shelves</p>
@@ -227,7 +315,7 @@ export default async function Page() {
             ))}
           </div>
         </section>
-      )}
+      ) : null}
 
       <NewsletterSignup />
     </>
