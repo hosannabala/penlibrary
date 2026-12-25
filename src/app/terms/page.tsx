@@ -41,7 +41,7 @@ export default function TermsPage() {
       </Section>
 
       <Section title="4. Delivery">
-        <p>We ship nationwide across Nigeria. Delivery timelines are estimates and may vary based on location and courier availability. Pen Library Services is not liable for delays caused by third-party couriers or circumstances beyond our control.</p>
+        <p>We ship nationwide across Nigeria. Delivery timelines are estimates and may vary based on location and courier availability. Pen Library Services is not liable for delays caused by delivery companies or circumstances beyond our control.</p>
         <p>Free pickup is available at our Port Harcourt location: Okuru-Ama, Port Harcourt, Rivers State. Please bring a copy of your order confirmation when collecting.</p>
       </Section>
 

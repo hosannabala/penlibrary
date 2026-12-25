@@ -291,7 +291,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search books..."
+                  placeholder="Search by title or author"
                   aria-label="Search books"
                   className="min-w-0 flex-1 px-3.5 text-[15px] text-navy placeholder:text-charcoal/40 focus:outline-none"
                 />
@@ -308,41 +308,28 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
               </form>
             </div>
 
-            <nav aria-label="Mobile" className="flex flex-col divide-y divide-[#EBEBEB] border-t border-[#EBEBEB]">
+            <nav aria-label="Mobile" className="px-4 pb-2">
               {[
-                { label: 'Best Sellers', href: '/catalog?sort=bestseller' },
-                ...catalogItems,
-                { label: 'Events', href: '/events' },
-                { label: 'Book Club', href: '/club' },
-                { label: 'About Us', href: '/about' },
-                { label: 'Consulting', href: '/consulting' },
-                ...(user ? [{ label: 'My Orders', href: '/dashboard' }] : []),
-              ].map(l => {
-                const active = !l.href.includes('?') && pathname === l.href
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href as any}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`flex h-12 items-center justify-between px-4 text-[15px] font-semibold text-navy transition-colors hover:bg-sage/60 active:bg-sage ${
-                      active ? 'bg-sage shadow-[inset_4px_0_0_#F07A22]' : ''
-                    }`}
-                  >
-                    <span className="truncate">{l.label}</span>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                      className={`shrink-0 ${active ? 'text-terracotta' : 'text-charcoal/35'}`}
-                    >
-                      <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
-                )
-              })}
+                { title: 'Shop', items: [{ label: 'Best Sellers', href: '/catalog?sort=bestseller' }, ...catalogItems] },
+                { title: 'Community', items: [{ label: 'Book Club', href: '/club' }, { label: 'Events', href: '/events' }, { label: 'About Us', href: '/about' }] },
+                { title: 'Help', items: [{ label: 'Consulting', href: '/consulting' }, { label: 'Delivery and returns', href: '/delivery-returns' }, ...(user ? [{ label: 'My Orders', href: '/dashboard' }] : [])] },
+              ].map(group => (
+                <div key={group.title} className="border-t border-beige py-3 first:border-t-0">
+                  <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">{group.title}</p>
+                  <div>
+                    {group.items.map(l => {
+                      const active = !l.href.includes('?') && pathname === l.href
+                      return (
+                        <Link key={l.href} href={l.href as any} onClick={() => setMobileOpen(false)} aria-current={active ? 'page' : undefined}
+                          className={`flex min-h-[48px] items-center justify-between px-1 text-[15px] font-semibold text-navy transition-colors hover:text-terracotta ${active ? 'bg-sage px-3 shadow-[inset_4px_0_0_#F07A22]' : ''}`}>
+                          <span className="truncate">{l.label}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`shrink-0 ${active ? 'text-terracotta' : 'text-charcoal/30'}`}><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
             </nav>
 
             <div className="border-t border-[#EBEBEB] bg-[#FAFAFA] px-4 py-4">

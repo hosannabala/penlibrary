@@ -78,7 +78,7 @@ export default function ContactPage() {
               Contact Us
             </h1>
             <p className="text-white/60 text-lg leading-relaxed">
-              We&apos;re based in Port Harcourt and happy to help — whether it&apos;s a book order question, consulting inquiry, or just a hello.
+              We&apos;re based in Port Harcourt and happy to help with a book order, a consulting question, or anything else you need.
             </p>
           </div>
         </div>

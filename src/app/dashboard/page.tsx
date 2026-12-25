@@ -190,7 +190,7 @@ export default function DashboardPage() {
                         <p className="mt-0.5 text-xs text-charcoal/40">
                           {order.createdAt
                             ? new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                            : '—'}
+                            : 'Not set'}
                         </p>
                       </div>
                       <StatusBadge status={order.status} />

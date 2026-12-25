@@ -933,7 +933,7 @@ export default function AdminPage() {
         <div className="space-y-6">
           <SectionHeader
             title="Dashboard"
-            subtitle="Sales, inventory and customer activity at a glance."
+            subtitle="See your sales, stock and customers in one place."
             action={
               <div className="relative" ref={reportMenuRef}>
                 <button
@@ -1036,9 +1036,9 @@ export default function AdminPage() {
 
           <section className={`${cardCls} p-4 sm:p-6`}>
             <div className="border-l-4 border-terracotta pl-3">
-              <h3 className="text-base font-bold uppercase tracking-wide text-charcoal">Inventory Money</h3>
+              <h3 className="font-serif text-xl font-bold text-navy">Inventory money</h3>
               <p className="mt-1 text-sm text-charcoal/55">
-                What your current stock cost, and what it should bring in when sold. Before payment fees and delivery.
+                See what you spent on stock and what you should receive when it sells. Payment fees and delivery are not included.
               </p>
             </div>
             {missingCostRows.length > 0 && (
@@ -1119,9 +1119,9 @@ export default function AdminPage() {
           <section className={`${cardCls} p-4 sm:p-6`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-charcoal">Paid sales, last {salesRange} days</h3>
+                <h3 className="font-serif text-xl font-bold text-navy">Sales graph</h3>
                 <p className="mt-1 text-sm text-charcoal/55">
-                  Only paid orders count. Pending and cancelled orders are left out.
+                  This graph uses paid orders from the last {salesRange} days. Pending and cancelled orders do not count.
                 </p>
               </div>
               <div className="flex border border-beige" role="group" aria-label="Sales chart range">
@@ -1247,7 +1247,7 @@ export default function AdminPage() {
                         <Badge tone={statusTone[order.status] ?? 'neutral'}>{order.status}</Badge>
                         {order.paymentStatus === 'paid' && <Badge tone="green">Paid</Badge>}
                         {(order.isGift || order.courierName?.includes('GIFT for ')) && (
-                          <Badge tone="purple">Gift — hide price</Badge>
+                          <Badge tone="purple">Gift order. Hide the price</Badge>
                         )}
                         {order.stockDecrementFailed && <Badge tone="red">Stock issue</Badge>}
                       </div>
@@ -1277,7 +1277,7 @@ export default function AdminPage() {
                         {order.deliveryMethod === 'pickup'
                           ? 'Pickup'
                           : order.isGift
-                            ? `Deliver to receiver${order.giftReceiverName ? ` — ${order.giftReceiverName}` : ''}`
+                            ? `Deliver to ${order.giftReceiverName || 'the receiver'}`
                             : 'Delivery'}
                       </p>
                       <p className="mt-1 break-words text-charcoal/60">
@@ -1311,7 +1311,7 @@ export default function AdminPage() {
                               : 'No'}
                           </p>
                           <ul className="mt-3 space-y-1.5 text-charcoal/75">
-                            <li>☐ Hide the price — no receipt with prices in the parcel</li>
+                            <li>☐ Hide the price. Do not put a receipt with prices in the parcel</li>
                             {order.giftWrapping && <li>☐ Wrap the books</li>}
                             {order.giftMessage && <li>☐ Include the gift message</li>}
                             <li>

@@ -111,7 +111,7 @@ export default async function Page() {
           Reading paths
         </h2>
         <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-charcoal/60">
-          Start with the shelf that matches the season you are in.
+          Choose the area you want to grow in.
         </p>
         <nav aria-label="Reading paths" className="mx-auto mt-10 max-w-2xl">
           <ul className="divide-y divide-beige border-y border-beige">

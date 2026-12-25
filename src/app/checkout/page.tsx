@@ -10,7 +10,7 @@ const CheckoutForm = dynamic(() => import('../../components/CheckoutForm'), {
         <path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" className="opacity-75" />
       </svg>
       <p className="text-sm font-semibold text-navy">Loading checkout…</p>
-      <p className="text-xs text-charcoal/50">No account needed — guest checkout is available.</p>
+      <p className="text-xs text-charcoal/50">You do not need an account. You can check out as a guest.</p>
     </div>
   ),
 })

@@ -124,7 +124,7 @@ export default function EventsPage() {
             </div>
             <h2 className="text-xl font-bold text-charcoal mb-3">No Upcoming Events</h2>
             <p className="mb-8 max-w-md text-sm leading-relaxed text-charcoal/55">
-              Check back soon — or join our Book Club for regular monthly meetups and discussions.
+              Please check back soon. You can also join our Book Club for monthly meetups and discussions.
             </p>
             <a
               href={BOOK_CLUB_JOIN_FORM_URL}

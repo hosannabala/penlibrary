@@ -291,31 +291,34 @@ export default function ProductPage({ params }: Props) {
             )}
           </div>
 
-          {/* Delivery & pickup, from site settings */}
-          <div className="border border-beige bg-white p-4 sm:p-5 mb-6">
-            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-charcoal mb-3">Delivery &amp; Pickup</h2>
-            <dl className="text-sm text-charcoal/70 space-y-2">
-              <div className="flex flex-wrap justify-between gap-x-4">
+          {/* Delivery and pickup, from site settings */}
+          <div className="mb-6 border border-beige bg-white p-5">
+            <h2 className="mb-4 text-center text-xs font-bold uppercase tracking-[0.15em] text-charcoal">Delivery and pickup</h2>
+            <dl className="space-y-3 text-sm text-charcoal/70">
+              <div className="flex items-baseline justify-between gap-4">
                 <dt>Within Port Harcourt</dt>
-                <dd className="font-semibold text-charcoal">{delivery.portHarcourtFee === 0 ? 'Free' : naira(delivery.portHarcourtFee)}</dd>
+                <dd className="shrink-0 font-semibold text-charcoal">{delivery.portHarcourtFee === 0 ? 'Free' : naira(delivery.portHarcourtFee)}</dd>
               </div>
-              <div className="flex flex-wrap justify-between gap-x-4">
-                <dt>Nationwide (outside Port Harcourt)</dt>
-                <dd className="font-semibold text-charcoal">{delivery.nationwideFee === 0 ? 'Free' : naira(delivery.nationwideFee)}</dd>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt>Outside Port Harcourt</dt>
+                <dd className="shrink-0 font-semibold text-charcoal">{delivery.nationwideFee === 0 ? 'Free' : naira(delivery.nationwideFee)}</dd>
               </div>
               {delivery.freeThreshold > 0 && (
-                <div className="flex flex-wrap justify-between gap-x-4">
-                  <dt>Orders of {naira(delivery.freeThreshold)} or more</dt>
-                  <dd className="font-semibold text-green-700">Free delivery</dd>
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt>Orders from {naira(delivery.freeThreshold)}</dt>
+                  <dd className="shrink-0 font-semibold text-green-700">Free delivery</dd>
                 </div>
               )}
-              <div className="flex flex-wrap justify-between gap-x-4">
-                <dt>Pickup{settings.pickup_address ? ` — ${settings.pickup_address}` : ''}</dt>
-                <dd className="font-semibold text-green-700">Free</dd>
+              <div className="flex items-baseline justify-between gap-4">
+                <dt>Pickup</dt>
+                <dd className="shrink-0 font-semibold text-green-700">Free</dd>
               </div>
+              {settings.pickup_address && (
+                <p className="text-center text-[13px] leading-relaxed text-charcoal/55">{settings.pickup_address}</p>
+              )}
             </dl>
-            <p className="mt-3 border-t border-beige pt-3 text-sm text-charcoal/60">
-              Sending it as a gift? Add a message and wrapping at checkout — we hide the price.
+            <p className="mt-4 border-t border-beige pt-4 text-center text-sm leading-relaxed text-charcoal/60">
+              Sending it as a gift? Add a message and wrapping at checkout. We will hide the price.
             </p>
           </div>
 

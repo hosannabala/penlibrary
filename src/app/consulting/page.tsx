@@ -34,7 +34,7 @@ const services = [
   },
   {
     title: 'Event Management',
-    body: 'End-to-end planning for literary events, book launches, and community reading initiatives.',
+    body: 'We plan literary events, book launches and community reading programmes from start to finish.',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
@@ -47,7 +47,7 @@ const steps = [
   { num: '01', title: 'Reach Out', body: 'Fill the form below or contact us directly via WhatsApp. We reply within 1-2 business days.' },
   { num: '02', title: 'Discovery Call', body: 'We schedule a call to understand your goals and context.' },
   { num: '03', title: 'Tailored Proposal', body: 'We send a custom plan and quote for your approval.' },
-  { num: '04', title: 'Execution', body: 'We deliver — on time and to your standard.' },
+  { num: '04', title: 'Execution', body: 'We deliver on time and to the standard we agreed.' },
 ]
 
 export default function ConsultingPage() {
@@ -86,7 +86,7 @@ export default function ConsultingPage() {
               Business Consulting
             </h1>
             <p className="text-base leading-relaxed text-white/60 sm:text-lg">
-              We help organisations and individuals build a culture of learning through curated programs, workshops, and strategic advisory.
+              We help organisations and individuals build a culture of learning through reading programmes, workshops and practical advice.
             </p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function ConsultingPage() {
             ))}
           </div>
           <ul className="mt-6 max-w-2xl space-y-2 text-left text-sm leading-relaxed text-charcoal/60">
-            <li><span className="font-bold text-charcoal">What you get:</span> a discovery call to understand your goals, then a tailored plan and quote before any work begins.</li>
+            <li><span className="font-bold text-charcoal">What you get:</span> a first call to understand what you need. Then we send a clear plan and price before work begins.</li>
             <li>Delivery in person or virtually, depending on the service you choose.</li>
           </ul>
         </div>

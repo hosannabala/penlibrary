@@ -40,7 +40,7 @@ function MarginLine({ label, margin, base }: { label: string; margin: number; ba
         {formatNaira(Math.abs(margin))}
       </span>{' '}
       per book ({pct}%)
-      {negative ? ' — you lose money on every sale at this price.' : ''}
+      {negative ? '. You would lose money on every sale at this price.' : ''}
     </p>
   )
 }

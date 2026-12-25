@@ -271,7 +271,7 @@ export default function CheckoutForm() {
           <path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" className="opacity-75" />
         </svg>
         <p className="text-lg font-bold text-navy">Confirming your payment…</p>
-        <p className="text-sm text-charcoal/50">Payment received — please do not close this page while we confirm your order.</p>
+        <p className="text-sm text-charcoal/50">Payment received. Please keep this page open while we confirm your order.</p>
       </div>
     )
   }
@@ -291,7 +291,7 @@ export default function CheckoutForm() {
         </p>
         {isGift && (
           <p className="text-sm text-charcoal/60 mb-1">
-            This is a gift{receiverName.trim() ? <> for {receiverName.trim()}</> : null} — we will hide the price{giftWrapping ? ' and wrap it' : ''}{giftMessage.trim() ? ' and include your message' : ''}.
+            This is a gift{receiverName.trim() ? <> for {receiverName.trim()}</> : null}. We will hide the price{giftWrapping ? ' and wrap it' : ''}{giftMessage.trim() ? ' and include your message' : ''}.
           </p>
         )}
         <p className="text-xs text-charcoal/40 mb-6 break-all">
@@ -351,7 +351,7 @@ export default function CheckoutForm() {
       <h1 className="font-display text-3xl font-bold text-navy mb-2 text-center sm:text-left">Checkout</h1>
       {!user && (
         <p className="text-sm text-charcoal/60 mb-6">
-          No account needed — you can check out as a guest. Creating an account is optional.
+          You do not need an account. You can check out as a guest, or create one if you want.
         </p>
       )}
       {user && <div className="mb-6" />}
@@ -386,7 +386,7 @@ export default function CheckoutForm() {
               </div>
               <div className="flex justify-between gap-3 text-sm text-charcoal/60">
                 <span className="min-w-0">
-                  {deliveryMethod === 'pickup' ? 'Pickup' : `Delivery — ${DELIVERY_ZONE_LABELS[deliveryZone]}`}
+                  {deliveryMethod === 'pickup' ? 'Pickup' : `Delivery to ${DELIVERY_ZONE_LABELS[deliveryZone]}`}
                 </span>
                 <span className="shrink-0 text-right">
                   {deliveryMethod === 'pickup'
@@ -430,7 +430,7 @@ export default function CheckoutForm() {
               <Link href={'/delivery-returns' as any} className="font-semibold text-terracotta hover:underline">
                 Delivery &amp; Returns
               </Link>{' '}
-              — fees, pickup and what to do if a book arrives damaged.
+              . You will find fees, pickup details and what to do if a book arrives damaged.
             </p>
           </div>
         </div>
@@ -609,7 +609,7 @@ export default function CheckoutForm() {
               </div>
             ) : (
               <div className="mt-4 p-4 bg-beige/30 border border-beige rounded-none text-sm">
-                <p className="font-semibold mb-1 text-navy">Pickup Location — Free</p>
+                <p className="font-semibold mb-1 text-navy">Pickup location. It is free</p>
                 <p className="text-charcoal/70 break-words">{PICKUP_ADDRESS}</p>
                 <p className="mt-2 text-xs text-charcoal/50">We will message you on WhatsApp when your order is ready. Bring your order confirmation when picking up.</p>
                 {isGift && (
@@ -687,7 +687,7 @@ export default function CheckoutForm() {
               </div>
             ) : (
               <p className="text-sm text-charcoal/60">
-                No delivery address needed — you will pick up from{' '}
+                You do not need a delivery address. You will pick up from{' '}
                 <span className="font-medium text-charcoal">{PICKUP_ADDRESS}</span>.
               </p>
             )}
@@ -705,7 +705,7 @@ export default function CheckoutForm() {
                 <span className="text-sm text-charcoal/70">
                   <span className="font-semibold text-charcoal">Save my details for faster checkout next time</span>
                   <br />
-                  <span className="text-xs">Optional. Creates a free account with your email address — guest checkout works without it.</span>
+                  <span className="text-xs">Optional. Creates a free account with your email address. You can also check out as a guest.</span>
                 </span>
               </label>
               {createAccount && (

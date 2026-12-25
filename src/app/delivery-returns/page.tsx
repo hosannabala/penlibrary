@@ -109,7 +109,7 @@ export default async function DeliveryReturnsPage() {
         </p>
         <p>
           Please make sure the phone number you give at checkout is reachable on
-          WhatsApp, and that your delivery address is complete — it helps your books
+          WhatsApp, and that your delivery address is complete. This helps your books
           reach you without delays.
         </p>
       </Section>
@@ -146,7 +146,7 @@ export default async function DeliveryReturnsPage() {
         </h2>
         <p className="text-sm text-charcoal/70 leading-relaxed mb-4">
           Questions about delivery, pickup or a return? The fastest way to reach us is
-          WhatsApp — include your order reference if you have one.
+          WhatsApp. Please include your order reference if you have one.
         </p>
         <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
           {whatsappUrl && (

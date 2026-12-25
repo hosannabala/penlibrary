@@ -62,7 +62,7 @@ function CallbackHandler() {
       <div className="h-1 w-12" style={{ backgroundColor: '#F07A22' }} />
       <h1 className="mt-5 text-2xl font-bold text-charcoal">We couldn&apos;t sign you in</h1>
       <p className="mt-2 text-sm leading-relaxed text-charcoal/60" role="alert">
-        The sign-in link may have expired or already been used. Try again, or head home and
+        The sign in link may have expired or already been used. Try again, or head home and
         start sign-in from there.
       </p>
       <p className="mt-3 text-sm leading-relaxed text-charcoal/60">
