@@ -4,11 +4,11 @@ import Hero from '../components/Hero'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getGallery } from '../lib/gallery'
-import { getAllBooks, getAllCategories } from '../lib/db'
+import { getAllBooks, getAllCategories, getClubMeetings } from '../lib/db'
 import { getSettings } from '../lib/settings'
 import { effectivePrice, parseDeliveryConfig, parseGiftWrappingFee } from '../lib/pricing'
 import { BOOK_CLUB_JOIN_FORM_URL } from '../lib/book-club'
-import type { Book, Category } from '../lib/types'
+import type { Book, Category, ClubMeeting } from '../lib/types'
 import dynamic from 'next/dynamic'
 
 const HomeShowcase = dynamic(() => import('../components/HomeShowcase'))
@@ -17,12 +17,16 @@ const NewsletterSignup = dynamic(() => import('../components/NewsletterSignup'))
 const naira = (n: number) => `₦${n.toLocaleString()}`
 
 export default async function Page() {
-  const [gallery, categories, books, settings] = await Promise.all([
+  const [gallery, categories, books, settings, meetings] = await Promise.all([
     getGallery().catch(() => [] as Awaited<ReturnType<typeof getGallery>>),
     getAllCategories().catch(() => [] as Category[]),
     getAllBooks().catch(() => [] as Book[]),
     getSettings(),
+    getClubMeetings().catch(() => [] as ClubMeeting[]),
   ])
+  const nextEvent = meetings
+    .filter(m => new Date(m.date).getTime() >= new Date().setHours(0, 0, 0, 0))
+    .sort((a, b) => a.date.localeCompare(b.date))[0]
   const delivery = parseDeliveryConfig(settings)
   const wrappingFee = parseGiftWrappingFee(settings)
   // The shipped default phone is a placeholder, not a real WhatsApp line.
@@ -164,6 +168,21 @@ export default async function Page() {
             Meet other readers, discuss the books that are shaping you, and
             never read alone again.
           </p>
+          {nextEvent && (
+            <Link href="/events" className="mx-auto mt-6 block w-full max-w-sm border border-white/25 text-left transition-colors hover:border-white/60">
+              {nextEvent.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={nextEvent.imageUrl} alt="" className="aspect-video w-full rounded-none object-cover" />
+              )}
+              <span className="block p-4">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">
+                  Next event · {new Date(nextEvent.date).toLocaleDateString('en-NG', { day: 'numeric', month: 'long' })}
+                  {nextEvent.time ? ` · ${nextEvent.time}` : ''}
+                </span>
+                <span className="font-display mt-1 block break-words text-lg font-bold leading-snug">{nextEvent.title}</span>
+              </span>
+            </Link>
+          )}
           <a
             href={BOOK_CLUB_JOIN_FORM_URL}
             target="_blank"

@@ -53,6 +53,7 @@ function mapMeeting(r: any): ClubMeeting {
     bookTitle: r.book_title ?? undefined,
     meetingLink: r.meeting_link ?? undefined,
     location: r.location ?? undefined,
+    imageUrl: r.image_url ?? undefined,
   }
 }
 
@@ -169,7 +170,7 @@ export async function getClubMeetings(): Promise<ClubMeeting[]> {
 }
 
 export async function addClubMeeting(meeting: Omit<ClubMeeting, 'id'>) {
-  const { error } = await supabase.from('club_meetings').insert({
+  const payload: Record<string, unknown> = {
     title: meeting.title,
     date: meeting.date,
     time: meeting.time ?? null,
@@ -179,7 +180,14 @@ export async function addClubMeeting(meeting: Omit<ClubMeeting, 'id'>) {
     book_title: meeting.bookTitle ?? null,
     meeting_link: meeting.meetingLink ?? null,
     location: meeting.location ?? null,
-  })
+    image_url: meeting.imageUrl ?? null,
+  }
+  let { error } = await supabase.from('club_meetings').insert(payload)
+  // Pre-migration fallback: save the event without the image column.
+  if (error && /image_url/.test(error.message)) {
+    delete payload.image_url
+    ;({ error } = await supabase.from('club_meetings').insert(payload))
+  }
   if (error) throw error
 }
 
@@ -194,8 +202,13 @@ export async function updateClubMeeting(id: string, updates: Partial<ClubMeeting
   if (updates.bookTitle !== undefined) payload.book_title = updates.bookTitle
   if (updates.meetingLink !== undefined) payload.meeting_link = updates.meetingLink
   if (updates.location !== undefined) payload.location = updates.location
+  if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl || null
 
-  const { error } = await supabase.from('club_meetings').update(payload).eq('id', id)
+  let { error } = await supabase.from('club_meetings').update(payload).eq('id', id)
+  if (error && /image_url/.test(error.message)) {
+    delete payload.image_url
+    ;({ error } = await supabase.from('club_meetings').update(payload).eq('id', id))
+  }
   if (error) throw error
 }
 

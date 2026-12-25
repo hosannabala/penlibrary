@@ -106,8 +106,7 @@ export default function Hero({
       />
       <div className="pl-shell relative grid items-center gap-6 py-8 text-center sm:py-14 md:grid-cols-2 md:gap-10 md:py-20 md:text-left">
         <div className="mx-auto max-w-xl md:mx-0">
-          <p className="pl-eyebrow">Pen Library Services · Knowledge covers the earth</p>
-          <h1 className="font-display mt-3 text-[2.6rem] font-bold leading-[1.02] sm:text-6xl lg:text-[4.25rem]">
+          <h1 className="font-display text-[2.6rem] font-bold leading-[1.02] sm:text-6xl lg:text-[4.25rem]">
             Books for the <em className="text-terracotta">season</em> you are in.
           </h1>
           <p className="mx-auto mt-4 hidden max-w-md text-base leading-relaxed text-charcoal/60 sm:block md:mx-0 md:text-lg">

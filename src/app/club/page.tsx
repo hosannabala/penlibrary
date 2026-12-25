@@ -88,6 +88,10 @@ export default function ClubPage() {
   function meetingCard(meeting: ClubMeeting) {
     return (
       <div key={meeting.id} className="flex min-w-0 flex-col border border-[#EBEBEB] text-left md:flex-row">
+        {meeting.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={meeting.imageUrl} alt="" className="aspect-video w-full shrink-0 rounded-none object-cover md:aspect-auto md:w-56 md:self-stretch" />
+        )}
         <div className="flex shrink-0 items-center justify-start gap-2 px-5 py-4 md:min-w-[90px] md:flex-col md:justify-center md:gap-0 md:px-6 md:py-6" style={{ backgroundColor: '#1E3777' }}>
           <span className="text-[11px] font-bold uppercase tracking-widest text-white/60">
             {new Date(meeting.date).toLocaleDateString('en-US', { month: 'short' })}
@@ -218,6 +222,10 @@ export default function ClubPage() {
         ) : (
           <>
             <div className="border-2 p-6 text-left sm:p-8" style={{ borderColor: '#1E3777' }}>
+              {nextMeeting.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={nextMeeting.imageUrl} alt="" className="mb-5 aspect-video w-full rounded-none object-cover" />
+              )}
               <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: '#F07A22' }}>
                 {MEETING_TYPE_LABELS[nextMeeting.type] ?? nextMeeting.type} ·{' '}
                 {new Date(nextMeeting.date).toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -277,6 +285,10 @@ export default function ClubPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {past.map(meeting => (
                   <div key={meeting.id} className="min-w-0 border border-[#EBEBEB] p-5 text-left">
+                    {meeting.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={meeting.imageUrl} alt="" className="mb-4 aspect-video w-full rounded-none object-cover" />
+                    )}
                     <p className="mb-2 text-[11px] font-bold uppercase tracking-widest" style={{ color: '#F07A22' }}>
                       {new Date(meeting.date).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>

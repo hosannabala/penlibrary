@@ -88,6 +88,7 @@ create table if not exists club_meetings (
   book_title    text,
   meeting_link  text,
   location      text,
+  image_url     text,
   created_at    timestamptz not null default now()
 );
 

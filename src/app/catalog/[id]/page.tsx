@@ -161,14 +161,14 @@ export default function ProductPage({ params }: Props) {
     : null
 
   return (
-    <div className="mx-auto max-w-5xl py-8 sm:py-12">
+    <div className="mx-auto max-w-5xl py-8 sm:py-12 lg:max-w-6xl lg:py-16">
       <Link href="/catalog" className="inline-flex items-center gap-1 text-sm text-charcoal/50 hover:text-terracotta transition-colors mb-8">
         ← Back to Catalogue
       </Link>
 
-      <div className="grid md:grid-cols-2 gap-8 md:gap-16">
+      <div className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-start md:gap-14 lg:gap-20">
         {/* Cover */}
-        <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] self-start overflow-hidden border border-beige bg-white shadow-lift sm:max-w-sm">
+        <div className="relative mx-auto aspect-[2/3] w-full max-w-[280px] self-start overflow-hidden border border-beige bg-white shadow-lift sm:max-w-sm md:mx-0 md:max-w-md lg:max-w-[440px]">
           {book.coverUrl ? (
             <Image src={book.coverUrl} alt={book.title} fill className="object-cover" priority sizes="(max-width: 768px) 280px, 400px" />
           ) : (
@@ -198,7 +198,7 @@ export default function ProductPage({ params }: Props) {
           {book.category && (
             <div className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta mb-2 break-words">{book.category}</div>
           )}
-          <h1 className="font-display mb-2 break-words text-3xl font-bold leading-tight text-navy md:text-[2.75rem]">{book.title}</h1>
+          <h1 className="font-display mb-2 break-words text-3xl font-bold leading-tight text-navy md:text-[2.75rem] lg:text-5xl lg:leading-[1.08]">{book.title}</h1>
           <p className="text-base md:text-lg text-charcoal/60 mb-5 break-words">by {book.author}</p>
 
           <div className="mb-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 md:justify-start">
@@ -367,11 +367,11 @@ export default function ProductPage({ params }: Props) {
 
       {/* Details */}
       {details.length > 0 && (
-        <section className="mt-10 max-w-3xl">
+        <section className="mt-10 max-w-3xl lg:max-w-4xl">
           <h2 className="font-display mb-4 text-center text-2xl font-bold text-navy md:text-left">Book details</h2>
-          <dl className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-beige border border-beige">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {details.map(row => (
-              <div key={row.label} className="bg-white px-4 py-3 min-w-0">
+              <div key={row.label} className="min-w-0 border border-beige bg-white px-4 py-3 md:px-5 md:py-4">
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-charcoal/45">{row.label}</dt>
                 <dd className="text-sm font-medium text-charcoal mt-1 break-words">{row.value}</dd>
               </div>
@@ -392,7 +392,7 @@ export default function ProductPage({ params }: Props) {
               View all →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-4 lg:gap-x-8">
             {related.map(b => (
               <ProductCard key={b.id} book={b} />
             ))}

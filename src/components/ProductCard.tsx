@@ -39,7 +39,7 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
             alt={book.title}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className="object-contain group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[#2E2E2E]/10 font-bold text-7xl select-none">
@@ -49,21 +49,21 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
 
         {/* Badge — priority: sale > featured > new */}
         {isSale ? (
-          <span className="absolute top-10 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
+          <span className="absolute left-2 top-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
             -{pct}%
           </span>
         ) : book.featured ? (
-          <span className="absolute top-10 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
+          <span className="absolute left-2 top-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
             Featured
           </span>
         ) : isNew ? (
-          <span className="absolute top-10 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
+          <span className="absolute left-2 top-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
             New
           </span>
         ) : null}
 
         {isLowStock && (
-          <span className="absolute top-10 right-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
+          <span className="absolute right-2 top-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
             {showStockCount ? `Only ${book.stock} left` : 'In stock'}
           </span>
         )}

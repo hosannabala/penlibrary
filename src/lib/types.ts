@@ -97,6 +97,7 @@ export type ClubMeeting = {
   bookTitle?: string
   description?: string
   meetingLink?: string
+  imageUrl?: string
   type: 'discussion' | 'event' | 'meetup'
 }
 

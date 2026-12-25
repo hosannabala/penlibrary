@@ -127,6 +127,7 @@ const INITIAL_MEETING: Partial<ClubMeeting> = {
   description: '',
   type: 'discussion',
   meetingLink: '',
+  imageUrl: '',
 }
 
 /**
@@ -224,6 +225,7 @@ export default function AdminPage() {
   const [isMeetingFormOpen, setIsMeetingFormOpen] = useState(false)
   const [editingMeeting, setEditingMeeting] = useState<ClubMeeting | null>(null)
   const [meetingSaving, setMeetingSaving] = useState(false)
+  const [eventImageUploading, setEventImageUploading] = useState(false)
 
   const [galleryUrl, setGalleryUrl] = useState('')
   const [galleryTitle, setGalleryTitle] = useState('')
@@ -604,6 +606,26 @@ export default function AdminPage() {
         }
       }
     )
+  }
+
+  async function handleEventImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setEventImageUploading(true)
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const res = await fetch('/api/upload', { method: 'POST', body })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Event image upload failed.')
+      setMeetingForm(f => ({ ...f, imageUrl: data.url }))
+      addToast('success', 'Event image uploaded.')
+    } catch (error: any) {
+      addToast('error', error?.message || 'Failed to upload the event image.')
+    } finally {
+      setEventImageUploading(false)
+    }
   }
 
   async function handleSaveMeeting(e: React.FormEvent) {
@@ -999,7 +1021,7 @@ export default function AdminPage() {
           </div>
 
           <section className={`${cardCls} p-5 sm:p-7`}>
-            <h3 className="text-center font-serif text-3xl font-bold text-[#1e3777]">Sales graph</h3>
+            <h3 className="text-center font-serif text-3xl font-bold text-[#1e3777]">Sales</h3>
             <p className="mt-2 text-center text-sm text-[#5a6478]">Revenue by day, from paid orders only.</p>
             <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-none border border-[#e3d9c6]" role="group" aria-label="Sales chart range">
               {([7, 30] as const).map(range => (
@@ -1403,6 +1425,10 @@ export default function AdminPage() {
             <ul className="space-y-3">
               {meetings.map(meeting => (
                 <li key={meeting.id} className={`${cardCls} p-4 sm:p-5`}>
+                  {meeting.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={meeting.imageUrl} alt="" className="mb-4 aspect-video w-full rounded-none border border-[#e3d9c6] object-cover" />
+                  )}
                   <div className="flex gap-4">
                     <div className="flex h-fit w-16 shrink-0 flex-col items-center rounded-none border border-[#e3d9c6] bg-[#f7f1e6] px-2 py-3 text-center">
                       <span className="text-xs font-bold uppercase text-terracotta">
@@ -1987,6 +2013,21 @@ export default function AdminPage() {
                 className={textareaCls}
               />
             </Field>
+            <Field label="Event image (optional)" hint="Shown on the club, events and home pages.">
+              {meetingForm.imageUrl ? (
+                <div className="space-y-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={meetingForm.imageUrl} alt="Event image preview" className="aspect-video w-full rounded-none border border-[#e3d9c6] object-cover" />
+                  <button type="button" onClick={() => setMeetingForm({ ...meetingForm, imageUrl: '' })} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-red-600 hover:underline">
+                    Remove image
+                  </button>
+                </div>
+              ) : null}
+              <label className={`${btnSecondary} mt-1 inline-flex cursor-pointer items-center justify-center`}>
+                {eventImageUploading ? 'Uploading...' : meetingForm.imageUrl ? 'Change photo' : 'Take or choose a photo'}
+                <input type="file" accept="image/*" onChange={handleEventImageUpload} disabled={eventImageUploading} className="hidden" aria-label="Upload event image" />
+              </label>
+            </Field>
             <Field label="Linked book (optional)">
               <AdminSelect
                 value={meetingForm.bookId ?? ''}
@@ -2016,7 +2057,7 @@ export default function AdminPage() {
               >
                 Cancel
               </button>
-              <button type="submit" disabled={meetingSaving} className={btnPrimary}>
+              <button type="submit" disabled={meetingSaving || eventImageUploading} className={btnPrimary}>
                 {meetingSaving ? 'Saving...' : editingMeeting ? 'Save changes' : 'Schedule event'}
               </button>
             </div>
