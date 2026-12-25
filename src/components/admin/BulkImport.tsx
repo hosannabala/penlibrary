@@ -241,7 +241,7 @@ export default function BulkImport({
     >
       {result ? (
         <div className="space-y-4">
-          <p className="text-sm font-semibold text-charcoal">Import complete</p>
+          <p className="text-sm font-semibold text-[#5a6478]">Import complete</p>
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-none border border-green-200 bg-green-50 p-4 text-center">
               <p className="text-3xl font-bold text-green-700">{result.added}</p>
@@ -256,7 +256,7 @@ export default function BulkImport({
               <p className="mt-1 text-xs font-bold uppercase tracking-wide text-amber-700">Skipped</p>
             </div>
           </div>
-          <p className="text-sm text-charcoal/55">
+          <p className="text-sm text-[#5a6478]">
             Skipped rows were duplicates you chose to skip or rows the server could not import.
           </p>
           {result.warning ? (
@@ -270,9 +270,9 @@ export default function BulkImport({
         </div>
       ) : (
         <div className="space-y-6">
-          <section className="rounded-none border border-beige bg-offwhite p-4">
-            <h4 className="text-sm font-bold text-charcoal">Start from the template</h4>
-            <p className="mt-1 text-sm leading-relaxed text-charcoal/55">
+          <section className="rounded-none border border-[#e3d9c6] bg-[#f7f1e6] p-4">
+            <h4 className="text-sm font-bold text-[#5a6478]">Start from the template</h4>
+            <p className="mt-1 text-sm leading-relaxed text-[#5a6478]">
               One book per row. Title, author, price and stock are required. ISBN and status
               (draft or published) are optional. Cover must be an image link.
             </p>
@@ -283,7 +283,7 @@ export default function BulkImport({
 
           <section>
             <div
-              className="grid grid-cols-2 gap-1 rounded-none border border-beige bg-white p-1"
+              className="grid grid-cols-2 gap-1 rounded-none border border-[#e3d9c6] bg-[#ffffff] p-1"
               role="group"
               aria-label="Import source"
             >
@@ -300,8 +300,8 @@ export default function BulkImport({
                   aria-pressed={source === option.value}
                   className={`min-h-[44px] rounded-none px-3 text-sm font-semibold transition-colors ${
                     source === option.value
-                      ? 'bg-charcoal text-white'
-                      : 'text-charcoal/60 hover:bg-offwhite'
+                      ? 'bg-[#1e3777] text-white'
+                      : 'text-[#5a6478] hover:bg-[#f7f1e6]'
                   }`}
                 >
                   {option.label}
@@ -339,7 +339,7 @@ export default function BulkImport({
                   className={textareaCls}
                   aria-label="Paste book rows"
                 />
-                <p className="text-xs leading-relaxed text-charcoal/50">
+                <p className="text-xs leading-relaxed text-[#5a6478]">
                   Simple lines are read as Title, Author, Price, Stock, Category. Rows copied
                   from a spreadsheet work too.
                 </p>
@@ -353,23 +353,23 @@ export default function BulkImport({
           {preview.length > 0 ? (
             <section className="space-y-4">
               <div>
-                <h4 className="text-sm font-bold text-charcoal">
+                <h4 className="text-sm font-bold text-[#5a6478]">
                   Preview: {summary.toImport} to import
                   {summary.duplicates > 0 ? `, ${summary.duplicates} already in store` : ''}
                   {summary.invalid > 0 ? `, ${summary.invalid} invalid` : ''}
                   {summary.excluded > 0 ? `, ${summary.excluded} unticked` : ''}
                 </h4>
-                <p className="mt-1 text-sm text-charcoal/55">
+                <p className="mt-1 text-sm text-[#5a6478]">
                   Untick any row to leave it out. You can fix the price and stock here before
                   importing.
                 </p>
               </div>
 
-              <ul className="max-h-[46dvh] divide-y divide-beige overflow-y-auto rounded-none border border-beige">
+              <ul className="max-h-[46dvh] divide-y divide-[#e3d9c6] overflow-y-auto rounded-none border border-[#e3d9c6]">
                 {preview.map(row => (
                   <li
                     key={row.rowNum}
-                    className={`p-3 ${row.valid ? 'bg-white' : 'bg-red-50/60'}`}
+                    className={`p-3 ${row.valid ? 'bg-[#ffffff]' : 'bg-red-500/10'}`}
                   >
                     <div className="flex items-start gap-3">
                       <input
@@ -381,21 +381,21 @@ export default function BulkImport({
                         className="mt-1 h-5 w-5 shrink-0 accent-terracotta disabled:opacity-40"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold leading-snug text-charcoal">
+                        <p className="text-sm font-semibold leading-snug text-[#5a6478]">
                           {row.book.title || 'Untitled'}{' '}
-                          <span className="font-normal text-charcoal/50">
+                          <span className="font-normal text-[#5a6478]">
                             by {row.book.author || 'unknown author'}
                           </span>
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs text-charcoal/45">Row {row.rowNum}</span>
+                          <span className="text-xs text-[#5a6478]">Row {row.rowNum}</span>
                           {row.duplicate ? <Badge tone="amber">Already in store</Badge> : null}
                           {row.book.status === 'draft' ? <Badge tone="neutral">Draft</Badge> : null}
                           {!row.valid ? <Badge tone="red">{row.error}</Badge> : null}
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-2">
                           <label className="block">
-                            <span className="mb-1 block text-xs font-semibold text-charcoal/55">
+                            <span className="mb-1 block text-xs font-semibold text-[#5a6478]">
                               Price (₦)
                             </span>
                             <input
@@ -416,7 +416,7 @@ export default function BulkImport({
                             />
                           </label>
                           <label className="block">
-                            <span className="mb-1 block text-xs font-semibold text-charcoal/55">
+                            <span className="mb-1 block text-xs font-semibold text-[#5a6478]">
                               Stock
                             </span>
                             <input
@@ -444,7 +444,7 @@ export default function BulkImport({
               </ul>
 
               <fieldset>
-                <legend className="text-sm font-bold text-charcoal">
+                <legend className="text-sm font-bold text-[#5a6478]">
                   Books that are already in your store
                 </legend>
                 <div className="mt-2 space-y-2">
@@ -468,7 +468,7 @@ export default function BulkImport({
                       className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-none border p-3 transition-colors ${
                         duplicateMode === option.value
                           ? 'border-terracotta bg-terracotta/5'
-                          : 'border-beige bg-white hover:bg-offwhite'
+                          : 'border-[#e3d9c6] bg-[#ffffff] hover:bg-[#f7f1e6]'
                       }`}
                     >
                       <input
@@ -480,10 +480,10 @@ export default function BulkImport({
                         className="mt-0.5 h-5 w-5 shrink-0 accent-terracotta"
                       />
                       <span>
-                        <span className="block text-sm font-semibold text-charcoal">
+                        <span className="block text-sm font-semibold text-[#5a6478]">
                           {option.label}
                         </span>
-                        <span className="block text-xs leading-relaxed text-charcoal/55">
+                        <span className="block text-xs leading-relaxed text-[#5a6478]">
                           {option.description}
                         </span>
                       </span>
@@ -492,7 +492,7 @@ export default function BulkImport({
                 </div>
               </fieldset>
 
-              <div className="sticky bottom-0 -mx-4 border-t border-beige bg-white px-4 pb-1 pt-3 sm:-mx-6 sm:px-6">
+              <div className="sticky bottom-0 -mx-4 border-t border-[#e3d9c6] bg-[#ffffff] px-4 pb-1 pt-3 sm:-mx-6 sm:px-6">
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
                   <button
                     type="button"
@@ -514,7 +514,7 @@ export default function BulkImport({
                   </button>
                 </div>
                 {summary.duplicates > 0 ? (
-                  <p className="pt-2 text-center text-xs text-charcoal/50 sm:text-right">
+                  <p className="pt-2 text-center text-xs text-[#5a6478] sm:text-right">
                     {summary.duplicates} duplicate{summary.duplicates === 1 ? '' : 's'} will be{' '}
                     {duplicateMode === 'update' ? 'updated' : 'skipped'}.
                   </p>

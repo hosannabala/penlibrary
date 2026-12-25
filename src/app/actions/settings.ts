@@ -21,7 +21,7 @@ export async function getSettingsAction(): Promise<SiteSettings> {
 export async function updateAllSettingsAction(settings: Partial<SiteSettings>) {
   await requireAdmin()
   const db = createServerClient()
-  const NUMERIC_KEYS = new Set(['delivery_fee_port_harcourt', 'delivery_fee_nationwide', 'free_delivery_threshold', 'low_stock_threshold'])
+  const NUMERIC_KEYS = new Set(['delivery_fee_port_harcourt', 'delivery_fee_nationwide', 'free_delivery_threshold', 'low_stock_threshold', 'gift_wrapping_fee'])
   const rows = Object.entries(settings).map(([key, value]) => ({
     key,
     value: NUMERIC_KEYS.has(key)

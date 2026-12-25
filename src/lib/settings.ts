@@ -14,6 +14,7 @@ export type SiteSettings = {
   free_delivery_threshold: string
   low_stock_threshold: string
   show_stock_count_to_customers: string
+  gift_wrapping_fee: string
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -30,6 +31,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   free_delivery_threshold: '20000',
   low_stock_threshold: '3',
   show_stock_count_to_customers: 'true',
+  gift_wrapping_fee: '0',
 }
 
 /** Copies at or below this number are marked low stock in admin. */

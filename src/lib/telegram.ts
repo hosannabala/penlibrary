@@ -14,6 +14,15 @@ export type TelegramOrderAlert = {
   customerEmail?: string | null
   deliveryMethod: 'delivery' | 'pickup'
   address?: string | null
+  gift?: {
+    receiverName?: string | null
+    receiverPhone?: string | null
+    message?: string | null
+    wrapping?: boolean
+    wrappingFee?: number
+  } | null
+  /** Pre-migration fallback note kept in courier_name (see actions/orders). */
+  giftNote?: string | null
 }
 
 function escapeHtml(value: string): string {
@@ -44,6 +53,19 @@ export async function sendTelegramOrderAlert(order: TelegramOrderAlert): Promise
       order.deliveryMethod === 'pickup'
         ? 'Fulfilment: <b>Pickup</b>'
         : `Delivery to: ${escapeHtml(order.address ?? '—')}`,
+      ...(order.gift
+        ? [
+            '',
+            '🎁 <b>This is a gift — hide the price</b>',
+            `Receiver: ${escapeHtml(order.gift.receiverName ?? '—')} (${escapeHtml(order.gift.receiverPhone ?? '—')})`,
+            order.gift.wrapping
+              ? `Wrapping: <b>Yes</b>${order.gift.wrappingFee ? ` (₦${order.gift.wrappingFee.toLocaleString()} paid)` : ' (free)'}`
+              : 'Wrapping: No',
+            ...(order.gift.message ? [`Gift message: “${escapeHtml(order.gift.message)}”`] : []),
+          ]
+        : order.giftNote
+          ? ['', `🎁 <b>${escapeHtml(order.giftNote)}</b>`]
+          : []),
       '',
       'Admin: https://penlibrary.vercel.app/admin',
     ]

@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <Section title="1. Information We Collect">
         <p>When you use Pen Library Services, we may collect:</p>
         <ul className="list-disc pl-5 space-y-1">
-          <li>Contact details (name, email address, phone number) provided during checkout or sign-up</li>
+          <li>Contact details (name, email address, phone number) provided during checkout or signing up</li>
           <li>Delivery address provided at checkout</li>
           <li>Order history and transaction records</li>
           <li>Account information if you sign in with Google (name, profile picture)</li>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="3. Payment Security">
-        <p>All payments are processed securely by Paystack. We do not store your card details. Payment information is transmitted directly to Paystack using industry-standard TLS encryption.</p>
+        <p>All payments are processed securely by Paystack. We do not store your card details. Payment information is transmitted directly to Paystack using secure TLS encryption.</p>
       </Section>
 
       <Section title="4. Cookies">
@@ -73,12 +73,12 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="7. Third-Party Services">
-        <p>We use the following third-party services which have their own privacy policies:</p>
+        <p>We use the following other services which have their own privacy policies:</p>
         <ul className="list-disc pl-5 space-y-1">
-          <li>Paystack — payment processing</li>
-          <li>Google OAuth — optional sign-in</li>
-          <li>Supabase — database and authentication</li>
-          <li>Delivery partners — to deliver your order</li>
+          <li>Paystack for payment processing</li>
+          <li>Google for optional sign in</li>
+          <li>Supabase for our database and sign in</li>
+          <li>Delivery partners who bring your order to you</li>
         </ul>
       </Section>
 

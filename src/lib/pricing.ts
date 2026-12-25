@@ -87,8 +87,65 @@ export type PricedOrder = {
   items: OrderLineSnapshot[]
   subtotal: number
   shippingFee: number
+  /** Server-set gift wrapping fee actually charged (0 unless gift + wrapping). */
+  giftWrappingFee: number
   total: number
   freeDelivery: boolean
+}
+
+/** What the client may ask for. The fee itself never comes from the client. */
+export type GiftRequest = { isGift?: boolean; giftWrapping?: boolean }
+
+export type GiftDetails = {
+  isGift: boolean
+  receiverName: string
+  receiverPhone: string
+  message: string
+  giftWrapping: boolean
+}
+
+const GIFT_PHONE_RE = /^\+?[\d\s()-]{7,20}$/
+
+function cleanGiftText(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.trim().slice(0, max) : ''
+}
+
+/**
+ * Validate + clean gift details from the client. A non-gift order carries no
+ * gift data at all, whatever the payload claimed. Throws customer-safe
+ * messages when a gift is missing its receiver.
+ */
+export function normalizeGiftDetails(input: unknown): GiftDetails {
+  const raw = (input ?? {}) as Record<string, unknown>
+  if (raw.isGift !== true) {
+    return { isGift: false, receiverName: '', receiverPhone: '', message: '', giftWrapping: false }
+  }
+  const receiverName = cleanGiftText(raw.giftReceiverName ?? raw.receiverName, 120)
+  const receiverPhone = cleanGiftText(raw.giftReceiverPhone ?? raw.receiverPhone, 25)
+  const message = cleanGiftText(raw.giftMessage ?? raw.message, 500)
+  if (receiverName.length < 2) throw new Error('Please enter the name of the person receiving this gift.')
+  if (!GIFT_PHONE_RE.test(receiverPhone)) {
+    throw new Error('Please enter a valid phone number for the person receiving this gift.')
+  }
+  return {
+    isGift: true,
+    receiverName,
+    receiverPhone,
+    message,
+    giftWrapping: raw.giftWrapping === true,
+  }
+}
+
+/** Gift wrapping fee from site_settings; 0 (free wrapping) when unset. */
+export function parseGiftWrappingFee(settings?: Record<string, unknown> | null): number {
+  if (!settings) return 0
+  return feeValue(settings.gift_wrapping_fee, 0)
+}
+
+/** The fee charged: only for a gift the customer asked us to wrap. */
+export function giftWrappingFeeFor(gift: GiftRequest | undefined, configuredFee: number): number {
+  if (!gift?.isGift || !gift.giftWrapping) return 0
+  return Number.isFinite(configuredFee) && configuredFee > 0 ? Math.round(configuredFee) : 0
 }
 
 function round2(n: number): number {
@@ -179,6 +236,7 @@ export function priceOrderFromCatalog(
   deliveryMethod: DeliveryMethod,
   zone: DeliveryZone = 'port_harcourt',
   config: DeliveryConfig = DEFAULT_DELIVERY_CONFIG,
+  gift?: GiftRequest & { wrappingFee?: number },
 ): PricedOrder {
   const byId = new Map(catalog.map(b => [b.id, b]))
   const items: OrderLineSnapshot[] = []
@@ -228,11 +286,13 @@ export function priceOrderFromCatalog(
   }
 
   const shippingFee = shippingFeeFor(subtotal, deliveryMethod, zone, config)
+  const giftWrappingFee = giftWrappingFeeFor(gift, gift?.wrappingFee ?? 0)
   return {
     items,
     subtotal,
     shippingFee,
-    total: round2(subtotal + shippingFee),
+    giftWrappingFee,
+    total: round2(subtotal + shippingFee + giftWrappingFee),
     freeDelivery: deliveryMethod === 'delivery' && shippingFee === 0,
   }
 }
@@ -242,15 +302,18 @@ export function computeTotals(
   deliveryMethod: DeliveryMethod,
   zone: DeliveryZone = 'port_harcourt',
   config: DeliveryConfig = DEFAULT_DELIVERY_CONFIG,
-): { subtotal: number; shippingFee: number; total: number; freeDelivery: boolean } {
+  gift?: GiftRequest & { wrappingFee?: number },
+): { subtotal: number; shippingFee: number; giftWrappingFee: number; total: number; freeDelivery: boolean } {
   const subtotal = round2(
     lines.reduce((sum, l) => sum + effectivePrice(l) * l.quantity, 0),
   )
-  const shippingFee = shippingFeeFor(subtotal, deliveryMethod)
+  const shippingFee = shippingFeeFor(subtotal, deliveryMethod, zone, config)
+  const giftWrappingFee = giftWrappingFeeFor(gift, gift?.wrappingFee ?? 0)
   return {
     subtotal,
     shippingFee,
-    total: round2(subtotal + shippingFee),
+    giftWrappingFee,
+    total: round2(subtotal + shippingFee + giftWrappingFee),
     freeDelivery: deliveryMethod === 'delivery' && shippingFee === 0,
   }
 }

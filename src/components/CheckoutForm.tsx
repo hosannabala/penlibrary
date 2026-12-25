@@ -9,6 +9,7 @@ import { createPendingOrderAction } from '../app/actions/orders'
 import {
   effectivePrice,
   parseDeliveryConfig,
+  parseGiftWrappingFee,
   shippingFeeFor,
   DELIVERY_ZONE_LABELS,
   type DeliveryZone,
@@ -17,7 +18,7 @@ import {
 
 
 type Stage = 'form' | 'verifying' | 'complete'
-type FieldErrors = Partial<Record<'name' | 'email' | 'phone' | 'street' | 'city' | 'state' | 'agreed' | 'password' | 'confirmPassword', string>>
+type FieldErrors = Partial<Record<'name' | 'email' | 'phone' | 'street' | 'city' | 'state' | 'agreed' | 'password' | 'confirmPassword' | 'receiverName' | 'receiverPhone', string>>
 
 const inputCls = (invalid?: string) =>
   `w-full min-w-0 px-4 py-3 border rounded-none text-sm bg-white focus:outline-none transition-colors ${
@@ -73,6 +74,12 @@ export default function CheckoutForm() {
 
   const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>('port_harcourt')
 
+  const [isGift, setIsGift] = useState(false)
+  const [receiverName, setReceiverName] = useState('')
+  const [receiverPhone, setReceiverPhone] = useState('')
+  const [giftMessage, setGiftMessage] = useState('')
+  const [giftWrapping, setGiftWrapping] = useState(false)
+
   const [createAccount, setCreateAccount] = useState(false)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -91,7 +98,11 @@ export default function CheckoutForm() {
   const FREE_DELIVERY_THRESHOLD = deliveryConfig.freeThreshold
   const freeDelivery = deliveryMethod === 'delivery' && shippingFeeFor(total, deliveryMethod, deliveryZone, deliveryConfig) === 0
   const shippingFee = shippingFeeFor(total, deliveryMethod, deliveryZone, deliveryConfig)
-  const finalTotal = total + shippingFee
+  // Wrapping fee set by the store in Settings; the server reads the same
+  // setting and recomputes — this previews that total.
+  const wrappingFee = parseGiftWrappingFee(siteSettings)
+  const giftWrappingFee = isGift && giftWrapping ? wrappingFee : 0
+  const finalTotal = total + shippingFee + giftWrappingFee
 
   // Load Paystack inline script once
   useEffect(() => {
@@ -123,6 +134,10 @@ export default function CheckoutForm() {
       if (!city) errors.city = 'Please enter your city.'
       if (!state) errors.state = 'Please select your state.'
     }
+    if (isGift) {
+      if (!receiverName.trim()) errors.receiverName = 'Please enter the name of the person receiving this gift.'
+      if (!receiverPhone.trim()) errors.receiverPhone = 'Please enter a phone number for the person receiving this gift.'
+    }
     if (!agreed) errors.agreed = 'Please agree to the Terms & Conditions to proceed.'
     if (createAccount && password !== confirmPassword) {
       errors.confirmPassword = 'Passwords do not match.'
@@ -136,7 +151,15 @@ export default function CheckoutForm() {
       return
     }
     if (deliveryMethod === 'delivery' && (!street || !city || !state)) {
-      setError('Please enter your full shipping address (street, city and state).')
+      setError(
+        isGift
+          ? 'Please enter the full delivery address for the person receiving this gift (street, city and state).'
+          : 'Please enter your full shipping address (street, city and state).'
+      )
+      return
+    }
+    if (isGift && (!receiverName.trim() || !receiverPhone.trim())) {
+      setError('Please add the name and phone number of the person receiving this gift.')
       return
     }
     if (!agreed) {
@@ -180,6 +203,11 @@ export default function CheckoutForm() {
         deliveryMethod,
         shippingAddress,
         deliveryZone,
+        isGift,
+        giftReceiverName: isGift ? receiverName.trim() : undefined,
+        giftReceiverPhone: isGift ? receiverPhone.trim() : undefined,
+        giftMessage: isGift ? giftMessage.trim() : undefined,
+        giftWrapping: isGift ? giftWrapping : undefined,
       })
 
       // Optional account creation — fire-and-forget
@@ -243,7 +271,7 @@ export default function CheckoutForm() {
           <path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" className="opacity-75" />
         </svg>
         <p className="text-lg font-bold text-navy">Confirming your payment…</p>
-        <p className="text-sm text-charcoal/50">Payment received — please do not close this page while we confirm your order.</p>
+        <p className="text-sm text-charcoal/50">Payment received. Please keep this page open while we confirm your order.</p>
       </div>
     )
   }
@@ -261,6 +289,11 @@ export default function CheckoutForm() {
         <p className="text-charcoal/60 text-sm mb-1">
           Your payment is confirmed and your order is being processed.
         </p>
+        {isGift && (
+          <p className="text-sm text-charcoal/60 mb-1">
+            This is a gift{receiverName.trim() ? <> for {receiverName.trim()}</> : null}. We will hide the price{giftWrapping ? ' and wrap it' : ''}{giftMessage.trim() ? ' and include your message' : ''}.
+          </p>
+        )}
         <p className="text-xs text-charcoal/40 mb-6 break-all">
           Order / payment reference: <span className="font-mono font-bold text-charcoal">{orderRef}</span>
         </p>
@@ -307,7 +340,7 @@ export default function CheckoutForm() {
   return (
     <div className="max-w-5xl mx-auto py-8 sm:py-10 px-4">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider mb-6 overflow-x-auto whitespace-nowrap pb-1">
+      <div className="flex items-center justify-center sm:justify-start gap-2 text-[11px] font-semibold uppercase tracking-wider mb-6 overflow-x-auto whitespace-nowrap pb-1">
         <Link href="/cart" className="text-charcoal/50 hover:text-terracotta transition-colors shrink-0">Cart</Link>
         <span className="text-charcoal/30 shrink-0">›</span>
         <span className="text-terracotta shrink-0">Checkout</span>
@@ -315,10 +348,10 @@ export default function CheckoutForm() {
         <span className="text-charcoal/40 shrink-0">Complete</span>
       </div>
 
-      <h1 className="text-2xl font-bold text-navy mb-1">Checkout</h1>
+      <h1 className="font-display text-3xl font-bold text-navy mb-2 text-center sm:text-left">Checkout</h1>
       {!user && (
         <p className="text-sm text-charcoal/60 mb-6">
-          No account needed — you can check out as a guest. Creating an account is optional.
+          You do not need an account. You can check out as a guest, or create one if you want.
         </p>
       )}
       {user && <div className="mb-6" />}
@@ -353,7 +386,7 @@ export default function CheckoutForm() {
               </div>
               <div className="flex justify-between gap-3 text-sm text-charcoal/60">
                 <span className="min-w-0">
-                  {deliveryMethod === 'pickup' ? 'Pickup' : `Delivery — ${DELIVERY_ZONE_LABELS[deliveryZone]}`}
+                  {deliveryMethod === 'pickup' ? 'Pickup' : `Delivery to ${DELIVERY_ZONE_LABELS[deliveryZone]}`}
                 </span>
                 <span className="shrink-0 text-right">
                   {deliveryMethod === 'pickup'
@@ -363,6 +396,18 @@ export default function CheckoutForm() {
                       : `₦${shippingFee.toLocaleString()}`}
                 </span>
               </div>
+              {isGift && giftWrapping && (
+                <div className="flex justify-between gap-3 text-sm text-charcoal/60">
+                  <span>Gift wrapping</span>
+                  <span className="shrink-0">{giftWrappingFee > 0 ? `₦${giftWrappingFee.toLocaleString()}` : 'Free'}</span>
+                </div>
+              )}
+              {isGift && (
+                <p className="text-xs leading-relaxed text-charcoal/50">
+                  This is a gift, so we will hide the price
+                  {receiverName.trim() ? <> for {receiverName.trim()}</> : null}.
+                </p>
+              )}
               {deliveryMethod === 'delivery' && !freeDelivery && FREE_DELIVERY_THRESHOLD > 0 && total > 0 && (
                 <p className="text-xs text-charcoal/50">
                   Add ₦{(FREE_DELIVERY_THRESHOLD - total).toLocaleString()} more for free delivery.
@@ -385,7 +430,7 @@ export default function CheckoutForm() {
               <Link href={'/delivery-returns' as any} className="font-semibold text-terracotta hover:underline">
                 Delivery &amp; Returns
               </Link>{' '}
-              — fees, pickup and what to do if a book arrives damaged.
+              . You will find fees, pickup details and what to do if a book arrives damaged.
             </p>
           </div>
         </div>
@@ -395,7 +440,7 @@ export default function CheckoutForm() {
 
           {/* 1 — Contact */}
           <section className="border border-beige rounded-none p-5 sm:p-6">
-            <SectionHeading step={1} title="Contact" hint="We use these details for your receipt and delivery updates." />
+            <SectionHeading step={1} title="Your Details" hint="Your details, for your receipt and delivery updates." />
             <div className="space-y-3">
               <div>
                 <label htmlFor="checkout-name" className={labelCls}>Full Name *</label>
@@ -439,9 +484,90 @@ export default function CheckoutForm() {
             </div>
           </section>
 
-          {/* 2 — Delivery */}
+          {/* 2 — Gift */}
           <section className="border border-beige rounded-none p-5 sm:p-6">
-            <SectionHeading step={2} title="Delivery" hint="Choose delivery to your address, or free pickup." />
+            <SectionHeading step={2} title="Gift" hint="Sending these books to someone else? We will hide the price." />
+            <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 border border-beige bg-offwhite px-4 py-3">
+              <span className="text-sm font-semibold text-charcoal">This is a gift</span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-checked={isGift}
+                checked={isGift}
+                onChange={e => setIsGift(e.target.checked)}
+                className="h-5 w-5 shrink-0 accent-terracotta"
+              />
+            </label>
+
+            {isGift && (
+              <div className="mt-4 space-y-3">
+                <div>
+                  <label htmlFor="checkout-receiver-name" className={labelCls}>Receiver&apos;s Full Name *</label>
+                  <input
+                    id="checkout-receiver-name"
+                    type="text" value={receiverName} autoComplete="off"
+                    aria-invalid={Boolean(fieldErrors.receiverName)}
+                    aria-describedby={fieldErrors.receiverName ? 'checkout-receiver-name-error' : undefined}
+                    onChange={e => { setReceiverName(e.target.value); clearFieldError('receiverName') }}
+                    className={inputCls(fieldErrors.receiverName)}
+                    placeholder="Who is receiving this gift?"
+                  />
+                  <FieldError id="checkout-receiver-name-error" message={fieldErrors.receiverName} />
+                </div>
+                <div>
+                  <label htmlFor="checkout-receiver-phone" className={labelCls}>Receiver&apos;s Phone Number (WhatsApp) *</label>
+                  <input
+                    id="checkout-receiver-phone"
+                    type="tel" value={receiverPhone} autoComplete="off"
+                    aria-invalid={Boolean(fieldErrors.receiverPhone)}
+                    aria-describedby={fieldErrors.receiverPhone ? 'checkout-receiver-phone-error' : undefined}
+                    onChange={e => { setReceiverPhone(e.target.value); clearFieldError('receiverPhone') }}
+                    className={inputCls(fieldErrors.receiverPhone)}
+                    placeholder="+234 800 000 0000"
+                  />
+                  <FieldError id="checkout-receiver-phone-error" message={fieldErrors.receiverPhone} />
+                  <p className="mt-1.5 text-xs text-charcoal/50">
+                    Only used to arrange delivery of this gift.
+                  </p>
+                </div>
+                <div>
+                  <label htmlFor="checkout-gift-message" className={labelCls}>Gift Message (optional)</label>
+                  <textarea
+                    id="checkout-gift-message"
+                    value={giftMessage} maxLength={500} rows={3}
+                    onChange={e => setGiftMessage(e.target.value)}
+                    className={inputCls()}
+                    placeholder="Write a short note to go with the books…"
+                  />
+                  <p className="mt-1.5 text-xs text-charcoal/50">
+                    We include your message with the books and hide the price.
+                  </p>
+                </div>
+                <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 border border-beige px-4 py-3">
+                  <span className="text-sm text-charcoal">
+                    <span className="font-semibold">Wrap this gift</span>
+                    <span className="block text-xs text-charcoal/50">
+                      {wrappingFee > 0 ? `Gift wrapping is ₦${wrappingFee.toLocaleString()}.` : 'Gift wrapping is free.'}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={giftWrapping}
+                    onChange={e => setGiftWrapping(e.target.checked)}
+                    className="h-5 w-5 shrink-0 accent-terracotta"
+                  />
+                </label>
+              </div>
+            )}
+          </section>
+
+          {/* 3 — Delivery */}
+          <section className="border border-beige rounded-none p-5 sm:p-6">
+            <SectionHeading
+              step={3}
+              title="Delivery"
+              hint={isGift ? 'Deliver to the receiver, or choose free pickup.' : 'Choose delivery to your address, or free pickup.'}
+            />
             <div className="grid grid-cols-2 gap-1 p-1 bg-offwhite border border-beige rounded-none" role="group" aria-label="Delivery method">
               {(['delivery', 'pickup'] as const).map(method => (
                 <button
@@ -483,24 +609,35 @@ export default function CheckoutForm() {
               </div>
             ) : (
               <div className="mt-4 p-4 bg-beige/30 border border-beige rounded-none text-sm">
-                <p className="font-semibold mb-1 text-navy">Pickup Location — Free</p>
+                <p className="font-semibold mb-1 text-navy">Pickup location. It is free</p>
                 <p className="text-charcoal/70 break-words">{PICKUP_ADDRESS}</p>
                 <p className="mt-2 text-xs text-charcoal/50">We will message you on WhatsApp when your order is ready. Bring your order confirmation when picking up.</p>
+                {isGift && (
+                  <p className="mt-2 text-xs text-charcoal/50">
+                    This is a gift{receiverName.trim() ? <> for {receiverName.trim()}</> : null}, so we will hide the price{giftWrapping ? ' and wrap it for you' : ''}.
+                  </p>
+                )}
               </div>
             )}
           </section>
 
-          {/* 3 — Address */}
+          {/* 4 — Address */}
           <section className="border border-beige rounded-none p-5 sm:p-6">
             <SectionHeading
-              step={3}
-              title="Address"
-              hint={deliveryMethod === 'delivery' ? 'Where should we deliver your books?' : 'Not needed for pickup.'}
+              step={4}
+              title={isGift && deliveryMethod === 'delivery' ? "Receiver's Address" : 'Address'}
+              hint={
+                deliveryMethod === 'delivery'
+                  ? isGift
+                    ? `Where should we deliver this gift${receiverName.trim() ? ` to ${receiverName.trim()}` : ''}? This is the receiver's address, not yours.`
+                    : 'Where should we deliver your books?'
+                  : 'Not needed for pickup.'
+              }
             />
             {deliveryMethod === 'delivery' ? (
               <div className="space-y-3">
                 <div>
-                  <label htmlFor="checkout-street" className={labelCls}>Street Address *</label>
+                  <label htmlFor="checkout-street" className={labelCls}>{isGift ? "Receiver's Street Address *" : 'Street Address *'}</label>
                   <input
                     id="checkout-street"
                     required type="text" value={street} autoComplete="street-address"
@@ -545,12 +682,12 @@ export default function CheckoutForm() {
                   </div>
                 </div>
                 {fullAddress && (street || city || state) && (
-                  <p className="text-xs text-charcoal/50 px-1 break-words">Shipping to: <span className="font-medium text-charcoal">{fullAddress}</span></p>
+                  <p className="text-xs text-charcoal/50 px-1 break-words">{isGift ? `Delivering this gift to ${receiverName.trim() || 'the receiver'} at: ` : 'Shipping to: '}<span className="font-medium text-charcoal">{fullAddress}</span></p>
                 )}
               </div>
             ) : (
               <p className="text-sm text-charcoal/60">
-                No delivery address needed — you will pick up from{' '}
+                You do not need a delivery address. You will pick up from{' '}
                 <span className="font-medium text-charcoal">{PICKUP_ADDRESS}</span>.
               </p>
             )}
@@ -568,7 +705,7 @@ export default function CheckoutForm() {
                 <span className="text-sm text-charcoal/70">
                   <span className="font-semibold text-charcoal">Save my details for faster checkout next time</span>
                   <br />
-                  <span className="text-xs">Optional. Creates a free account with your email address — guest checkout works without it.</span>
+                  <span className="text-xs">Optional. Creates a free account with your email address. You can also check out as a guest.</span>
                 </span>
               </label>
               {createAccount && (

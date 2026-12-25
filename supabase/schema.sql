@@ -53,6 +53,12 @@ create table if not exists orders (
   courier_name       text,
   stock_decrement_failed boolean not null default false,
   stock_decrement_note   text,
+  is_gift             boolean not null default false,
+  gift_receiver_name  text,
+  gift_receiver_phone text,
+  gift_message        text,
+  gift_wrapping       boolean not null default false,
+  gift_wrapping_fee   numeric(12,2) not null default 0,
   created_at         timestamptz not null default now()
 );
 
@@ -270,7 +276,8 @@ create policy "public read site settings" on site_settings
   for select to anon, authenticated
   using (key in (
     'email', 'phone', 'address', 'pickup_address', 'instagram_url',
-    'whatsapp_community_url', 'whatsapp_group_url', 'announcement_bar'
+    'whatsapp_community_url', 'whatsapp_group_url', 'announcement_bar',
+    'gift_wrapping_fee'
   ));
 
 -- Consultations: anyone can request one, nobody can read them back

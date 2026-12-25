@@ -14,7 +14,7 @@ const poppins = Poppins({
 })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://penlibrary.vercel.app'
-const socialTitle = 'Pen Library Services — Books that build you.'
+const socialTitle = 'Pen Library Services. Books that build you.'
 const socialDescription =
   'Christian, motivational, leadership and business books, delivered across Nigeria.'
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     default: 'Pen Library Services',
     template: '%s | Pen Library Services',
   },
-  description: 'Rekindling the reading culture. Browse, buy, and grow through books — delivered across Nigeria.',
+  description: 'Find Christian, motivational, leadership and business books. We deliver across Nigeria.',
   manifest: '/manifest.json',
   icons: {
     icon: [{ url: '/logo.png', type: 'image/png', sizes: 'any' }],

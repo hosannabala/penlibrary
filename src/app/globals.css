@@ -4,11 +4,14 @@
 
 @layer base {
   :root {
-    --bg: #FFFFFF;
-    --fg: #2E2E2E;
+    --bg: #fbf7f0;
+    --fg: #22304f;
+    --navy: #1e3777;
+    --orange: #f07a22;
+    --line: #e8dfd2;
   }
 
-  /* Uniform sharp rectangular controls, matching the landing page. */
+  /* Uniform sharp rectangular controls, matching the brand. */
   button, input, select, textarea {
     border-radius: 0 !important;
   }
@@ -19,17 +22,179 @@
     color: var(--fg);
     overflow-x: hidden;
   }
+
+  ::selection {
+    background: var(--orange);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
   .card {
     border-radius: 0;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    background-color: #FFFFFF;
-    border: 1px solid rgba(0,0,0,0.03);
+    box-shadow: 0 4px 16px rgba(30, 55, 119, 0.06);
+    background-color: #ffffff;
+    border: 1px solid var(--line);
+  }
+
+  /* Serif display for headings and the hero promise. */
+  .font-display {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* One alignment edge: every storefront section shares this column. */
+  .pl-shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 72rem;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .pl-shell { padding-inline: 2rem; }
+  }
+
+  .pl-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+
+  .pl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0.875rem 2rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .pl-btn-primary {
+    background: var(--orange);
+    color: #fff;
+  }
+  .pl-btn-primary:hover { opacity: 0.9; }
+  .pl-btn-navy {
+    background: var(--navy);
+    color: #fff;
+  }
+  .pl-btn-navy:hover { opacity: 0.92; }
+  .pl-btn-outline {
+    border: 1px solid rgba(30, 55, 119, 0.35);
+    color: var(--navy);
+    background: transparent;
+  }
+  .pl-btn-outline:hover {
+    border-color: var(--navy);
+    background: rgba(30, 55, 119, 0.04);
+  }
+  .pl-btn-outline-light {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    background: transparent;
+  }
+  .pl-btn-outline-light:hover { border-color: rgba(255, 255, 255, 0.75); }
+
+  /* ── Arched plinth + 3D book (hero, approved sample) ────────────────── */
+  .pl-arch {
+    border-radius: 999px 999px 0 0;
+    box-shadow: 0 32px 56px rgba(16, 28, 61, 0.22);
+  }
+  .pl-arch-inner {
+    border-radius: 999px 999px 0 0;
+  }
+  .pl-arch-tile {
+    border-radius: 999px 999px 0 0;
+  }
+  @keyframes pl-book-float {
+    0%, 100% { transform: rotateY(-24deg) rotateX(3deg) translateY(0); }
+    50% { transform: rotateY(-17deg) rotateX(2deg) translateY(-10px); }
+  }
+  .pl-book-float {
+    animation: pl-book-float 5.5s ease-in-out infinite;
+  }
+  .pl-book-stage {
+    perspective: 1200px;
+  }
+  .pl-book {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(-24deg) rotateX(3deg);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pl-book-stage:hover .pl-book,
+  .pl-book-stage:focus-within .pl-book {
+    transform: rotateY(-13deg) rotateX(2deg) translateY(-6px);
+  }
+  .pl-book-cover {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 24px 32px 48px rgba(16, 28, 61, 0.35);
+  }
+  .pl-book-cover::after {
+    /* Spine light + page edge shading over the cover art. */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.28) 0,
+      rgba(255, 255, 255, 0.14) 4%,
+      rgba(0, 0, 0, 0) 9%,
+      rgba(0, 0, 0, 0) 92%,
+      rgba(0, 0, 0, 0.12) 100%
+    );
+    pointer-events: none;
+  }
+  .pl-book-pages {
+    position: absolute;
+    top: 1.5%;
+    right: 0;
+    width: 34px;
+    height: 97%;
+    transform: translateX(100%) rotateY(38deg);
+    transform-origin: left center;
+    background: repeating-linear-gradient(
+      90deg,
+      #fdfaf3 0 2px,
+      #e9e1d2 2px 3px
+    );
+    box-shadow: inset -6px 0 10px rgba(30, 55, 119, 0.12);
+  }
+  .pl-book-shadow {
+    height: 22px;
+    margin-top: 26px;
+    background: radial-gradient(ellipse at center, rgba(16, 28, 61, 0.32), transparent 68%);
+    filter: blur(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pl-book,
+    .pl-book-stage:hover .pl-book,
+    .pl-book-stage:focus-within .pl-book {
+      transform: rotateY(-18deg);
+      transition: none;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
-
 
 @layer utilities {
   .scrollbar-hide {
@@ -58,3 +223,10 @@
     flex-shrink: 0;
   }
 }
+
+/* ── Cream admin, sharp uniform corners ───────────────────────────── */
+.pl-admin-shell { background:#f7f1e6; color:#2e2e2e; }
+.pl-admin-shell button, .pl-admin-shell input, .pl-admin-shell select, .pl-admin-shell textarea,
+.pl-admin-shell section, .pl-admin-shell li { border-radius:0 !important; }
+.pl-admin-shell input, .pl-admin-shell select, .pl-admin-shell textarea { background-color:#fff; color:#2e2e2e; border-color:#e3d9c6; }
+.pl-admin-shell input::placeholder, .pl-admin-shell textarea::placeholder { color:#8a93a5; }

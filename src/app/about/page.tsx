@@ -3,7 +3,7 @@ import { BOOK_CLUB_JOIN_FORM_URL } from '../../lib/book-club'
 
 const values = [
   { label: 'Integrity', icon: '◆' },
-  { label: 'Team-Spirit', icon: '◆' },
+  { label: 'Team Spirit', icon: '◆' },
   { label: 'Discipline', icon: '◆' },
   { label: 'Dedication', icon: '◆' },
   { label: 'Diligence', icon: '◆' },
@@ -12,7 +12,7 @@ const values = [
 const pillars = [
   {
     title: 'Mission',
-    body: 'To rekindle and promote a reading culture that inspires consistent personal growth in every individual we reach.',
+    body: 'To help more people read regularly and grow through good books.',
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 2v20M2 12l5-5 5 5-5 5Z M12 12l5-5 5 5-5 5Z" />
@@ -30,7 +30,7 @@ const pillars = [
   },
   {
     title: 'Values',
-    body: 'Everything we do is guided by Integrity, Team-Spirit, Discipline, Dedication and Diligence — without exception.',
+    body: 'Everything we do is guided by integrity, team spirit, discipline, dedication and diligence in everything we do.',
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -54,7 +54,7 @@ export default function AboutPage() {
               About Pen Library Services
             </h1>
             <p className="text-white/60 text-lg leading-relaxed">
-              Founded in 2019 in Port Harcourt, we exist to put the right books in the right hands — and to build a community that grows together through reading.
+              Founded in 2019 in Port Harcourt, we help people find the right books. We also bring readers together so they can learn from one another.
             </p>
           </div>
         </div>
@@ -73,10 +73,10 @@ export default function AboutPage() {
                 Pen Library Services was founded on <strong className="text-charcoal">March 4, 2019</strong> (BN 2812026) in Okuru-Ama, Port Harcourt, Rivers State. What started as a passion for books became a mission to transform lives through reading.
               </p>
               <p>
-                We saw a gap — quality Christian, motivational, business, and leadership books were hard to find locally, and reading culture was fading. We set out to change that.
+                Good Christian, motivational, business and leadership books were hard to find locally, and fewer people were reading. We set out to change that.
               </p>
               <p>
-                Today we serve readers across Nigeria with curated titles, a growing book club community, and professional consulting services — all rooted in our belief that <em className="text-charcoal font-medium">knowledge covers the earth</em>.
+                Today we serve readers across Nigeria with carefully chosen titles, a growing book club and consulting services. It all comes from our belief that <em className="text-charcoal font-medium">knowledge covers the earth</em>.
               </p>
             </div>
           </div>

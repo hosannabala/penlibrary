@@ -188,6 +188,20 @@ export async function confirmPaidOrder(input: {
     customerEmail: claimed.customer_email ?? null,
     deliveryMethod: claimed.delivery_method === 'pickup' ? 'pickup' : 'delivery',
     address: claimed.address ?? null,
+    gift: claimed.is_gift
+      ? {
+          receiverName: claimed.gift_receiver_name ?? null,
+          receiverPhone: claimed.gift_receiver_phone ?? null,
+          message: claimed.gift_message ?? null,
+          wrapping: Boolean(claimed.gift_wrapping),
+          wrappingFee: Number(claimed.gift_wrapping_fee ?? 0),
+        }
+      : null,
+    // Pre-migration gift orders keep their details in courier_name.
+    giftNote:
+      !claimed.is_gift && typeof claimed.courier_name === 'string' && claimed.courier_name.includes('GIFT for ')
+        ? claimed.courier_name.slice(claimed.courier_name.indexOf('GIFT for '))
+        : null,
   }).catch(err => console.error('[telegram] order alert failed:', err))
 
   if (claimed.customer_email) {
@@ -204,6 +218,9 @@ export async function confirmPaidOrder(input: {
       total: orderTotal,
       deliveryMethod: claimed.delivery_method === 'pickup' ? 'pickup' : 'delivery',
       shippingAddress: claimed.address ?? undefined,
+      gift: claimed.is_gift
+        ? { receiverName: claimed.gift_receiver_name ?? null, wrapping: Boolean(claimed.gift_wrapping) }
+        : null,
     }).catch(err => console.error('[email] order confirmation failed:', err))
   }
 

@@ -16,6 +16,14 @@ function mapOrder(r: any): Order {
     customerPhone: r.customer_phone,
     deliveryMethod: r.delivery_method,
     address: r.address,
+    shippingFee: r.shipping_fee != null ? Number(r.shipping_fee) : undefined,
+    courierName: r.courier_name ?? undefined,
+    isGift: r.is_gift ?? false,
+    giftReceiverName: r.gift_receiver_name ?? undefined,
+    giftReceiverPhone: r.gift_receiver_phone ?? undefined,
+    giftMessage: r.gift_message ?? undefined,
+    giftWrapping: r.gift_wrapping ?? false,
+    giftWrappingFee: r.gift_wrapping_fee != null ? Number(r.gift_wrapping_fee) : undefined,
     createdAt: r.created_at,
   }
 }
@@ -34,6 +42,16 @@ export async function createOrder(order: Omit<Order, 'id'>) {
     customer_phone: order.customerPhone ?? null,
     delivery_method: order.deliveryMethod ?? null,
     address: order.address ?? null,
+    ...(order.isGift
+      ? {
+          is_gift: true,
+          gift_receiver_name: order.giftReceiverName ?? null,
+          gift_receiver_phone: order.giftReceiverPhone ?? null,
+          gift_message: order.giftMessage ?? null,
+          gift_wrapping: order.giftWrapping ?? false,
+          gift_wrapping_fee: order.giftWrappingFee ?? 0,
+        }
+      : {}),
   }).select().single()
   if (error) throw error
   return data

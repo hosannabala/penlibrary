@@ -33,11 +33,11 @@ function PriceCell({ book }: { book: Book }) {
   const effective = effectivePrice(book)
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
-      <span className="whitespace-nowrap font-semibold text-charcoal">
+      <span className="whitespace-nowrap font-semibold text-[#5a6478]">
         {formatNaira(effective)}
       </span>
       {effective < book.price ? (
-        <span className="whitespace-nowrap text-sm text-charcoal/40 line-through">
+        <span className="whitespace-nowrap text-sm text-[#5a6478] line-through">
           {formatNaira(book.price)}
         </span>
       ) : null}
@@ -66,7 +66,7 @@ function TagToggles({
             className={`inline-flex min-h-[44px] items-center rounded-none border px-3 text-xs font-bold uppercase tracking-wide transition-colors ${
               active
                 ? 'border-terracotta bg-terracotta/10 text-terracotta'
-                : 'border-beige bg-white text-charcoal/40 hover:border-terracotta/50 hover:text-terracotta'
+                : 'border-[#e3d9c6] bg-[#ffffff] text-[#5a6478] hover:border-terracotta/50 hover:text-terracotta'
             }`}
           >
             {label}
@@ -154,7 +154,7 @@ export default function BooksSection({
           className={`${inputCls} md:max-w-sm`}
         />
         <div
-          className="grid grid-cols-3 gap-1 rounded-none border border-beige bg-white p-1 md:w-auto"
+          className="grid h-[52px] grid-cols-3 items-stretch overflow-hidden rounded-none border border-[#e3d9c6] bg-[#ffffff] md:w-[430px]"
           role="group"
           aria-label="Filter by status"
         >
@@ -170,10 +170,10 @@ export default function BooksSection({
               type="button"
               onClick={() => setStatusFilter(option.value)}
               aria-pressed={statusFilter === option.value}
-              className={`min-h-[44px] whitespace-nowrap rounded-none px-1 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
+              className={`flex h-full min-h-[52px] w-full items-center justify-center whitespace-nowrap rounded-none border-r border-[#e3d9c6] px-1 text-center text-xs font-semibold leading-tight transition-colors last:border-r-0 sm:px-3 sm:text-sm ${
                 statusFilter === option.value
-                  ? 'bg-charcoal text-white'
-                  : 'text-charcoal/60 hover:bg-offwhite'
+                  ? 'bg-[#1e3777] text-white'
+                  : 'text-[#5a6478] hover:bg-[#f7f1e6]'
               }`}
             >
               {option.label}
@@ -210,16 +210,16 @@ export default function BooksSection({
                     <img
                       src={book.coverUrl}
                       alt=""
-                      className="h-20 w-14 shrink-0 rounded-none border border-beige object-cover"
+                      className="aspect-[2/3] w-14 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
                     />
                   ) : (
-                    <div className="flex h-20 w-14 shrink-0 items-center justify-center rounded-none bg-beige text-xs text-charcoal/40">
+                    <div className="flex aspect-[2/3] w-14 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
                       No cover
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold leading-snug text-charcoal">{book.title}</p>
-                    <p className="mt-0.5 text-sm text-charcoal/55">{book.author}</p>
+                    <p className="font-semibold leading-snug text-[#1e3777]">{book.title}</p>
+                    <p className="mt-0.5 text-sm text-[#5a6478]">{book.author}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <Badge tone={bookStatus(book) === 'draft' ? 'amber' : 'green'}>
                         {bookStatus(book) === 'draft' ? 'Draft' : 'Published'}
@@ -230,7 +230,7 @@ export default function BooksSection({
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
                   <div className="min-w-0">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-[#5a6478]">
                       Price
                     </dt>
                     <dd className="mt-0.5 min-w-0">
@@ -238,26 +238,26 @@ export default function BooksSection({
                     </dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-[#5a6478]">
                       Stock
                     </dt>
                     <dd
-                      className={`mt-0.5 font-semibold ${book.stock <= lowStockThreshold ? 'text-red-600' : 'text-charcoal'}`}
+                      className={`mt-0.5 font-semibold ${book.stock <= lowStockThreshold ? 'text-red-600' : 'text-[#5a6478]'}`}
                     >
                       {book.stock}
                     </dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-[#5a6478]">
                       Category
                     </dt>
-                    <dd className="mt-0.5 truncate text-charcoal/70">{book.category || 'None'}</dd>
+                    <dd className="mt-0.5 truncate text-[#5a6478]">{book.category || 'None'}</dd>
                   </div>
                 </dl>
                 <div className="mt-3">
                   <TagToggles book={book} onToggleTag={onToggleTag} />
                 </div>
-                <div className="mt-3 flex gap-2 border-t border-beige pt-3">
+                <div className="mt-3 flex gap-2 border-t border-[#e3d9c6] pt-3">
                   <button
                     type="button"
                     onClick={() => onEdit(book)}
@@ -282,19 +282,19 @@ export default function BooksSection({
           <div className={`${cardCls} hidden overflow-hidden md:block`}>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-beige bg-offwhite text-left">
-                  <th className="px-4 py-3 font-semibold text-charcoal/55">Book</th>
-                  <th className="px-4 py-3 font-semibold text-charcoal/55">Status</th>
-                  <th className="px-4 py-3 font-semibold text-charcoal/55">Price</th>
-                  <th className="px-4 py-3 font-semibold text-charcoal/55">Stock</th>
-                  <th className="px-4 py-3 font-semibold text-charcoal/55">Category</th>
-                  <th className="px-4 py-3 font-semibold text-charcoal/55">Tags</th>
-                  <th className="px-4 py-3 text-right font-semibold text-charcoal/55">Actions</th>
+                <tr className="border-b border-[#e3d9c6] bg-[#f7f1e6] text-left">
+                  <th className="px-4 py-3 font-semibold text-[#5a6478]">Book</th>
+                  <th className="px-4 py-3 font-semibold text-[#5a6478]">Status</th>
+                  <th className="px-4 py-3 font-semibold text-[#5a6478]">Price</th>
+                  <th className="px-4 py-3 font-semibold text-[#5a6478]">Stock</th>
+                  <th className="px-4 py-3 font-semibold text-[#5a6478]">Category</th>
+                  <th className="px-4 py-3 font-semibold text-[#5a6478]">Tags</th>
+                  <th className="px-4 py-3 text-right font-semibold text-[#5a6478]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-beige">
+              <tbody className="divide-y divide-[#e3d9c6]">
                 {visible.map(book => (
-                  <tr key={book.id} className="align-middle hover:bg-offwhite/60">
+                  <tr key={book.id} className="align-middle hover:bg-[#f7f1e6]/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         {book.coverUrl ? (
@@ -302,18 +302,18 @@ export default function BooksSection({
                           <img
                             src={book.coverUrl}
                             alt=""
-                            className="h-14 w-10 shrink-0 rounded-sm border border-beige object-cover"
+                            className="aspect-[2/3] w-10 shrink-0 rounded-none border border-[#e3d9c6] object-cover"
                           />
                         ) : (
-                          <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-beige text-xs text-charcoal/40">
+                          <div className="flex aspect-[2/3] w-10 shrink-0 items-center justify-center rounded-none bg-[#efe9db] text-xs text-[#5a6478]">
                             No cover
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="font-semibold text-charcoal">{book.title}</p>
-                          <p className="text-charcoal/55">{book.author}</p>
+                          <p className="font-semibold text-[#5a6478]">{book.title}</p>
+                          <p className="text-[#5a6478]">{book.author}</p>
                           {book.isbn ? (
-                            <p className="text-xs text-charcoal/40">ISBN {book.isbn}</p>
+                            <p className="text-xs text-[#5a6478]">ISBN {book.isbn}</p>
                           ) : null}
                         </div>
                       </div>
@@ -328,7 +328,7 @@ export default function BooksSection({
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`font-semibold ${book.stock <= lowStockThreshold ? 'text-red-600' : 'text-charcoal'}`}
+                        className={`font-semibold ${book.stock <= lowStockThreshold ? 'text-red-600' : 'text-[#5a6478]'}`}
                       >
                         {book.stock}
                       </span>
@@ -338,16 +338,16 @@ export default function BooksSection({
                         <span className="block text-xs text-red-500">Low stock</span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-charcoal/70">{book.category || 'None'}</td>
+                    <td className="px-4 py-3 text-[#5a6478]">{book.category || 'None'}</td>
                     <td className="px-4 py-3">
                       <TagToggles book={book} onToggleTag={onToggleTag} />
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex justify-end gap-1">
+                      <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => onEdit(book)}
-                          className={btnQuiet}
+                          className={`${btnSecondary} min-w-[76px]`}
                         >
                           Edit
                         </button>
@@ -355,7 +355,7 @@ export default function BooksSection({
                           type="button"
                           onClick={() => onDelete(book)}
                           disabled={actionId === book.id}
-                          className={btnDangerQuiet}
+                          className={`${btnDangerQuiet} min-w-[76px]`}
                         >
                           {actionId === book.id ? 'Deleting...' : 'Delete'}
                         </button>
@@ -367,7 +367,7 @@ export default function BooksSection({
             </table>
           </div>
 
-          <p className="text-sm text-charcoal/45">
+          <p className="text-sm text-[#5a6478]">
             Showing {visible.length} of {books.length} books
           </p>
         </>

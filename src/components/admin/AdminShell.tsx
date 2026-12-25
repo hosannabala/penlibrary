@@ -129,7 +129,8 @@ function BrandBlock({ email }: { email: string }) {
           priority
         />
       </div>
-      <p className="mt-3 text-sm font-semibold text-white">Admin</p>
+      <p className="mt-3 text-base font-bold text-white">Pen Library</p>
+      <p className="text-sm text-white/60">Store admin</p>
       {email ? (
         <p className="mt-1 truncate text-xs text-white/60" title={email}>
           {email}
@@ -180,19 +181,19 @@ export default function AdminShell({
   }
 
   return (
-    <div className="pl-admin-shell flex min-h-screen bg-offwhite text-charcoal">
+    <div className="pl-admin-shell flex min-h-screen bg-[#f7f1e6] text-[#2e2e2e]">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-navy lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-[#16295c] lg:flex">
         <BrandBlock email={email} />
-        <div className="flex-1">
+        <div className="min-h-0 flex-1 overflow-y-auto pb-6">
           <NavList active={active} onNavigate={navigate} counts={counts} />
         </div>
-        <div className="border-t border-white/10 px-6 py-4">
+        <div className="shrink-0 border-t border-white/10 bg-[#16295c] px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
           <a
             href="/"
-            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/60 transition-colors hover:text-white"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-none border border-white/25 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
           >
-            View store
+            View shop
           </a>
         </div>
       </aside>
@@ -206,8 +207,8 @@ export default function AdminShell({
             onClick={() => setDrawerOpen(false)}
             className="absolute inset-0 h-full w-full bg-navy/60"
           />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-navy shadow-xl">
-            <div className="flex items-start justify-between">
+          <div className="absolute inset-y-0 left-0 flex h-dvh max-h-dvh w-72 max-w-[85vw] flex-col overflow-hidden bg-[#16295c] shadow-xl">
+            <div className="flex shrink-0 items-start justify-between">
               <div className="flex-1">
                 <BrandBlock email={email} />
               </div>
@@ -229,15 +230,15 @@ export default function AdminShell({
                 </svg>
               </button>
             </div>
-            <div className="flex-1">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8">
               <NavList active={active} onNavigate={navigate} counts={counts} />
             </div>
-            <div className="border-t border-white/10 px-6 py-4">
+            <div className="shrink-0 border-t border-white/10 bg-[#16295c] px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
               <a
                 href="/"
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/60 transition-colors hover:text-white"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-none border border-white/25 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                View store
+                View shop
               </a>
             </div>
           </div>
@@ -246,65 +247,19 @@ export default function AdminShell({
 
       {/* Main column: one container, one left and right edge for every section */}
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-40 border-b border-beige bg-white/95 backdrop-blur">
-          <div className="mx-auto flex min-h-[60px] w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-              className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-none text-charcoal transition-colors hover:bg-offwhite lg:hidden"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
+        <div className="sticky top-0 z-40 bg-[#1b2e63]">
+          <div className="mx-auto flex min-h-[72px] w-full max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Open menu" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-none border border-[#3b528c] text-white transition-colors hover:bg-white/10 lg:hidden">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
-            {/* Brand only on phones; each section carries its own heading,
-                so the bar never repeats the section title. The logo's white
-                background blends with the white bar, no tile needed here. */}
-            <Image
-              src="/logo.png"
-              alt="Pen Library Services"
-              width={120}
-              height={46}
-              className="h-8 w-auto shrink-0 object-contain lg:hidden"
-              priority
-            />
-            <p className="min-w-0 flex-1 truncate text-base font-bold text-navy lg:hidden">
-              Admin
-            </p>
-            <span className="hidden flex-1 lg:block" />
-            {lastUpdated ? (
-              <span className="hidden shrink-0 text-xs text-charcoal/40 min-[420px]:block" aria-live="polite">
-                Updated {lastUpdated.toLocaleTimeString('en-GB')}
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={loading}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-none px-3 text-sm font-semibold text-charcoal/60 transition-colors hover:bg-offwhite hover:text-charcoal disabled:opacity-50"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" />
-              </svg>
-              Refresh
+            {/* Logo and store name live in the sidebar/drawer only. The top
+                bar stays calm: menu, Admin, View shop. */}
+            <p className="min-w-0 flex-1 whitespace-nowrap text-lg font-bold leading-tight text-white">Admin</p>
+            {lastUpdated ? <span className="hidden shrink-0 text-xs text-white/50 xl:block" aria-live="polite">Updated {lastUpdated.toLocaleTimeString('en-GB')}</span> : null}
+            <button type="button" onClick={onRefresh} disabled={loading} aria-label="Refresh" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-none border border-[#3b528c] text-white/80 transition-colors hover:bg-white/10 disabled:opacity-50 md:inline-flex">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" /></svg>
             </button>
+            <a href="/" className="inline-flex min-h-[48px] shrink-0 items-center whitespace-nowrap rounded-none border border-[#3b528c] px-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:px-6">View shop</a>
           </div>
         </div>
 

@@ -22,12 +22,12 @@ export default function NewsletterSignup() {
   }
 
   return (
-    <section style={{ backgroundColor: '#1E3777' }} className="-mx-4 sm:-mx-6 lg:-mx-8 px-4 py-10 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-7xl text-left">
+    <section style={{ backgroundColor: '#1E3777' }} className="relative left-1/2 w-screen -translate-x-1/2 px-5 py-14 sm:py-16">
+      <div className="mx-auto max-w-2xl text-center">
         <p style={{ color: '#F07A22' }} className="mb-2 text-xs font-bold uppercase tracking-widest">
           Stay in the loop
         </p>
-        <h2 className="mb-2 text-2xl font-bold leading-tight text-white sm:text-3xl">
+        <h2 className="font-display mb-3 text-3xl font-bold leading-tight text-white sm:text-4xl">
           New arrivals &amp; reading picks, by email
         </h2>
         <p className="mb-5 text-sm text-white/60">No spam. Just books worth reading.</p>
@@ -36,19 +36,19 @@ export default function NewsletterSignup() {
             You&apos;re subscribed! Welcome to the community.
           </p>
         ) : (
-          <form onSubmit={handleSubmit} className="flex max-w-lg shadow-2xl">
+          <form onSubmit={handleSubmit} className="mx-auto flex max-w-lg shadow-2xl">
             <input
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="Your email address"
               required
-              className="min-w-0 flex-1 px-4 py-3 text-sm text-charcoal placeholder:text-charcoal/40 focus:outline-none"
+              className="min-h-[52px] min-w-0 flex-1 px-4 py-3 text-sm text-charcoal placeholder:text-charcoal/40 focus:outline-none"
             />
             <button
               type="submit"
               style={{ backgroundColor: '#F07A22' }}
-              className="shrink-0 whitespace-nowrap px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+              className="min-h-[52px] shrink-0 whitespace-nowrap px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition-opacity hover:opacity-90"
             >
               Subscribe
             </button>

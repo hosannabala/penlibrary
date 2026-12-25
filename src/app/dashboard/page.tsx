@@ -190,11 +190,17 @@ export default function DashboardPage() {
                         <p className="mt-0.5 text-xs text-charcoal/40">
                           {order.createdAt
                             ? new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                            : '—'}
+                            : 'Not set'}
                         </p>
                       </div>
                       <StatusBadge status={order.status} />
                     </div>
+                    {order.isGift && (
+                      <p className="mt-2 text-xs font-semibold text-navy">
+                        Gift{order.giftReceiverName ? <> for {order.giftReceiverName}</> : null}
+                        {order.giftWrapping ? ' · wrapped' : ''} · price hidden
+                      </p>
+                    )}
                     <div className="mt-3 space-y-1.5">
                       {order.items.map((item, i) => (
                         <div key={i} className="flex items-baseline justify-between gap-3 text-sm">

@@ -48,6 +48,7 @@ function Dropdown({ label, items }: { label: string; items: { label: string; hre
 
 export default function NavBar({ settings }: { settings: SiteSettings }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [booksOpen, setBooksOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [catalogItems, setCatalogItems] = useState<{ label: string; href: string }[]>([
@@ -93,48 +94,10 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
   return (
     <>
-      {/* Top info bar — slim, navy */}
-      {(settings.announcement_bar || settings.email || settings.phone || settings.instagram_url) && (
-      <div
-        className="hidden md:flex w-full text-[11px] py-2 px-6 items-center justify-between"
-        style={{ backgroundColor: '#1E3777' }}
-      >
-        <span className="text-white/55 tracking-wide">
-          {settings.announcement_bar}
-        </span>
-        <div className="flex items-center gap-5 text-white/50">
-          <a href={`mailto:${settings.email}`} className="hover:text-white transition-colors">
-            {settings.email}
-          </a>
-          {settings.phone && (
-            <>
-              <span className="w-px h-3 bg-white/20" />
-              <a href={`tel:+${settings.phone}`} className="hover:text-white transition-colors">
-                +{settings.phone}
-              </a>
-            </>
-          )}
-          {settings.instagram_url && (
-            <>
-              <span className="w-px h-3 bg-white/20" />
-              <a
-                href={settings.instagram_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition-colors"
-              >
-                Instagram
-              </a>
-            </>
-          )}
-        </div>
-      </div>
-      )}
-
       {/* Sticky header */}
       <header
-        className={`sticky top-0 z-50 bg-white transition-shadow duration-200 ${
-          scrolled ? 'shadow-[0_2px_20px_rgba(0,0,0,0.09)]' : 'border-b border-[#EBEBEB]'
+        className={`sticky top-0 z-50 bg-cream/95 backdrop-blur transition-shadow duration-200 ${
+          scrolled ? 'shadow-[0_2px_20px_rgba(30,55,119,0.10)]' : 'border-b border-beige'
         }`}
       >
         {/* Logo · Search · Actions */}
@@ -147,7 +110,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
               alt="Pen Library Services"
               width={120}
               height={46}
-              className="object-contain h-10 w-auto"
+              className="h-11 w-auto object-contain"
               priority
             />
           </Link>
@@ -282,18 +245,8 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
         </div>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center justify-center border-t border-[#EBEBEB]">
-          {NAV_LINKS.slice(0, 1).map(l => (
-            <Link
-              key={l.href}
-              href={l.href as any}
-              className="px-4 py-3.5 text-[11px] font-bold tracking-[0.15em] uppercase text-charcoal/60 hover:text-[#F07A22] transition-colors"
-            >
-              {l.label}
-            </Link>
-          ))}
-
-          <Dropdown label="Catalog" items={catalogItems} />
+        <nav className="hidden items-center justify-center border-t border-beige md:flex">
+          <Dropdown label="Books" items={[{ label: 'Best Sellers', href: '/catalog?sort=bestseller' }, ...catalogItems]} />
 
           {NAV_LINKS.slice(1).map(l => (
             <Link
@@ -319,7 +272,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-[#EBEBEB] bg-white">
+          <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-beige bg-cream md:hidden">
             <div className="px-4 pt-4 pb-3">
               <form
                 onSubmit={handleSearch}
@@ -329,7 +282,7 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search books..."
+                  placeholder="Search by title or author"
                   aria-label="Search books"
                   className="min-w-0 flex-1 px-3.5 text-[15px] text-navy placeholder:text-charcoal/40 focus:outline-none"
                 />
@@ -346,41 +299,43 @@ export default function NavBar({ settings }: { settings: SiteSettings }) {
               </form>
             </div>
 
-            <nav aria-label="Mobile" className="flex flex-col divide-y divide-[#EBEBEB] border-t border-[#EBEBEB]">
+            <nav aria-label="Mobile" className="px-4 pb-2">
+              <div className="border-t border-beige py-3 first:border-t-0">
+                <button type="button" onClick={() => setBooksOpen(o => !o)} aria-expanded={booksOpen} className="flex min-h-[48px] w-full items-center justify-between px-1 text-left text-[15px] font-bold text-navy">
+                  <span>Books</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`shrink-0 text-terracotta transition-transform ${booksOpen ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
+                {booksOpen && (
+                  <div className="ml-3 border-l border-beige pl-3">
+                    {[{ label: 'Best Sellers', href: '/catalog?sort=bestseller' }, ...catalogItems].map(l => (
+                      <Link key={l.href} href={l.href as any} onClick={() => setMobileOpen(false)} className="flex min-h-[44px] items-center justify-between px-1 text-[15px] font-semibold text-navy hover:text-terracotta">
+                        <span className="truncate">{l.label}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-charcoal/30"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
               {[
-                { label: 'Best Sellers', href: '/catalog?sort=bestseller' },
-                ...catalogItems,
-                { label: 'Events', href: '/events' },
-                { label: 'Book Club', href: '/club' },
-                { label: 'About Us', href: '/about' },
-                { label: 'Consulting', href: '/consulting' },
-                ...(user ? [{ label: 'My Orders', href: '/dashboard' }] : []),
-              ].map(l => {
-                const active = !l.href.includes('?') && pathname === l.href
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href as any}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`flex h-12 items-center justify-between px-4 text-[15px] font-semibold text-navy transition-colors hover:bg-sage/60 active:bg-sage ${
-                      active ? 'bg-sage shadow-[inset_4px_0_0_#F07A22]' : ''
-                    }`}
-                  >
-                    <span className="truncate">{l.label}</span>
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                      className={`shrink-0 ${active ? 'text-terracotta' : 'text-charcoal/35'}`}
-                    >
-                      <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
-                )
-              })}
+                { title: 'Community', items: [{ label: 'Book Club', href: '/club' }, { label: 'Events', href: '/events' }, { label: 'About Us', href: '/about' }] },
+                { title: 'Help', items: [{ label: 'Consulting', href: '/consulting' }, { label: 'Delivery and returns', href: '/delivery-returns' }, ...(user ? [{ label: 'My Orders', href: '/dashboard' }] : [])] },
+              ].map(group => (
+                <div key={group.title} className="border-t border-beige py-3 first:border-t-0">
+                  <p className="px-1 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-terracotta">{group.title}</p>
+                  <div>
+                    {group.items.map(l => {
+                      const active = !l.href.includes('?') && pathname === l.href
+                      return (
+                        <Link key={l.href} href={l.href as any} onClick={() => setMobileOpen(false)} aria-current={active ? 'page' : undefined}
+                          className={`flex min-h-[48px] items-center justify-between px-1 text-[15px] font-semibold text-navy transition-colors hover:text-terracotta ${active ? 'bg-sage px-3 shadow-[inset_4px_0_0_#F07A22]' : ''}`}>
+                          <span className="truncate">{l.label}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`shrink-0 ${active ? 'text-terracotta' : 'text-charcoal/30'}`}><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
             </nav>
 
             <div className="border-t border-[#EBEBEB] bg-[#FAFAFA] px-4 py-4">

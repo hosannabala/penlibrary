@@ -28,11 +28,11 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
   return (
     <Link
       href={`/catalog/${book.id}`}
-      className="group flex flex-col"
+      className="group flex flex-col border border-beige bg-white p-3 text-center transition-shadow duration-300 hover:shadow-lift sm:p-4"
       aria-label={`${book.title} by ${book.author}`}
     >
       {/* Image */}
-      <div className="relative aspect-[2/3] overflow-hidden bg-[#F0EDE8] mb-3">
+      <div className="pl-arch-tile relative mb-4 aspect-[2/3] overflow-hidden bg-cream">
         {book.coverUrl ? (
           <Image
             src={book.coverUrl}
@@ -49,21 +49,21 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
 
         {/* Badge — priority: sale > featured > new */}
         {isSale ? (
-          <span className="absolute top-2 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
+          <span className="absolute top-10 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
             -{pct}%
           </span>
         ) : book.featured ? (
-          <span className="absolute top-2 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
+          <span className="absolute top-10 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
             Featured
           </span>
         ) : isNew ? (
-          <span className="absolute top-2 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
+          <span className="absolute top-10 left-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#F07A22' }}>
             New
           </span>
         ) : null}
 
         {isLowStock && (
-          <span className="absolute top-2 right-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
+          <span className="absolute top-10 right-2 z-20 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide" style={{ backgroundColor: '#1E3777' }}>
             {showStockCount ? `Only ${book.stock} left` : 'In stock'}
           </span>
         )}
@@ -85,12 +85,12 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
       </div>
 
       {/* Text info */}
-      <div className="flex flex-col gap-0.5 mt-0.5">
-        <p className="text-xs text-[#2E2E2E]/40 truncate uppercase tracking-wide">{book.author}</p>
-        <p className="text-sm font-semibold text-[#2E2E2E] line-clamp-2 leading-snug break-words group-hover:text-[#F07A22] transition-colors">
+      <div className="mt-0.5 flex flex-1 flex-col items-center gap-1">
+        <p className="max-w-full truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal/40">{book.author}</p>
+        <p className="font-display line-clamp-2 break-words text-[15px] font-bold leading-snug text-navy transition-colors group-hover:text-terracotta">
           {book.title}
         </p>
-        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <div className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
           <span className="font-bold text-sm" style={{ color: '#F07A22' }}>{NGN(displayPrice)}</span>
           {isSale && (
             <span className="text-xs line-through text-[#2E2E2E]/30">{NGN(book.price)}</span>
@@ -103,7 +103,7 @@ export default function ProductCard({ book, isNew }: { book: Book; isNew?: boole
         onClick={handleAddToCart}
         disabled={isOutOfStock}
         aria-label={isOutOfStock ? `${book.title} is out of stock` : `Add ${book.title} to cart`}
-        className="mt-3 w-full min-h-[44px] py-3 px-2 text-[11px] font-bold uppercase tracking-widest transition-opacity hover:opacity-90 disabled:cursor-not-allowed"
+        className="mt-4 min-h-[48px] w-full px-2 py-3 text-[11px] font-bold uppercase tracking-[0.16em] transition-opacity hover:opacity-90 disabled:cursor-not-allowed"
         style={{
           backgroundColor: isOutOfStock ? '#EBEBEB' : '#1E3777',
           color: isOutOfStock ? '#2E2E2E99' : 'white',

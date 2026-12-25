@@ -165,7 +165,7 @@ function CallbackHandler() {
         <ol className="list-decimal space-y-1.5 pl-5">
           <li>We confirm your order and prepare your books.</li>
           <li>We message you on WhatsApp to confirm dispatch, delivery or pickup timing.</li>
-          <li>Delivery timing depends on your location — we will confirm the estimate with you on WhatsApp.</li>
+          <li>Delivery time depends on your location. We will confirm the timing with you on WhatsApp.</li>
         </ol>
       </div>
 
